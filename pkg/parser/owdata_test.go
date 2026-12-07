@@ -89,6 +89,22 @@ func TestRoster_RecognizesNewHeroDoctrine(t *testing.T) {
 	}
 }
 
+// TestRoster_RecognizesNewHeroHudson guards the new season's DPS hero. The
+// spelling and role come from the announcement, not from a parsed scoreboard
+// (see the Neon Junction test below for why that matters). An upper-case OCR
+// read of the scoreboard name must resolve to the entry too.
+func TestRoster_RecognizesNewHeroHudson(t *testing.T) {
+	if !parser.IsKnownHero("hudson") {
+		t.Error(`IsKnownHero("hudson") = false, want true`)
+	}
+	if got := parser.HeroRole("hudson"); got != "dps" {
+		t.Errorf(`HeroRole("hudson") = %q, want "dps"`, got)
+	}
+	if got := parser.FirstKnownHeroIn("HUDSON"); got != "hudson" {
+		t.Errorf(`FirstKnownHeroIn("HUDSON") = %q, want "hudson"`, got)
+	}
+}
+
 // TestRoster_RecognizesNewMapGrimsvotn guards the Season 5 escort map. Its
 // display name carries a colon and two accents ("Watchpoint: Grímsvötn"),
 // which normalize() strips, so an OCR read without them must still resolve.
