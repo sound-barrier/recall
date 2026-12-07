@@ -8,6 +8,11 @@ dps:
   - Freja
   - Genji
   - Hanzo
+  # The new season's DPS hero. Spelling and role come from the announcement,
+  # NOT from a parsed scoreboard, so the in-game rendering OCR will see is
+  # unconfirmed; the first Hudson match parsed is the check (see the Neon
+  # Junction entry in maps.yaml for what a garbled canonical name costs).
+  - Hudson
   - Junkrat
   - Mei
   - Pharah
