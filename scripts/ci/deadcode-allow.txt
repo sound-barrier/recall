@@ -157,3 +157,9 @@ ServableImageType
 # the tests that open throwaway ledgers, and test code isn't in deadcode's
 # call graph.
 Claims\.Close
+
+# App.TrackerWindowClosed: the pop-out capture tracker's close button. The
+# only caller is the Wails window wiring in pkg/cmd/tracker_window.go
+# (!serveronly); server mode has no window to close, so the serveronly
+# build never reaches it.
+App\.TrackerWindowClosed

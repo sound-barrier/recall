@@ -1,36 +1,20 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
 
-import { EventsOff, EventsOn } from '@/api-client'
-import { playChime } from '@/composables/ingest/captureChime'
 import { useCaptureChecklist, useNewMatchHint } from '@/composables/ingest/useCaptureChecklist'
+import { useTrackerEvents } from '@/composables/ingest/useTrackerEvents'
 import { useTheme } from '@/composables/settings/useTheme'
-import { refreshCaptureChecklist } from '@/queries/capture'
 import { useAppStore } from '@/stores/app'
 
 // The pop-out match tracker: the whole of the second-screen window. The same
 // checklist as the masthead strip, laid out to be read from across a desk —
 // one screen per row, big enough to glance at between rounds.
-//
-// It is its own small app (main.ts mounts it for /?tracker), so it listens
-// for the two events that move the checklist itself: a "new match" press —
-// the in-game hotkey's above all — and the end of a parse.
+// It is its own small app: main.ts mounts it for /?tracker.
 const { chips, checklist, waiting, marking, mark } = useCaptureChecklist()
 const { hint, title } = useNewMatchHint()
 const { error } = storeToRefs(useAppStore())
 useTheme()
-
-const EVENTS = ['match-marked', 'run-finished'] as const
-
-onMounted(() => {
-  EventsOn('match-marked', () => {
-    playChime('marked')
-    void refreshCaptureChecklist()
-  })
-  EventsOn('run-finished', () => { void refreshCaptureChecklist() })
-})
-onBeforeUnmount(() => { for (const name of EVENTS) EventsOff(name) })
+useTrackerEvents()
 </script>
 
 <template>
