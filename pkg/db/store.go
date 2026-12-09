@@ -126,6 +126,11 @@ type Store interface {
 	LinkDuplicateMatches(matchKey, duplicateOf string) error
 	LoadAllDuplicateLinks() (map[string][]string, error)
 
+	// AddMatchMarker records a "new match" press at a naive-local wall-clock
+	// instant, truncated to the second; pressing twice in one second is one
+	// marker. LoadAll returns every marker in Screenshots.MatchMarkers.
+	AddMatchMarker(at time.Time) error
+
 	// Match-annotation surface — user-curated per-match notes.
 	// SetAnnotation upserts; DeleteAnnotation removes by key; LoadAnnotations
 	// returns the full map keyed by match_key for the aggregator to attach

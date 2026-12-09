@@ -1,7 +1,9 @@
 package dbtest
 
 import (
+	"slices"
 	"sync"
+	"time"
 
 	"recall/pkg/db"
 )
@@ -75,6 +77,9 @@ type Fake struct {
 	// FieldEvidence is each screenshot's evidence record — the Fake's twin
 	// of screenshot_images + screenshot_field_evidence.
 	FieldEvidence map[db.FileRef]db.ScreenshotEvidence
+	// MatchMarkers mirrors match_markers: whole-second wall-clock presses,
+	// oldest first.
+	MatchMarkers []time.Time
 
 	// IgnoredAt maps filename → the timestamp at which it was ignored.
 	// Parallel to Ignored so ListIgnoredScreenshots can return rows in
@@ -203,6 +208,7 @@ func (f *Fake) Clear() error {
 	f.Annotations = nil
 	f.UserMatchData = nil
 	f.Hidden = nil
+	f.MatchMarkers = nil
 	f.DuplicateLinks = nil
 	f.AckedReferenceGaps = nil
 	f.ConfirmedReadings = nil
@@ -341,6 +347,19 @@ func (f *Fake) dropSidecarsLocked(matchKey string) {
 			delete(f.DuplicateLinks, key)
 		}
 	}
+}
+
+// AddMatchMarker mirrors the SQL store's TEXT round-trip: the wall clock in
+// at's own zone, whole seconds, read back zone-less (as UTC), one per second.
+func (f *Fake) AddMatchMarker(at time.Time) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	wall := time.Date(at.Year(), at.Month(), at.Day(), at.Hour(), at.Minute(), at.Second(), 0, time.UTC)
+	i, found := slices.BinarySearchFunc(f.MatchMarkers, wall, time.Time.Compare)
+	if !found {
+		f.MatchMarkers = slices.Insert(f.MatchMarkers, i, wall)
+	}
+	return nil
 }
 
 func (f *Fake) LinkDuplicateMatches(matchKey, duplicateOf string) error {
