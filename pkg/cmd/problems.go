@@ -208,6 +208,8 @@ var defaultProblems = []errStatus{
 	{coach.ErrHandleInvalid, probInvalidBody},
 	{app.ErrCoachNameInvalid, probInvalidBody},
 	{app.ErrInvalidHotkey, probInvalidBody},
+	{app.ErrInvalidTrackerPlacement, probInvalidBody},
+	{app.ErrTrackerWindowUnsupported, probConflict},
 	{review.ErrTitleInvalid, probInvalidBody},
 	{review.ErrTooManyMatches, probInvalidBody},
 	// A batch that would create more matches than a coaching session

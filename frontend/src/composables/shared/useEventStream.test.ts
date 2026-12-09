@@ -69,6 +69,7 @@ describe('useEventStream', () => {
   afterEach(() => { vi.clearAllMocks() })
 
   const EVENTS = [
+    'capture-tracker-changed',
     'coach-session-changed',
     'match-marked',
     'match-updated',

@@ -1489,6 +1489,21 @@ export type CaptureHotkeyStatus = {
 };
 
 /**
+ * Where the current-match checklist shows.
+ */
+export type CaptureTrackerPlacement = 'masthead' | 'window';
+
+/**
+ * Where the current-match checklist shows, and whether this build can
+ * pop it out into its own window.
+ *
+ */
+export type CaptureTrackerStatus = {
+    placement: CaptureTrackerPlacement;
+    window_supported: boolean;
+};
+
+/**
  * The two identities coaching needs, one per direction of the loop:
  * the name this user signs notes with as a COACH, and the handle they
  * share under as a PLAYER. Empty means "not set yet" for either; each
@@ -7666,6 +7681,61 @@ export type SetCaptureHotkeyResponses = {
 };
 
 export type SetCaptureHotkeyResponse = SetCaptureHotkeyResponses[keyof SetCaptureHotkeyResponses];
+
+export type GetCaptureTrackerData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/settings/capture-tracker';
+};
+
+export type GetCaptureTrackerResponses = {
+    /**
+     * The placement and whether a pop-out is possible.
+     */
+    200: CaptureTrackerStatus;
+};
+
+export type GetCaptureTrackerResponse = GetCaptureTrackerResponses[keyof GetCaptureTrackerResponses];
+
+export type SetCaptureTrackerData = {
+    body: {
+        placement: CaptureTrackerPlacement;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/settings/capture-tracker';
+};
+
+export type SetCaptureTrackerErrors = {
+    /**
+     * Malformed request body or query parameters.
+     */
+    400: ProblemDetails;
+    /**
+     * The request was syntactically valid, but the resource state or
+     * a payload value prevents the action (e.g. duplicate profile
+     * name, screenshots directory not configured, invalid Tesseract
+     * binary path, non-candidate resolution target).
+     *
+     */
+    409: ProblemDetails;
+    /**
+     * Unhandled server-side error.
+     */
+    500: ProblemDetails;
+};
+
+export type SetCaptureTrackerError = SetCaptureTrackerErrors[keyof SetCaptureTrackerErrors];
+
+export type SetCaptureTrackerResponses = {
+    /**
+     * The saved placement.
+     */
+    200: CaptureTrackerStatus;
+};
+
+export type SetCaptureTrackerResponse = SetCaptureTrackerResponses[keyof SetCaptureTrackerResponses];
 
 export type ListSelfReviewsData = {
     body?: never;

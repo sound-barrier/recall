@@ -129,6 +129,10 @@ type App struct {
 	// where there is no window to resize, so ResetWindowSize keys off one
 	// field the way SelfUpdate does. See pkg/app/window.go.
 	WindowSize WindowSizer
+	// TrackerWindow is the pop-out capture tracker (capture_tracker.go),
+	// wired by the Wails wrapper like WindowSize. Nil in server mode, where
+	// there is no desktop to open a window on.
+	TrackerWindow TrackerPopOut
 	// coachMu guards coachSlot: the open coaching session and the gated
 	// writes in flight (store_holder.go). The session methods take it for
 	// write, every mutating orchestrator enters the write gate through it,
@@ -478,4 +482,5 @@ func (a *App) startEnabledServices() {
 		a.startWatching()
 	}
 	a.applyCaptureHotkey()
+	a.applyCaptureTracker()
 }

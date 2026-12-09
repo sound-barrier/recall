@@ -232,10 +232,15 @@ func (s *windowSizer) seed(plan windowgeom.Placement) {
 }
 
 func (s *windowSizer) displays() []windowgeom.Display {
-	if s.wailsApp == nil {
+	return displaysOf(s.wailsApp)
+}
+
+// displaysOf adapts the framework's monitor list for the placement rules.
+func displaysOf(wailsApp *application.App) []windowgeom.Display {
+	if wailsApp == nil {
 		return nil
 	}
-	screens := s.wailsApp.Screen.GetAll()
+	screens := wailsApp.Screen.GetAll()
 	out := make([]windowgeom.Display, 0, len(screens))
 	for _, screen := range screens {
 		if screen == nil {

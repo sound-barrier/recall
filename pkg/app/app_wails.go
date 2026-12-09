@@ -493,6 +493,12 @@ func (a *App) emitMatchMarked(m MatchMarker) {
 	a.SSEHub.BroadcastData("match-marked", string(data))
 }
 
+func (a *App) emitCaptureTrackerChanged(s CaptureTrackerStatus) {
+	data, _ := json.Marshal(s)
+	emitEvent("capture-tracker-changed", s)
+	a.SSEHub.BroadcastData("capture-tracker-changed", string(data))
+}
+
 // platformHotkeys binds through Wails' global-shortcut table (Win32
 // RegisterHotKey on Windows). Without a running application — tests, the
 // desktop binary started with --server — there is no desktop to listen on.

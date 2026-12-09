@@ -4118,6 +4118,56 @@ paths:
         "500":
           $ref: "#/components/responses/InternalError"
 
+  /api/v1/settings/capture-tracker:
+    get:
+      operationId: GetCaptureTracker
+      tags: [Settings]
+      summary: Read where the current-match checklist shows
+      description: |
+        `masthead` (the default) shows the checklist as a strip in the main
+        window; `window` shows it in a small always-on-top pop-out for a
+        second screen. `window_supported` is false in server mode, where
+        there is no desktop to open the pop-out on.
+      responses:
+        "200":
+          description: The placement and whether a pop-out is possible.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CaptureTrackerStatus"
+    put:
+      operationId: SetCaptureTracker
+      tags: [Settings]
+      summary: Move the current-match checklist
+      description: |
+        Persists the placement and opens or closes the pop-out window to
+        match. Closing the pop-out with its own close button moves the
+        checklist back to `masthead`. Every change is announced as the
+        `capture-tracker-changed` event.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [placement]
+              properties:
+                placement:
+                  $ref: "#/components/schemas/CaptureTrackerPlacement"
+      responses:
+        "200":
+          description: The saved placement.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CaptureTrackerStatus"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
   /api/v1/self-reviews:
     get:
       operationId: ListSelfReviews
@@ -4727,6 +4777,8 @@ paths:
               $ref: "#/components/schemas/CoachSessionChangedEvent"
             match-marked:
               $ref: "#/components/schemas/MatchMarker"
+            capture-tracker-changed:
+              $ref: "#/components/schemas/CaptureTrackerStatus"
 
   /_screenshot/{dir_id}/{filename}:
     get:
@@ -6571,6 +6623,21 @@ components:
         state:
           type: string
           enum: [active, off, conflict, unsupported]
+    CaptureTrackerPlacement:
+      type: string
+      description: Where the current-match checklist shows.
+      enum: [masthead, window]
+    CaptureTrackerStatus:
+      type: object
+      description: |
+        Where the current-match checklist shows, and whether this build can
+        pop it out into its own window.
+      required: [placement, window_supported]
+      properties:
+        placement:
+          $ref: "#/components/schemas/CaptureTrackerPlacement"
+        window_supported:
+          type: boolean
     CoachingSettings:
       type: object
       description: |

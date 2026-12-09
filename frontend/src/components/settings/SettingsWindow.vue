@@ -1,12 +1,17 @@
 <script setup lang="ts">
-import { nextTick, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useSettingsStore } from '@/stores/settings'
 import { useHotkeyRecorder } from '@/composables/settings/useHotkeyRecorder'
+import { setCaptureTracker, useCaptureTrackerQuery } from '@/queries/capture'
+import type { CaptureTrackerPlacement } from '@/api-client'
+import { serverErrorText } from '@/error-helpers'
+import { useAppStore } from '@/stores/app'
 import { isMacOS, IS_WAILS } from '@/platform'
 
-// Section 07 holds what is about the desktop app itself: the window, and the
-// new-match hotkey it listens for while the game has focus. Reads the store
+// Section 07 holds what is about the desktop app itself: the window, the
+// new-match hotkey it listens for while the game has focus, and where the
+// current-match checklist shows. Reads the store
 // directly, like SettingsProfiles.
 //
 // The two rows are gated differently, which is why the guard is per-row rather
@@ -25,6 +30,21 @@ const isDesktop = IS_WAILS
 const hotkey = useHotkeyRecorder()
 const { status: hotkeyStatus, stateText: hotkeyStateText, recording, message: hotkeyMessage } = hotkey
 const recorder = ref<HTMLButtonElement | null>(null)
+
+const tracker = useCaptureTrackerQuery()
+const placement = computed<CaptureTrackerPlacement>(() => tracker.data.value?.placement ?? 'masthead')
+const PLACEMENTS: { value: CaptureTrackerPlacement, label: string }[] = [
+  { value: 'masthead', label: 'Main window' },
+  { value: 'window', label: 'Pop-out window' },
+]
+async function placeTracker(next: CaptureTrackerPlacement) {
+  if (next === placement.value) return
+  try {
+    await setCaptureTracker(next)
+  } catch (e) {
+    useAppStore().setError(serverErrorText(e, 'Could not move the capture checklist'))
+  }
+}
 async function startRecording() {
   hotkey.start()
   await nextTick()
@@ -118,6 +138,34 @@ async function startRecording() {
               @click="hotkey.reset()"
             >
               Reset
+            </button>
+          </div>
+        </div>
+      </div>
+      <div v-if="tracker.data.value?.window_supported" class="setting-row">
+        <div class="setting-info">
+          <h4 class="setting-label">
+            Capture checklist
+          </h4>
+          <p class="setting-desc">
+            Where the current match's screens show while Recall watches your
+            folder. The pop-out is a small window that stays on top, for a
+            second screen; it is an ordinary window, never drawn over the game.
+            Closing it puts the checklist back in the main window.
+          </p>
+        </div>
+        <div class="setting-control">
+          <div class="segmented" role="radiogroup" aria-label="Capture checklist">
+            <button
+              v-for="option in PLACEMENTS"
+              :key="option.value"
+              type="button"
+              role="radio"
+              class="segmented-btn"
+              :aria-checked="placement === option.value"
+              @click="placeTracker(option.value)"
+            >
+              {{ option.label }}
             </button>
           </div>
         </div>

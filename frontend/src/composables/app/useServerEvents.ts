@@ -5,7 +5,7 @@ import { GetActiveParse, type MatchRecord } from '@/api-client'
 import { playChime } from '@/composables/ingest/captureChime'
 import { useEventStream } from '@/composables/shared/useEventStream'
 import { useParseRecovery } from '@/composables/ingest/useParseRecovery'
-import { refreshCaptureChecklist } from '@/queries/capture'
+import { applyCaptureTracker, refreshCaptureChecklist, trackerPoppedOut } from '@/queries/capture'
 import { getQueryClient } from '@/queries/client'
 import { qk } from '@/queries/keys'
 import { applyWatchState, recheckTesseractWhileProbing } from '@/queries/settings'
@@ -61,10 +61,13 @@ export function useServerEvents() {
     onWatchState: (state) => { applyWatchState(state) },
     // A "new match" press, from the masthead or the in-game hotkey: the tone
     // is the player's confirmation, since Recall is out of sight in-game.
+    // While the checklist is popped out, that window plays it instead — two
+    // windows chiming at once would read as two presses.
     onMatchMarked: () => {
-      playChime('marked')
+      if (!trackerPoppedOut()) playChime('marked')
       void refreshCaptureChecklist()
     },
+    onCaptureTrackerChanged: (status) => { applyCaptureTracker(status) },
   })
 
   // The boot probe's one tesseract-status event may have gone out before

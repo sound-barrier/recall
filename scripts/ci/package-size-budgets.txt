@@ -239,7 +239,11 @@ pkg/fixtures                                  13
 # 24: server_capture.go — the /api/v1/match-markers, /capture-checklist and
 # /settings/capture-hotkey group. One surface for the capture assist: the
 # hotkey setting rides with it because it exists only to drive the marker.
-pkg/cmd                                       24
+# 25: tracker_window.go — the pop-out capture tracker, the second desktop
+# window. Its own file beside window_geometry.go rather than inside it: that
+# one sizes the main window to a layout floor, this one is a small floating
+# tool window with its own lifetime (created on demand, closed by the user).
+pkg/cmd                                       25
 
 
 # ── Frontend ───────────────────────────────────────────────────────────

@@ -4,6 +4,8 @@ import * as sdk from '@/client/sdk.gen'
 import type { NamedCandidateStats } from '@/api/types'
 import type {
   CaptureHotkeyStatus,
+  CaptureTrackerPlacement,
+  CaptureTrackerStatus,
   TesseractStatus,
   AutoBackupStatus,
   NamedCandidate,
@@ -147,4 +149,14 @@ export function SetCaptureHotkey(accelerator: string): Promise<CaptureHotkeyStat
 
 export function ResetCaptureHotkey(): Promise<CaptureHotkeyStatus> {
   return unwrap(sdk.resetCaptureHotkey())
+}
+
+// Where the current-match checklist shows: the masthead strip, or the
+// always-on-top pop-out window (desktop only — window_supported says which).
+export function GetCaptureTracker(): Promise<CaptureTrackerStatus> {
+  return unwrap(sdk.getCaptureTracker())
+}
+
+export function SetCaptureTracker(placement: CaptureTrackerPlacement): Promise<CaptureTrackerStatus> {
+  return unwrap(sdk.setCaptureTracker({ body: { placement } }))
 }

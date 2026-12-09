@@ -44,6 +44,10 @@ type Settings struct {
 	// CaptureHotkey is the global "new match" hotkey (capture.go). nil is
 	// never set, which binds DefaultCaptureHotkey; "" is turned off.
 	CaptureHotkey *string `json:"capture_hotkey,omitempty"`
+	// CaptureTracker is where the current-match checklist shows
+	// (capture_tracker.go): "" or "masthead" in the main window, "window"
+	// in the pop-out tracker.
+	CaptureTracker CaptureTrackerPlacement `json:"capture_tracker,omitempty"`
 }
 
 // appBaseDir returns the install-wide base directory. Used by the

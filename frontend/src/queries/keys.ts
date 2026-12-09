@@ -17,6 +17,7 @@ export const qk = {
     autoBackup:     ['settings', 'auto-backup'] as const,
     coaching:       ['settings', 'coaching'] as const,
     captureHotkey:  ['settings', 'capture-hotkey'] as const,
+    captureTracker: ['settings', 'capture-tracker'] as const,
   },
   // The screens the match being captured has so far. Its own branch: it moves
   // on a marker press and at a parse's end, not on a match edit.

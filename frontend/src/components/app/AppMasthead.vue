@@ -26,6 +26,7 @@ import MastheadWatchDot from '@/components/app/masthead/MastheadWatchDot.vue'
 import ProfileSwitcher from '@/components/app/masthead/ProfileSwitcher.vue'
 import AppMenuButton from '@/components/app/AppMenuButton.vue'
 import CoachSessionRule from '@/components/coach/room/CoachSessionRule.vue'
+import { useCaptureTrackerQuery } from '@/queries/capture'
 
 const WhatsNewStrip = defineAsyncComponent(() => import('@/components/app/WhatsNewStrip.vue'))
 
@@ -46,6 +47,11 @@ const { records, unknownRecords, openFieldFlagCount } = storeToRefs(matchesStore
 const { parseProgress, watchActivity, recordsPulse } = storeToRefs(useParseStore())
 const { watchState } = storeToRefs(useSettingsStore())
 const { matchesNarrow } = matchesStore
+
+// The capture strip shows here unless the player popped it out to its own
+// window; while the setting loads it stays here, the default.
+const captureTracker = useCaptureTrackerQuery()
+const captureInMasthead = computed(() => captureTracker.data.value?.placement !== 'window')
 
 // Tablist Arrow/Home/End nav — owned here (App keeps useAppKeyboard for the
 // global registry + skip-link). The handler factory installs no document
@@ -172,7 +178,7 @@ const winRate = computed(() => winrateOrNull(wld.value.w, wld.value.w + wld.valu
       <!-- The capture aid only while the watcher runs: that is when the
            player is capturing, and a coach reviewing someone else's
            matches is not. -->
-      <MastheadCaptureStrip v-if="watchState === 'watching' && !sessionActive" />
+      <MastheadCaptureStrip v-if="watchState === 'watching' && !sessionActive && captureInMasthead" />
       <MastheadWatchDot
         :watch-state="watchState"
         :activity="watchActivity"

@@ -133,3 +133,4 @@ a folder silently regrows what it just shed.
 | 2026-12-09 | match-markers | pkg/app | 55 → 56 | `capture.go` — new-match marker, current-match checklist, and the global hotkey that drives them. |
 | 2026-12-09 | match-markers | pkg/cmd | 23 → 24 | `server_capture.go` — the match-markers, capture-checklist and capture-hotkey endpoint group. |
 | 2026-12-09 | match-markers | frontend/tests/e2e/app | 15 → 16 | `capture-assist.spec.ts` — the masthead capture strip is app chrome. |
+| 2026-12-09 | capture-tracker | pkg/cmd | 24 → 25 | `tracker_window.go` — the pop-out capture tracker window for a second screen. |

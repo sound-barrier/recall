@@ -197,3 +197,26 @@ func overlapArea(a, b Rect) int {
 func overlapLen(aStart, aLen, bStart, bLen int) int {
 	return max(0, min(aStart+aLen, bStart+bLen)-max(aStart, bStart))
 }
+
+// PlanFloating decides whether a small tool window can reopen exactly where it
+// was left. Unlike Plan it never resizes or clamps: a floating window either
+// comes back untouched, wholly inside one monitor of the same desk, or ok is
+// false and the caller centers it.
+func PlanFloating(saved *Geometry, displays []Display) (Rect, bool) {
+	if saved == nil || saved.Centered || len(displays) == 0 || saved.Fingerprint != Fingerprint(displays) {
+		return Rect{}, false
+	}
+	want := saved.Rect()
+	for _, d := range displays {
+		if contains(d.WorkArea, want) {
+			return want, true
+		}
+	}
+	return Rect{}, false
+}
+
+func contains(outer, inner Rect) bool {
+	return inner.X >= outer.X && inner.Y >= outer.Y &&
+		inner.X+inner.Width <= outer.X+outer.Width &&
+		inner.Y+inner.Height <= outer.Y+outer.Height
+}
