@@ -3,10 +3,14 @@ import { useQuery } from '@tanstack/vue-query'
 import {
   GetCaptureChecklist,
   GetCaptureHotkey,
+  GetCaptureTracker,
   MarkNewMatch,
   ResetCaptureHotkey,
   SetCaptureHotkey,
+  SetCaptureTracker,
   type CaptureHotkeyStatus,
+  type CaptureTrackerPlacement,
+  type CaptureTrackerStatus,
   type MatchMarker,
 } from '@/api-client'
 import { getQueryClient } from '@/queries/client'
@@ -56,4 +60,27 @@ export function setCaptureHotkey(accelerator: string): Promise<CaptureHotkeyStat
 
 export function resetCaptureHotkey(): Promise<CaptureHotkeyStatus> {
   return saved(ResetCaptureHotkey())
+}
+
+export function useCaptureTrackerQuery() {
+  return useQuery({
+    queryKey: qk.settings.captureTracker,
+    queryFn: GetCaptureTracker,
+  }, getQueryClient())
+}
+
+/** The pop-out opened or closed — maybe by its own close button. */
+export function applyCaptureTracker(status: CaptureTrackerStatus): void {
+  writeSetting(qk.settings.captureTracker, status)
+}
+
+/** Whether the checklist lives in the pop-out now, by the cached setting. */
+export function trackerPoppedOut(): boolean {
+  return getQueryClient().getQueryData<CaptureTrackerStatus>(qk.settings.captureTracker)?.placement === 'window'
+}
+
+export async function setCaptureTracker(placement: CaptureTrackerPlacement): Promise<CaptureTrackerStatus> {
+  const status = await SetCaptureTracker(placement)
+  applyCaptureTracker(status)
+  return status
 }

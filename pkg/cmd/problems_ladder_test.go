@@ -64,6 +64,8 @@ var sentinels = []sentinel{
 	{"ErrInvalidAmbiguousKey", app.ErrInvalidAmbiguousKey, "invalid ambiguous match key"},
 	{"ErrInvalidBackupInterval", app.ErrInvalidBackupInterval, "invalid auto-backup interval"},
 	{"ErrInvalidHotkey", app.ErrInvalidHotkey, "invalid hotkey"},
+	{"ErrInvalidTrackerPlacement", app.ErrInvalidTrackerPlacement, "invalid capture tracker placement"},
+	{"ErrTrackerWindowUnsupported", app.ErrTrackerWindowUnsupported, "the pop-out tracker needs the desktop app"},
 	{"ErrInvalidLeaver", app.ErrInvalidLeaver, "invalid leaver: each side must be 'self', 'team', or 'enemy'"},
 	{"ErrInvalidReplayCode", app.ErrInvalidReplayCode, "invalid replay_code: must be six letters or digits"},
 	{"ErrReplayCodeTaken", app.ErrReplayCodeTaken, "that replay code is already on another match"},

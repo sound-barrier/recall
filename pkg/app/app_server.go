@@ -155,6 +155,11 @@ func (a *App) emitMatchMarked(m MatchMarker) {
 	a.SSEHub.BroadcastData("match-marked", string(data))
 }
 
+func (a *App) emitCaptureTrackerChanged(s CaptureTrackerStatus) {
+	data, _ := json.Marshal(s)
+	a.SSEHub.BroadcastData("capture-tracker-changed", string(data))
+}
+
 // platformHotkeys is the server build's: there is no desktop to listen on.
 type platformHotkeys struct{}
 

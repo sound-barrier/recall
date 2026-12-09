@@ -1,6 +1,6 @@
 import { onBeforeUnmount, onMounted, type Ref } from 'vue'
 import {
-  EventsOn, EventsOff, type MatchMarker, type MatchRecord, type RunFinishedEvent, type TesseractStatus,
+  EventsOn, EventsOff, type CaptureTrackerStatus, type MatchMarker, type MatchRecord, type RunFinishedEvent, type TesseractStatus,
   type WatchStateEnum,
 } from '@/api-client'
 import type { ParseProgressEvent, WatchActivityEvent } from '@/components/ingest/parse-progress'
@@ -34,6 +34,9 @@ export interface EventStreamApi {
   // Called on every "new match" press — the global hotkey's above all, which
   // no window made and so no window otherwise hears about.
   onMatchMarked?: (marker: MatchMarker) => void
+  // Called when the checklist moves between the masthead and the pop-out,
+  // including when the pop-out's own close button sends it back.
+  onCaptureTrackerChanged?: (status: CaptureTrackerStatus) => void
 }
 
 export function useEventStream(api: EventStreamApi) {
@@ -83,6 +86,9 @@ export function useEventStream(api: EventStreamApi) {
     EventsOn<MatchMarker>('match-marked', (ev) => {
       if (ev?.marked_at) api.onMatchMarked?.(ev)
     })
+    EventsOn<CaptureTrackerStatus>('capture-tracker-changed', (ev) => {
+      if (ev?.placement) api.onCaptureTrackerChanged?.(ev)
+    })
   }
 
   function unsubscribe() {
@@ -94,6 +100,7 @@ export function useEventStream(api: EventStreamApi) {
     EventsOff('watch-activity')
     EventsOff('watch-state')
     EventsOff('match-marked')
+    EventsOff('capture-tracker-changed')
   }
 
   onMounted(subscribe)

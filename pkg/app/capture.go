@@ -16,8 +16,9 @@ import (
 // The capture aids. Screenshots still come from the player's own tool (Nvidia,
 // Steam, Print Screen); Recall only helps them land in the right match: a
 // "new match" marker the correlator never merges across, a checklist of the
-// screens the current match has so far, and a global hotkey that presses the
-// marker without leaving the game.
+// screens the current match has so far, a global hotkey that presses the
+// marker without leaving the game, and where that checklist shows (the
+// masthead, or a pop-out window for a second screen).
 
 // wallClockLayout is the naive-local axis filename timestamps live on, and so
 // the one markers are written and reported on.
@@ -310,4 +311,89 @@ func validHotkey(accelerator string) (string, error) {
 		return "", fmt.Errorf("%w: %q", ErrInvalidHotkey, accelerator)
 	}
 	return accelerator, nil
+}
+
+// CaptureTrackerPlacement is where the current-match checklist shows.
+type CaptureTrackerPlacement string
+
+const (
+	// CaptureTrackerMasthead is the strip in the main window's masthead,
+	// the default: it works on one screen and opens nothing unasked.
+	CaptureTrackerMasthead CaptureTrackerPlacement = "masthead"
+	// CaptureTrackerWindow is the small always-on-top pop-out, for a
+	// player who parks it on a second screen.
+	CaptureTrackerWindow CaptureTrackerPlacement = "window"
+)
+
+// ErrInvalidTrackerPlacement maps to 400: neither masthead nor window.
+var ErrInvalidTrackerPlacement = errors.New("invalid capture tracker placement")
+
+// ErrTrackerWindowUnsupported maps to 409: this build has no desktop to
+// open the pop-out on (server mode).
+var ErrTrackerWindowUnsupported = errors.New("the pop-out tracker needs the desktop app")
+
+// TrackerPopOut is the pop-out window. Production wires the Wails one
+// (pkg/cmd); both calls must be safe when the window is already in that state.
+type TrackerPopOut interface {
+	Show()
+	Close()
+}
+
+// CaptureTrackerStatus is the wire shape of the placement setting.
+type CaptureTrackerStatus struct {
+	Placement       CaptureTrackerPlacement `json:"placement"`
+	WindowSupported bool                    `json:"window_supported"`
+}
+
+// GetCaptureTracker reports where the checklist shows and whether this build
+// can pop it out.
+func (a *App) GetCaptureTracker() CaptureTrackerStatus {
+	return CaptureTrackerStatus{Placement: a.configuredCaptureTracker(), WindowSupported: a.TrackerWindow != nil}
+}
+
+// SetCaptureTracker moves the checklist, persists the choice, and opens or
+// closes the pop-out to match.
+func (a *App) SetCaptureTracker(placement CaptureTrackerPlacement) (CaptureTrackerStatus, error) {
+	switch {
+	case placement != CaptureTrackerMasthead && placement != CaptureTrackerWindow:
+		return CaptureTrackerStatus{}, fmt.Errorf("%w: %q", ErrInvalidTrackerPlacement, placement)
+	case placement == CaptureTrackerWindow && a.TrackerWindow == nil:
+		return CaptureTrackerStatus{}, ErrTrackerWindowUnsupported
+	}
+	snap := a.mutateSettings(func(s *Settings) { s.CaptureTracker = placement })
+	if err := a.saveSettings(snap); err != nil {
+		return CaptureTrackerStatus{}, err
+	}
+	a.applyCaptureTracker()
+	status := a.GetCaptureTracker()
+	a.emitCaptureTrackerChanged(status)
+	return status, nil
+}
+
+// TrackerWindowClosed is the pop-out's close button: the checklist goes back
+// to the masthead rather than vanishing until someone finds the setting.
+func (a *App) TrackerWindowClosed() {
+	if _, err := a.SetCaptureTracker(CaptureTrackerMasthead); err != nil {
+		applog.Subsystem("tracker").Warn("could not return the checklist to the masthead", "err", err)
+	}
+}
+
+func (a *App) configuredCaptureTracker() CaptureTrackerPlacement {
+	if a.settingsSnapshot().CaptureTracker == CaptureTrackerWindow && a.TrackerWindow != nil {
+		return CaptureTrackerWindow
+	}
+	return CaptureTrackerMasthead
+}
+
+// applyCaptureTracker makes the pop-out match the setting. Called on boot,
+// on a profile swap (settings are per profile) and on every change.
+func (a *App) applyCaptureTracker() {
+	if a.TrackerWindow == nil {
+		return
+	}
+	if a.configuredCaptureTracker() == CaptureTrackerWindow {
+		a.TrackerWindow.Show()
+		return
+	}
+	a.TrackerWindow.Close()
 }

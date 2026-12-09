@@ -225,6 +225,7 @@ var ungatedByDesign = map[string]string{
 	"SetCoachingSettings":   "settings, not the corpus",
 	"SetCaptureHotkey":      "settings, not the corpus",
 	"ResetCaptureHotkey":    "settings, not the corpus",
+	"SetCaptureTracker":     "settings, not the corpus",
 	"SetCoachSessionPlayer": "the session's own surface",
 	"PutCoachNote":          "the session's own surface — coach-authored, by design",
 	"PutCoachFocusItems":    "the session's own surface — coach-authored, by design",

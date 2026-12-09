@@ -109,6 +109,7 @@ func RunWails(a *app.App, assets embed.FS) {
 	// event. Saving the geometry has to happen while the window still has one.
 	sizer.Attach(wailsApp, win)
 	a.WindowSize = sizer
+	a.TrackerWindow = newTrackerWindow(wailsApp, a.TrackerWindowClosed)
 	setupSystemTray(wailsApp, win, a)
 
 	// In-app binary self-updater (Windows only). Returns nil — leaving

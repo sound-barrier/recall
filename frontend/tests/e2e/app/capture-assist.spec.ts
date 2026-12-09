@@ -1,6 +1,7 @@
 /**
- * Capture-assist E2E: the masthead's "New match" strip and the Settings row
- * for the in-game hotkey that presses the same marker.
+ * Capture-assist E2E: the masthead's "New match" strip, the pop-out tracker
+ * window for a second screen, and the Settings rows for the in-game hotkey
+ * and for where the checklist shows.
  *
  * The watcher state and the event stream are mocked (the e2e server has no
  * screenshots folder to watch); the marker, the checklist and the hotkey
@@ -20,6 +21,21 @@ async function watching(page: Page) {
       body: JSON.stringify({ enabled: true, watch_state: 'watching' }),
     })
   })
+}
+
+// The e2e server is the browser build, which cannot open a desktop window, so
+// a pop-out-capable desktop is mocked: placement lives in this closure.
+async function desktopTracker(page: Page) {
+  let placement = 'masthead'
+  await page.route('**/api/v1/settings/capture-tracker', async (route: Route) => {
+    if (route.request().method() === 'PUT') placement = (route.request().postDataJSON() as { placement: string }).placement
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ placement, window_supported: true }),
+    })
+  })
+  return { placement: () => placement }
 }
 
 test.describe('capture assist', () => {
@@ -93,5 +109,56 @@ test.describe('capture assist', () => {
     await expect(row.getByText(/needs ctrl or alt/i)).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(row.getByTestId('capture-hotkey-value')).toHaveText('Alt+F7')
+  })
+
+  test('the pop-out tracker window shows the checklist and marks a match', async ({ page }) => {
+    await page.goto('/?tracker')
+    const screens = page.getByRole('list', { name: 'Current match screens' })
+    await expect(screens).toBeVisible()
+    await expect(screens.getByRole('listitem')).toHaveCount(4)
+    await expect(page.getByRole('tablist', { name: 'Primary' })).toHaveCount(0)
+
+    await page.getByRole('button', { name: /new match/i }).click()
+    await expect(page.getByText('waiting for screenshots')).toBeVisible()
+  })
+
+  test('popping out moves the checklist off the masthead until the window closes', async ({ page }) => {
+    await installSSEMock(page)
+    await watching(page)
+    const tracker = await desktopTracker(page)
+    await page.goto('/')
+    const strip = page.getByRole('group', { name: 'Current match captures' })
+    await expect(strip).toBeVisible()
+
+    await strip.getByRole('button', { name: 'Pop out to its own window' }).click()
+    await expect(strip).toHaveCount(0)
+    expect(tracker.placement()).toBe('window')
+
+    // The pop-out's own close button sends the checklist home.
+    await emitSSEEvent(page, 'capture-tracker-changed', { placement: 'masthead', window_supported: true })
+    await expect(strip).toBeVisible()
+  })
+
+  test('Settings chooses where the checklist shows', async ({ page }) => {
+    const tracker = await desktopTracker(page)
+    await page.goto('/')
+    await page.getByRole('tab', { name: 'Settings' }).click()
+    const placement = page.getByRole('radiogroup', { name: 'Capture checklist' })
+    await expect(placement.getByRole('radio', { name: 'Main window' })).toHaveAttribute('aria-checked', 'true')
+
+    await placement.getByRole('radio', { name: 'Pop-out window' }).click()
+    await expect(placement.getByRole('radio', { name: 'Pop-out window' })).toHaveAttribute('aria-checked', 'true')
+    expect(tracker.placement()).toBe('window')
+  })
+
+  test('the browser build never offers a pop-out', async ({ page }) => {
+    await installSSEMock(page)
+    await watching(page)
+    await page.goto('/')
+    await expect(page.getByRole('group', { name: 'Current match captures' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Pop out to its own window' })).toHaveCount(0)
+    await page.getByRole('tab', { name: 'Settings' }).click()
+    await expect(page.getByTestId('capture-hotkey-row')).toBeVisible()
+    await expect(page.getByRole('radiogroup', { name: 'Capture checklist' })).toHaveCount(0)
   })
 })

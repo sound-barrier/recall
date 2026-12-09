@@ -187,6 +187,15 @@ from either side of a press in the same match. It does the same as the
   apps won't see it. Keep your screenshot tool on a different key
   (Nvidia's default is Alt+F1).
 
+**Capture checklist** (desktop app) — where the current match's screens
+show while the watcher runs. **Main window** (the default) puts them in
+the header. **Pop-out window** opens a small window that stays on top,
+for a second screen: the same checklist, the **New match** button and
+the tones. It is an ordinary desktop window, never drawn over the game.
+It reopens where you left it, and closing it puts the checklist back in
+the header. The **⧉** button at the end of the header strip pops it out
+in one click.
+
 ### 09 / Roster
 
 The people you queue with. A **BattleTag** you save here shows up as

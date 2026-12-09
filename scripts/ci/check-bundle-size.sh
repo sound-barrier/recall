@@ -230,7 +230,13 @@ DIST_DIR="${REPO_ROOT}/frontend/dist/assets"
 # whenever the watcher runs (the normal state), so a lazy chunk would load
 # on nearly every boot anyway. +4168B over a main that measured 233505B.
 # Measured 237673B.
-: "${MAX_INITIAL_APP_JS_BYTES:=238500}"
+# 2026-12: 238500 -> 240500 -- the capture tracker's eager slice: main.ts
+# choosing between the app and the pop-out tracker, the masthead strip's
+# "Pop out" button and the placement query it reads to hide itself, and the
+# capture-tracker-changed event wiring. The tracker window itself is a lazy
+# chunk the main window never loads. +1709B over a main that measured
+# 237673B. Measured 239382B.
+: "${MAX_INITIAL_APP_JS_BYTES:=240500}"
 : "${MAX_INITIAL_VENDOR_JS_BYTES:=160000}"
 # 2026-07: 67000 → 68000 — the Phase-5 sample-size caveat chip
 # (.bd-low-n in components.css) landed the initial CSS 192B over the
@@ -511,7 +517,11 @@ DIST_DIR="${REPO_ROOT}/frontend/dist/assets"
 # as the initial-JS note above, plus the Settings hotkey row, its recorder
 # composable and the keydown-to-accelerator helper. +7402B over a main that
 # measured 1129058B. Measured 1136460B.
-: "${MAX_TOTAL_APP_JS_BYTES:=1137500}"
+# 2026-12: 1137500 -> 1142000 -- the capture tracker: the same eager slice
+# as the initial-JS note above, plus the lazy tracker window and the
+# Settings placement choice. +4654B over a main that measured 1136460B.
+# Measured 1141114B.
+: "${MAX_TOTAL_APP_JS_BYTES:=1142000}"
 : "${MAX_TOTAL_VENDOR_JS_BYTES:=1224000}"
 # 2026-07: 322000 → 325000 — the Season Comparison view's scoped styles
 # (the A/B/Δ table, scope toggle, controls) add ~2KB. New feature.

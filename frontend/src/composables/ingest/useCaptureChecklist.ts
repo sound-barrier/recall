@@ -2,7 +2,7 @@ import { computed, ref, watch } from 'vue'
 
 import type { CaptureChecklist, CaptureScreens } from '@/api-client'
 import { playChime } from '@/composables/ingest/captureChime'
-import { markNewMatch, useCaptureChecklistQuery } from '@/queries/capture'
+import { markNewMatch, useCaptureChecklistQuery, useCaptureHotkeyQuery } from '@/queries/capture'
 import { serverErrorText } from '@/error-helpers'
 import { useAppStore } from '@/stores/app'
 
@@ -12,6 +12,13 @@ export interface CaptureChip {
   count: number
   // RANK only exists for a competitive match, so its absence is not a gap.
   optional: boolean
+  // What a screen reader hears after the label.
+  status: string
+}
+
+function chip(label: string, count: number, optional = false): CaptureChip {
+  const missing = optional ? 'not captured, competitive only' : 'not captured'
+  return { label, count, optional, status: count > 0 ? 'captured' : missing }
 }
 
 function screensCaptured(s: CaptureScreens | undefined): number {
@@ -31,10 +38,10 @@ export function useCaptureChecklist() {
   const chips = computed<CaptureChip[]>(() => {
     const s = checklist.value?.screens
     return [
-      { label: 'Summary', count: Number(s?.summary ?? false), optional: false },
-      { label: 'Teams', count: Number(s?.teams ?? false), optional: false },
-      { label: 'Personal', count: s?.personal ?? 0, optional: false },
-      { label: 'Rank', count: Number(s?.rank ?? false), optional: true },
+      chip('Summary', Number(s?.summary ?? false)),
+      chip('Teams', Number(s?.teams ?? false)),
+      chip('Personal', s?.personal ?? 0),
+      chip('Rank', Number(s?.rank ?? false), true),
     ]
   })
 
@@ -56,5 +63,26 @@ export function useCaptureChecklist() {
     }
   }
 
-  return { checklist, chips, marking, mark }
+  // A new match is marked and nothing of it has been parsed yet.
+  const waiting = computed(() => !!checklist.value?.marked_at && !checklist.value.match_key)
+
+  return { checklist, chips, waiting, marking, mark }
+}
+
+/**
+ * The in-game hotkey as a hint beside "New match", and the button's title.
+ * Empty while the hotkey is off or not listening: a hint for a key that does
+ * nothing would send the player looking for a problem in the wrong place.
+ */
+export function useNewMatchHint() {
+  const hotkey = useCaptureHotkeyQuery()
+  const hint = computed(() => {
+    const status = hotkey.data.value
+    return status?.state === 'active' ? status.accelerator : ''
+  })
+  const title = computed(() => {
+    const base = 'Start a new match: screenshots from now on never join the last one'
+    return hint.value ? `${base} (${hint.value} in game)` : base
+  })
+  return { hint, title }
 }

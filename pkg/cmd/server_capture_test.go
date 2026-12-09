@@ -110,3 +110,40 @@ func TestCaptureHotkey_PutRefusesAnInvalidAccelerator(t *testing.T) {
 		}
 	}
 }
+
+const captureTrackerPath = "/api/v1/settings/capture-tracker"
+
+func TestCaptureTracker_ServerModeShowsTheMastheadAndCannotPopOut(t *testing.T) {
+	_, mux := newCaptureMux(t)
+	rec := get(t, mux, captureTrackerPath)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("GET status = %d; body=%q", rec.Code, rec.Body.String())
+	}
+	var status struct {
+		Placement       string `json:"placement"`
+		WindowSupported bool   `json:"window_supported"`
+	}
+	decodeInto(t, rec.Body.Bytes(), &status)
+	if status.Placement != "masthead" || status.WindowSupported {
+		t.Fatalf("status = %+v, want masthead with no pop-out", status)
+	}
+
+	rec = fire(t, mux, http.MethodPut, captureTrackerPath, map[string]string{"placement": "window"})
+	if rec.Code != http.StatusConflict {
+		t.Fatalf("PUT window status = %d, want 409; body=%q", rec.Code, rec.Body.String())
+	}
+	rec = fire(t, mux, http.MethodPut, captureTrackerPath, map[string]string{"placement": "masthead"})
+	if rec.Code != http.StatusOK {
+		t.Fatalf("PUT masthead status = %d, want 200; body=%q", rec.Code, rec.Body.String())
+	}
+}
+
+func TestCaptureTracker_RejectsAnUnknownPlacement(t *testing.T) {
+	_, mux := newCaptureMux(t)
+	for _, body := range []any{map[string]string{"placement": "sidebar"}, map[string]string{}} {
+		rec := fire(t, mux, http.MethodPut, captureTrackerPath, body)
+		if rec.Code != http.StatusBadRequest {
+			t.Errorf("PUT %v status = %d, want 400", body, rec.Code)
+		}
+	}
+}

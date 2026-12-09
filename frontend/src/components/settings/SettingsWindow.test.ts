@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/vue'
+import { fireEvent, render, screen, within } from '@testing-library/vue'
 import { createPinia, setActivePinia } from 'pinia'
 
 // Section 07's two rows answer to two different gates, and getting either
@@ -115,5 +115,40 @@ describe('Settings — new-match hotkey', () => {
   it('says when another app owns the combination', async () => {
     await renderHotkeyRow({ ...ACTIVE, state: 'conflict' })
     expect(screen.getByText(/another app already uses this combination/i)).toBeTruthy()
+  })
+})
+
+// Where the current-match checklist shows. The choice only exists where a
+// pop-out window can open, so the browser build never offers it.
+async function renderTrackerRow(windowSupported: boolean) {
+  vi.doMock('@/platform', () => ({ isMacOS: () => false, IS_WAILS: true }))
+  setActivePinia(createPinia())
+  const { setApiBacking } = await import('@/api-client')
+  const setCaptureTracker = vi.fn((placement: string) => Promise.resolve({ placement, window_supported: true }))
+  setApiBacking({
+    GetCaptureHotkey: vi.fn(() => Promise.resolve(ACTIVE)),
+    GetCaptureTracker: vi.fn(() => Promise.resolve({ placement: 'masthead', window_supported: windowSupported })),
+    SetCaptureTracker: setCaptureTracker,
+  })
+  const { default: SettingsWindow } = await import('@/components/settings/SettingsWindow.vue')
+  render(SettingsWindow)
+  await screen.findByText('Alt+F7')
+  return { setCaptureTracker }
+}
+
+describe('Settings — capture checklist placement', () => {
+  it('defaults to the main window and can move to a pop-out', async () => {
+    const { setCaptureTracker } = await renderTrackerRow(true)
+    const group = await screen.findByRole('radiogroup', { name: /capture checklist/i })
+    const mainWindow = await within(group).findByRole('radio', { name: /main window/i })
+    await vi.waitFor(() => { expect(mainWindow.getAttribute('aria-checked')).toBe('true') })
+    await fireEvent.click(within(group).getByRole('radio', { name: /pop-out window/i }))
+    expect(setCaptureTracker).toHaveBeenCalledWith('window')
+  })
+
+  it('is not offered where no pop-out can open', async () => {
+    await renderTrackerRow(false)
+    await new Promise(r => setTimeout(r, 0))
+    expect(screen.queryByRole('radiogroup', { name: /capture checklist/i })).toBeNull()
   })
 })

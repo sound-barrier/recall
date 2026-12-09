@@ -23,6 +23,8 @@ export type {
   CoachDecisionEnum,
   CaptureChecklist,
   CaptureHotkeyStatus,
+  CaptureTrackerPlacement,
+  CaptureTrackerStatus,
   CaptureScreens,
   CoachingSettings,
   CoachSession,
