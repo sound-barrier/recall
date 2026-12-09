@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { hotkeyFromKeydown } from '@/match/hotkey'
+import { hotkeyFromKeydown } from '@/match/capture/hotkey'
 
 type Press = Partial<Pick<KeyboardEvent, 'code' | 'ctrlKey' | 'altKey' | 'shiftKey' | 'metaKey'>>
 const press = (p: Press) => hotkeyFromKeydown({ code: '', ctrlKey: false, altKey: false, shiftKey: false, metaKey: false, ...p })

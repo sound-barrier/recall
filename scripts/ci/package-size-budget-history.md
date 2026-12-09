@@ -130,3 +130,6 @@ a folder silently regrows what it just shed.
 | 2026-11-22 | ocr-crosscheck | frontend/tests/e2e/unknown | 13 → 14 | `field-flag-review.spec.ts` — reviewing a flagged reading beside its source crop (confirm / edit / pick the other reading); the Unknown tab owns that review. |
 | 2026-11-22 | ocr-crosscheck | frontend/tests/e2e/match | 27 → 28 | `match-source-crop.spec.ts` — the source crop beside each read value in the match detail, the flagged-value marker, and no regions request in a coaching session. |
 | 2026-12-09 | match-markers | pkg/db | 38 → 39 | `store_match_markers.go` — the "new match" presses the correlator never merges across; keyed by a wall-clock instant, not a match. |
+| 2026-12-09 | match-markers | pkg/app | 55 → 56 | `capture.go` — new-match marker, current-match checklist, and the global hotkey that drives them. |
+| 2026-12-09 | match-markers | pkg/cmd | 23 → 24 | `server_capture.go` — the match-markers, capture-checklist and capture-hotkey endpoint group. |
+| 2026-12-09 | match-markers | frontend/tests/e2e/app | 15 → 16 | `capture-assist.spec.ts` — the masthead capture strip is app chrome. |
