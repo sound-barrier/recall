@@ -114,7 +114,12 @@
 # held for its duration, and a session open waiting it out), so it lives
 # beside it. A cluster of its own, like settings and the watcher: it guards
 # state, not a feature.
-pkg/app                                       55
+# 56: capture.go — the capture assist: the "new match" marker, the
+# current-match checklist, and the global hotkey that triggers both. Its own
+# cluster because the hotkey is OS state (bound, refused, unsupported) the
+# shell must own across profile swaps, like the watcher, and it is neither
+# parse nor settings.
+pkg/app                                       56
 
 # pkg/db — the SQLite store: schema + additive-column registry, the migration
 # engine, per-screenshot-type CRUD, the Store interface and its *SQLStore
@@ -231,7 +236,10 @@ pkg/fixtures                                  13
 # 23: server_roster.go — the /api/v1/roster endpoint group. A person, not a
 # match: nothing in it is keyed on one, which is why it is not under
 # /matches and not in server_matches_item.go.
-pkg/cmd                                       23
+# 24: server_capture.go — the /api/v1/match-markers, /capture-checklist and
+# /settings/capture-hotkey group. One surface for the capture assist: the
+# hotkey setting rides with it because it exists only to drive the marker.
+pkg/cmd                                       24
 
 
 # ── Frontend ───────────────────────────────────────────────────────────
@@ -289,7 +297,10 @@ frontend/tests/e2e                            13
 # than in any one feature folder.
 # 15: whats-new.spec.ts — the what's-new strip is app chrome (it rides under
 # the masthead on every view), so its spec lives with the shell's.
-frontend/tests/e2e/app                        15
+# 16: capture-assist.spec.ts — the masthead capture strip and its hotkey
+# setting. The strip is app chrome (it rides the masthead whenever the
+# watcher runs), so its spec lives with the shell's.
+frontend/tests/e2e/app                        16
 
 # frontend/tests/e2e/data-table — the tabular display modes of the match set:
 # the data table proper (columns, density, resize, multi-sort, frozen leading
@@ -660,7 +671,7 @@ frontend/src/composables/app                  12
 frontend/src/composables/matches/narrow       12
 
 # frontend/src/match — pure match-domain helpers at the root, with a subfolder
-# per family (coach/, compare/, dossier/, elo/, pivot/, reviews/, table/,
+# per family (capture/, coach/, compare/, dossier/, elo/, pivot/, reviews/, table/,
 # trends/, export/). Non-recursive count: these twelve are the helpers that
 # belong to no single family. A thirteenth usually means a new family, and a
 # family gets a folder rather than this number.

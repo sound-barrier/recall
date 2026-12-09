@@ -1,7 +1,7 @@
 import { computed, ref } from 'vue'
 
 import type { CaptureHotkeyStatus } from '@/api-client'
-import { hotkeyFromKeydown, type HotkeyPress } from '@/match/hotkey'
+import { hotkeyFromKeydown, type HotkeyPress } from '@/match/capture/hotkey'
 import { resetCaptureHotkey, setCaptureHotkey, useCaptureHotkeyQuery } from '@/queries/capture'
 import { serverErrorText } from '@/error-helpers'
 

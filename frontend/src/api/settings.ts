@@ -140,7 +140,7 @@ export function GetCaptureHotkey(): Promise<CaptureHotkeyStatus> {
 }
 
 // "" turns the hotkey off. The accelerator must be in HotkeyAccelerator's one
-// spelling — formatHotkey (@/match/hotkey) builds it from a key press.
+// spelling — formatHotkey (@/match/capture/hotkey) builds it from a key press.
 export function SetCaptureHotkey(accelerator: string): Promise<CaptureHotkeyStatus> {
   return unwrap(sdk.setCaptureHotkey({ body: { accelerator } }))
 }
