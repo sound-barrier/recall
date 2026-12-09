@@ -223,7 +223,14 @@ DIST_DIR="${REPO_ROOT}/frontend/dist/assets"
 # whole override editor (2138B) into the entry graph through one statPath
 # import from field-flags; that path is now spelled in place. +3271B over a
 # main that measured 230096B. Measured 233367B.
-: "${MAX_INITIAL_APP_JS_BYTES:=234500}"
+# 2026-12: 234500 -> 238500 -- the capture assist's eager slice: the
+# masthead capture strip and its checklist composable, the WebAudio chime,
+# the capture queries, the match-marked event wiring, and the api facades
+# for the marker, checklist and hotkey routes. The strip rides the masthead
+# whenever the watcher runs (the normal state), so a lazy chunk would load
+# on nearly every boot anyway. +4168B over a main that measured 233505B.
+# Measured 237673B.
+: "${MAX_INITIAL_APP_JS_BYTES:=238500}"
 : "${MAX_INITIAL_VENDOR_JS_BYTES:=160000}"
 # 2026-07: 67000 → 68000 — the Phase-5 sample-size caveat chip
 # (.bd-low-n in components.css) landed the initial CSS 192B over the
@@ -500,7 +507,11 @@ DIST_DIR="${REPO_ROOT}/frontend/dist/assets"
 # crop beside each read value, the crop geometry and crop sources, the
 # confirm/edit rules and field labels, the field-regions query). +20676B
 # over a main that measured 1108243B. Measured 1128919B.
-: "${MAX_TOTAL_APP_JS_BYTES:=1130000}"
+# 2026-12: 1130000 -> 1137500 -- the capture assist: the same eager slice
+# as the initial-JS note above, plus the Settings hotkey row, its recorder
+# composable and the keydown-to-accelerator helper. +7402B over a main that
+# measured 1129058B. Measured 1136460B.
+: "${MAX_TOTAL_APP_JS_BYTES:=1137500}"
 : "${MAX_TOTAL_VENDOR_JS_BYTES:=1224000}"
 # 2026-07: 322000 → 325000 — the Season Comparison view's scoped styles
 # (the A/B/Δ table, scope toggle, controls) add ~2KB. New feature.
