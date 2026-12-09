@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.36.1](https://github.com/sound-barrier/recall/compare/v0.36.0...v0.36.1) (2026-12-08)
+
+
+### Features
+
+* **parser:** add Hudson, the new season's DPS hero ([4b9a703](https://github.com/sound-barrier/recall/commit/4b9a703cd4cf4a32b0b66eeb56bda104e259f555))
+
+
+### Build & Packaging
+
+* **deps:** move cross-spawn and ws past their new advisories ([627592d](https://github.com/sound-barrier/recall/commit/627592ddd20665fce395d2f89dcdca35f8f001ff))
+* **deps:** move the minimatch override to 11.0.10 ([13775af](https://github.com/sound-barrier/recall/commit/13775af6d44455483ab829c3eb69323f4d8238b9))
+* **deps:** move websocket-driver past its advisories ([94b3ad0](https://github.com/sound-barrier/recall/commit/94b3ad047345cb4e24d5c7fbec6cf4bd8449a860))
+* **deps:** override glob to 14.0.7 under htmlhint ([e228c51](https://github.com/sound-barrier/recall/commit/e228c51511712f35c5a401e58e4e9613d6141b18))
+* **deps:** roll up the open dependabot bumps ([58392df](https://github.com/sound-barrier/recall/commit/58392df23624f58ae924122639d6290f17c8db40))
+
 ## [0.36.0](https://github.com/sound-barrier/recall/compare/v0.35.0...v0.36.0) (2026-11-30)
 
 
