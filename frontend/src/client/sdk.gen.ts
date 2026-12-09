@@ -889,7 +889,8 @@ export const getWatchEnabled = <ThrowOnError extends boolean = false>(options?: 
  * Toggle the file watcher
  *
  * When on, new `.png` / `.jpg` files in the configured folder are
- * auto-parsed after a 60s debounce. Requires a working Tesseract
+ * auto-parsed after a 15s debounce (or at once on a
+ * `match-markers` press). Requires a working Tesseract
  * binary — turning it on without one returns 500.
  *
  */
@@ -2063,11 +2064,21 @@ export const getCaptureChecklist = <ThrowOnError extends boolean = false>(option
 
 /**
  * Restore the default new-match hotkey
+ *
+ * Drops the saved accelerator so the default applies again, and
+ * rebinds it with the OS at once.
+ *
  */
 export const resetCaptureHotkey = <ThrowOnError extends boolean = false>(options?: Options<ResetCaptureHotkeyData, ThrowOnError>): RequestResult<ResetCaptureHotkeyResponses, ResetCaptureHotkeyErrors, ThrowOnError> => (options?.client ?? client).delete<ResetCaptureHotkeyResponses, ResetCaptureHotkeyErrors, ThrowOnError>({ url: '/api/v1/settings/capture-hotkey', ...options });
 
 /**
  * Read the new-match hotkey and whether it is listening
+ *
+ * Returns the configured accelerator (empty when off), the default,
+ * and whether the OS accepted it: `active`, `off`, `conflict` when
+ * another app holds the combination, or `unsupported` on a build
+ * with no global shortcuts (the headless server).
+ *
  */
 export const getCaptureHotkey = <ThrowOnError extends boolean = false>(options?: Options<GetCaptureHotkeyData, ThrowOnError>): RequestResult<GetCaptureHotkeyResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetCaptureHotkeyResponses, unknown, ThrowOnError>({ url: '/api/v1/settings/capture-hotkey', ...options });
 

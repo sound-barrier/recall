@@ -4059,6 +4059,11 @@ paths:
       operationId: GetCaptureHotkey
       tags: [Settings]
       summary: Read the new-match hotkey and whether it is listening
+      description: |
+        Returns the configured accelerator (empty when off), the default,
+        and whether the OS accepted it: `active`, `off`, `conflict` when
+        another app holds the combination, or `unsupported` on a build
+        with no global shortcuts (the headless server).
       responses:
         "200":
           description: The hotkey setting and its state.
@@ -4100,6 +4105,9 @@ paths:
       operationId: ResetCaptureHotkey
       tags: [Settings]
       summary: Restore the default new-match hotkey
+      description: |
+        Drops the saved accelerator so the default applies again, and
+        rebinds it with the OS at once.
       responses:
         "200":
           description: The default setting and its state.
