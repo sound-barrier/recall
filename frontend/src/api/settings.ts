@@ -3,6 +3,7 @@ import { unwrap, unwrapVoid } from '@/api-unwrap'
 import * as sdk from '@/client/sdk.gen'
 import type { NamedCandidateStats } from '@/api/types'
 import type {
+  CaptureHotkeyStatus,
   TesseractStatus,
   AutoBackupStatus,
   NamedCandidate,
@@ -130,4 +131,20 @@ export function GetAutoBackupStatus(): Promise<AutoBackupStatus> {
 
 export function SetAutoBackupInterval(intervalDays: number): Promise<AutoBackupStatus> {
   return unwrap(sdk.setAutoBackupInterval({ body: { interval_days: intervalDays } }))
+}
+
+// The global "new match" hotkey. `state` is what it is doing, not what the
+// setting asks: a combination another app owns saves but reads `conflict`.
+export function GetCaptureHotkey(): Promise<CaptureHotkeyStatus> {
+  return unwrap(sdk.getCaptureHotkey())
+}
+
+// "" turns the hotkey off. The accelerator must be in HotkeyAccelerator's one
+// spelling — formatHotkey (@/match/hotkey) builds it from a key press.
+export function SetCaptureHotkey(accelerator: string): Promise<CaptureHotkeyStatus> {
+  return unwrap(sdk.setCaptureHotkey({ body: { accelerator } }))
+}
+
+export function ResetCaptureHotkey(): Promise<CaptureHotkeyStatus> {
+  return unwrap(sdk.resetCaptureHotkey())
 }

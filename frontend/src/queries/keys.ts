@@ -16,7 +16,11 @@ export const qk = {
     tesseract:      ['settings', 'tesseract'] as const,
     autoBackup:     ['settings', 'auto-backup'] as const,
     coaching:       ['settings', 'coaching'] as const,
+    captureHotkey:  ['settings', 'capture-hotkey'] as const,
   },
+  // The screens the match being captured has so far. Its own branch: it moves
+  // on a marker press and at a parse's end, not on a match edit.
+  captureChecklist: ['capture-checklist'] as const,
   profiles:       ['profiles'] as const,
   // The loaned corpus nests UNDER the session on purpose: ending a
   // session invalidates the whole `['coach','session']` prefix and the

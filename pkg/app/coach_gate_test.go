@@ -223,6 +223,8 @@ var ungatedByDesign = map[string]string{
 	"ResetWindowSize":       "moves a window on this machine; touches no stored data",
 	"SetAutoBackupInterval": "settings, not the corpus",
 	"SetCoachingSettings":   "settings, not the corpus",
+	"SetCaptureHotkey":      "settings, not the corpus",
+	"ResetCaptureHotkey":    "settings, not the corpus",
 	"SetCoachSessionPlayer": "the session's own surface",
 	"PutCoachNote":          "the session's own surface — coach-authored, by design",
 	"PutCoachFocusItems":    "the session's own surface — coach-authored, by design",

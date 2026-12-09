@@ -144,11 +144,21 @@ That's it for setup. **Settings → Engine** should now show
    [FAQ](faq.md) for why this matters. After every comp match, tab
    through SUMMARY → TEAMS → PERSONAL × however many heroes you played →
    optionally RANK, pressing the key on each.
-2. **Recall picks them up.** If you've armed
+2. **Mark the next match.** Press **Alt+F7** in game once you have
+   captured a match's screens (or as the next one loads), or click
+   **New match** in the header. Recall never puts screenshots from
+   either side of a press in the same match, so two quick matches can't
+   run together and a late scoreboard shot can't attach to the wrong
+   one. A rising tone confirms the press. While the folder watcher runs,
+   the header lists which screens the current match has so far, and a
+   short tone plays as each one is read. Rebind or turn off the key in
+   **Settings → Desktop**; keep your screenshot tool on its own key.
+3. **Recall picks them up.** If you've armed
    **Parse → Watch Folder** (the recommended setting), Recall
-   debounces 60 seconds after the last new PNG and auto-parses the
-   batch. Otherwise click **Parse → Run Parse** when you're ready.
-3. **Browse the Matches tab.** Each match appears as a card with map,
+   debounces 15 seconds after the last new PNG and auto-parses the
+   batch, and a **New match** press parses at once. Otherwise click
+   **Parse → Run Parse** when you're ready.
+4. **Browse the Matches tab.** Each match appears as a card with map,
    primary hero, e/a/d, and result. Click a card (or the chevron, or
    press `e` on the focused row) to open the **detail panel** — a
    slide-in surface on the right with the full readout: When · Final
@@ -165,7 +175,7 @@ That's it for setup. **Settings → Engine** should now show
    keyboard cheatsheet. Use the [Filter matches panel](filtering.md)
    to slice the view by any combination of hero, map, role, result,
    date, tag, or minimum play time.
-4. **Tune the workspace to taste.** The dossier's KPI + breakdown
+5. **Tune the workspace to taste.** The dossier's KPI + breakdown
    widgets are customizable — hover any widget for a drag-grip
    (reorder) and a × (remove), and use the **Add** menu to re-add a
    removed widget or **Reset** to the install default. The two

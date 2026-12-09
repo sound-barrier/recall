@@ -79,8 +79,8 @@ test.describe('session summary toast', () => {
     await expect(toast).toHaveCount(0)
   })
 
-  // THE REASON THIS TOAST EXISTS AT ALL. The watcher debounces for 60 seconds
-  // before parsing, so the toast appears about a minute after the match ends —
+  // THE REASON THIS TOAST EXISTS AT ALL. The watcher debounces before
+  // parsing, so the toast appears after the player has finished capturing —
   // by which point the player is back in Overwatch, alt-tabbed away. It used to
   // auto-dismiss after six seconds, which meant the one readout of the session
   // was shown almost exclusively to an empty desktop.

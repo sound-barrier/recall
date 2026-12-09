@@ -62,7 +62,8 @@ paths:
   `GetCoachSessionMatches` hands out a copy: the HTTP layer encodes it
   after the lock is gone, while a context edit rewrites the records.
 - File watcher (`watcher`, `watchedDir`, `watchTrigger`, `watchMu`) with
-  `watchDebounce = 60*time.Second`. `watchTrigger` is an explicit machine
+  `watchDebounce = 15*time.Second`, flushed at once by a
+  "new match" press (`flushWatchDebounce`). `watchTrigger` is an explicit machine
   (`debounce` in `watcher.go`: idle → armed → idle, or armed → deferred when
   the run slot is busy). Any new `.png`/`.jpg` re-arms it in a new generation;
   a timer whose generation was replaced by a later arm or a stop does

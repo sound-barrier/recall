@@ -2,8 +2,10 @@ import { computed, onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
 
 import { GetActiveParse, type MatchRecord } from '@/api-client'
+import { playChime } from '@/composables/ingest/captureChime'
 import { useEventStream } from '@/composables/shared/useEventStream'
 import { useParseRecovery } from '@/composables/ingest/useParseRecovery'
+import { refreshCaptureChecklist } from '@/queries/capture'
 import { getQueryClient } from '@/queries/client'
 import { qk } from '@/queries/keys'
 import { applyWatchState, recheckTesseractWhileProbing } from '@/queries/settings'
@@ -41,7 +43,10 @@ export function useServerEvents() {
     records: upsertTarget,
     watchActivity,
     onParseProgress: (event) => { parseStore.onParseProgress(event) },
-    onRunFinished: (event) => { parseStore.onRunFinished(event) },
+    onRunFinished: (event) => {
+      parseStore.onRunFinished(event)
+      void refreshCaptureChecklist()
+    },
     // The backend probes Tesseract in the background after boot (so a
     // cold-boot Defender scan can't stall startup); push each result into
     // the settings store so the System Alert banner self-heals without an
@@ -54,6 +59,12 @@ export function useServerEvents() {
     // The watcher's own state, straight into the cache entry the masthead
     // dot reads.
     onWatchState: (state) => { applyWatchState(state) },
+    // A "new match" press, from the masthead or the in-game hotkey: the tone
+    // is the player's confirmation, since Recall is out of sight in-game.
+    onMatchMarked: () => {
+      playChime('marked')
+      void refreshCaptureChecklist()
+    },
   })
 
   // The boot probe's one tesseract-status event may have gone out before

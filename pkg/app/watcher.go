@@ -14,9 +14,11 @@ import (
 // watchDebounce is how long we wait after seeing a new screenshot
 // before kicking off a parse. The user typically takes 3–4 screenshots
 // in quick succession (SUMMARY → TEAMS → PERSONAL → rank screen); we
-// don't want to fire ParseScreenshots once per file. 60 seconds is
-// generous enough to absorb a slow tab-cycler.
-var watchDebounce = 60 * time.Second
+// don't want to fire ParseScreenshots once per file. 15 seconds still
+// collapses a tab-cycling burst, and keeps the capture checklist close
+// behind the player: a run only parses the new files, so a slow cycler
+// costs a second short run, not a re-parse.
+var watchDebounce = 15 * time.Second
 
 // watchRetryAfterBusy is how soon a debounce that found the run slot busy
 // tries again once the slot frees.
@@ -366,6 +368,16 @@ func (a *App) debounceElapsed(gen uint64) {
 		a.watchMu.Unlock()
 	case err != nil:
 		logger.Error("parse failed", "err", err)
+	}
+}
+
+// flushWatchDebounce runs an armed round now instead of at its timer: a
+// "new match" press means the burst it was waiting out is over.
+func (a *App) flushWatchDebounce() {
+	a.watchMu.Lock()
+	defer a.watchMu.Unlock()
+	if a.watchTrigger.phase == debounceArmed && a.watcher != nil {
+		a.armDebounceLocked(0)
 	}
 }
 

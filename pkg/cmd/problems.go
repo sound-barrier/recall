@@ -207,6 +207,7 @@ var defaultProblems = []errStatus{
 	{db.ErrFocusItemStatusInvalid, probInvalidBody},
 	{coach.ErrHandleInvalid, probInvalidBody},
 	{app.ErrCoachNameInvalid, probInvalidBody},
+	{app.ErrInvalidHotkey, probInvalidBody},
 	{review.ErrTitleInvalid, probInvalidBody},
 	{review.ErrTooManyMatches, probInvalidBody},
 	// A batch that would create more matches than a coaching session

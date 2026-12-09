@@ -1429,6 +1429,66 @@ export type CoachDecisionsRequest = {
 };
 
 /**
+ * One "new match" press.
+ */
+export type MatchMarker = {
+    /**
+     * Local wall clock, whole seconds, no zone (`YYYY-MM-DDTHH:MM:SS`)
+     * — the axis screenshot filename timestamps are on.
+     *
+     */
+    marked_at: string;
+};
+
+/**
+ * Which post-match screens a match has. One PERSONAL per hero played.
+ */
+export type CaptureScreens = {
+    summary: boolean;
+    teams: boolean;
+    personal: number;
+    rank: boolean;
+};
+
+/**
+ * The match being captured now. `marked_at` is the latest new-match
+ * press, absent before the first. `match_key` is the match of the
+ * latest screenshot at or after it, absent while nothing has been
+ * captured since; `screens` counts only that match's screenshots
+ * from the press on.
+ *
+ */
+export type CaptureChecklist = {
+    /**
+     * Local wall clock (`YYYY-MM-DDTHH:MM:SS`), as on MatchMarker.
+     */
+    marked_at?: string;
+    match_key?: string;
+    screens: CaptureScreens;
+};
+
+/**
+ * A global hotkey in its one spelling: `Ctrl`, `Alt`, `Shift` in that
+ * order, joined by `+`, then the key. A function key (F1–F24) may
+ * stand alone; a letter or digit needs Ctrl or Alt. Empty means off.
+ *
+ */
+export type HotkeyAccelerator = string;
+
+/**
+ * The new-match hotkey. `state` is what it is doing, not what the
+ * setting asks: `active` (bound and listening), `off`, `conflict`
+ * (the OS refused it, usually because another app owns it) or
+ * `unsupported` (server mode, where there is no desktop to listen on).
+ *
+ */
+export type CaptureHotkeyStatus = {
+    accelerator: HotkeyAccelerator;
+    default: HotkeyAccelerator;
+    state: 'active' | 'off' | 'conflict' | 'unsupported';
+};
+
+/**
  * The two identities coaching needs, one per direction of the loop:
  * the name this user signs notes with as a COACH, and the handle they
  * share under as a PLAYER. Empty means "not set yet" for either; each
@@ -7456,6 +7516,156 @@ export type SetCoachingSettingsResponses = {
 };
 
 export type SetCoachingSettingsResponse = SetCoachingSettingsResponses[keyof SetCoachingSettingsResponses];
+
+export type MarkNewMatchData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/match-markers';
+};
+
+export type MarkNewMatchErrors = {
+    /**
+     * The request was syntactically valid, but the resource state or
+     * a payload value prevents the action (e.g. duplicate profile
+     * name, screenshots directory not configured, invalid Tesseract
+     * binary path, non-candidate resolution target).
+     *
+     */
+    409: ProblemDetails;
+    /**
+     * Unhandled server-side error.
+     */
+    500: ProblemDetails;
+    /**
+     * The database is not available to serve the request. Type
+     * `store-swapping`: a restore, profile switch or profile rename is
+     * replacing it — the response carries `Retry-After` (seconds) and a
+     * retry succeeds once the swap ends, about a second later. Type
+     * `store-unavailable`: no database is open at all (it could not be
+     * opened at startup or after a swap) — retrying does not help.
+     *
+     */
+    503: ProblemDetails;
+};
+
+export type MarkNewMatchError = MarkNewMatchErrors[keyof MarkNewMatchErrors];
+
+export type MarkNewMatchResponses = {
+    /**
+     * The marker just recorded.
+     */
+    201: MatchMarker;
+};
+
+export type MarkNewMatchResponse = MarkNewMatchResponses[keyof MarkNewMatchResponses];
+
+export type GetCaptureChecklistData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/capture-checklist';
+};
+
+export type GetCaptureChecklistErrors = {
+    /**
+     * Unhandled server-side error.
+     */
+    500: ProblemDetails;
+    /**
+     * The database is not available to serve the request. Type
+     * `store-swapping`: a restore, profile switch or profile rename is
+     * replacing it — the response carries `Retry-After` (seconds) and a
+     * retry succeeds once the swap ends, about a second later. Type
+     * `store-unavailable`: no database is open at all (it could not be
+     * opened at startup or after a swap) — retrying does not help.
+     *
+     */
+    503: ProblemDetails;
+};
+
+export type GetCaptureChecklistError = GetCaptureChecklistErrors[keyof GetCaptureChecklistErrors];
+
+export type GetCaptureChecklistResponses = {
+    /**
+     * The current match's screens.
+     */
+    200: CaptureChecklist;
+};
+
+export type GetCaptureChecklistResponse = GetCaptureChecklistResponses[keyof GetCaptureChecklistResponses];
+
+export type ResetCaptureHotkeyData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/settings/capture-hotkey';
+};
+
+export type ResetCaptureHotkeyErrors = {
+    /**
+     * Unhandled server-side error.
+     */
+    500: ProblemDetails;
+};
+
+export type ResetCaptureHotkeyError = ResetCaptureHotkeyErrors[keyof ResetCaptureHotkeyErrors];
+
+export type ResetCaptureHotkeyResponses = {
+    /**
+     * The default setting and its state.
+     */
+    200: CaptureHotkeyStatus;
+};
+
+export type ResetCaptureHotkeyResponse = ResetCaptureHotkeyResponses[keyof ResetCaptureHotkeyResponses];
+
+export type GetCaptureHotkeyData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/settings/capture-hotkey';
+};
+
+export type GetCaptureHotkeyResponses = {
+    /**
+     * The hotkey setting and its state.
+     */
+    200: CaptureHotkeyStatus;
+};
+
+export type GetCaptureHotkeyResponse = GetCaptureHotkeyResponses[keyof GetCaptureHotkeyResponses];
+
+export type SetCaptureHotkeyData = {
+    body: {
+        accelerator: HotkeyAccelerator;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/settings/capture-hotkey';
+};
+
+export type SetCaptureHotkeyErrors = {
+    /**
+     * Malformed request body or query parameters.
+     */
+    400: ProblemDetails;
+    /**
+     * Unhandled server-side error.
+     */
+    500: ProblemDetails;
+};
+
+export type SetCaptureHotkeyError = SetCaptureHotkeyErrors[keyof SetCaptureHotkeyErrors];
+
+export type SetCaptureHotkeyResponses = {
+    /**
+     * The saved setting and its state.
+     */
+    200: CaptureHotkeyStatus;
+};
+
+export type SetCaptureHotkeyResponse = SetCaptureHotkeyResponses[keyof SetCaptureHotkeyResponses];
 
 export type ListSelfReviewsData = {
     body?: never;

@@ -1729,7 +1729,8 @@ paths:
       summary: Toggle the file watcher
       description: |
         When on, new `.png` / `.jpg` files in the configured folder are
-        auto-parsed after a 60s debounce. Requires a working Tesseract
+        auto-parsed after a 15s debounce (or at once on a
+        `match-markers` press). Requires a working Tesseract
         binary — turning it on without one returns 500.
       requestBody:
         required: true
@@ -4005,6 +4006,110 @@ paths:
         "503":
           $ref: "#/components/responses/StoreUnavailable"
 
+  /api/v1/match-markers:
+    post:
+      operationId: MarkNewMatch
+      tags: [Pipeline]
+      summary: Mark the start of a new match
+      description: |
+        Records a "new match" press at the current local wall-clock second.
+        The correlator never merges a screenshot taken at or after a marker
+        with one taken before it, whatever the gap. A watched-folder parse
+        that is waiting out its debounce runs at once. The desktop hotkey
+        (`/settings/capture-hotkey`) presses the same marker, and every
+        press is announced as the `match-marked` event.
+      responses:
+        "201":
+          description: The marker just recorded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MatchMarker"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/StoreUnavailable"
+
+  /api/v1/capture-checklist:
+    get:
+      operationId: GetCaptureChecklist
+      tags: [Pipeline]
+      summary: Which post-match screens the current match has so far
+      description: |
+        The match of the latest screenshot taken at or after the latest
+        `match-markers` press, and which of its screens have been parsed
+        since that press. With no capture since the press, only
+        `marked_at` is set. Refetch on `match-marked` and `run-finished`.
+      responses:
+        "200":
+          description: The current match's screens.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CaptureChecklist"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/StoreUnavailable"
+
+  /api/v1/settings/capture-hotkey:
+    get:
+      operationId: GetCaptureHotkey
+      tags: [Settings]
+      summary: Read the new-match hotkey and whether it is listening
+      responses:
+        "200":
+          description: The hotkey setting and its state.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CaptureHotkeyStatus"
+    put:
+      operationId: SetCaptureHotkey
+      tags: [Settings]
+      summary: Rebind the new-match hotkey
+      description: |
+        Persists the accelerator and binds it with the OS at once. An empty
+        string turns the hotkey off. A combination another app owns is
+        saved and reported as `state: conflict`, so the player can see why
+        it is not firing.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [accelerator]
+              properties:
+                accelerator:
+                  $ref: "#/components/schemas/HotkeyAccelerator"
+      responses:
+        "200":
+          description: The saved setting and its state.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CaptureHotkeyStatus"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    delete:
+      operationId: ResetCaptureHotkey
+      tags: [Settings]
+      summary: Restore the default new-match hotkey
+      responses:
+        "200":
+          description: The default setting and its state.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CaptureHotkeyStatus"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
   /api/v1/self-reviews:
     get:
       operationId: ListSelfReviews
@@ -4612,6 +4717,8 @@ paths:
               $ref: "#/components/schemas/WatchStateEvent"
             coach-session-changed:
               $ref: "#/components/schemas/CoachSessionChangedEvent"
+            match-marked:
+              $ref: "#/components/schemas/MatchMarker"
 
   /_screenshot/{dir_id}/{filename}:
     get:
@@ -6390,6 +6497,72 @@ components:
             $ref: "#/components/schemas/CoachDecisionEnum"
           description: Verdicts keyed by `note_id`.
 
+    MatchMarker:
+      type: object
+      description: One "new match" press.
+      required: [marked_at]
+      properties:
+        marked_at:
+          type: string
+          description: |
+            Local wall clock, whole seconds, no zone (`YYYY-MM-DDTHH:MM:SS`)
+            — the axis screenshot filename timestamps are on.
+          example: "2026-12-09T20:31:05"
+    CaptureScreens:
+      type: object
+      description: Which post-match screens a match has. One PERSONAL per hero played.
+      required: [summary, teams, personal, rank]
+      properties:
+        summary:
+          type: boolean
+        teams:
+          type: boolean
+        personal:
+          type: integer
+          minimum: 0
+        rank:
+          type: boolean
+    CaptureChecklist:
+      type: object
+      description: |
+        The match being captured now. `marked_at` is the latest new-match
+        press, absent before the first. `match_key` is the match of the
+        latest screenshot at or after it, absent while nothing has been
+        captured since; `screens` counts only that match's screenshots
+        from the press on.
+      required: [screens]
+      properties:
+        marked_at:
+          type: string
+          description: Local wall clock (`YYYY-MM-DDTHH:MM:SS`), as on MatchMarker.
+        match_key:
+          type: string
+        screens:
+          $ref: "#/components/schemas/CaptureScreens"
+    HotkeyAccelerator:
+      type: string
+      description: |
+        A global hotkey in its one spelling: `Ctrl`, `Alt`, `Shift` in that
+        order, joined by `+`, then the key. A function key (F1–F24) may
+        stand alone; a letter or digit needs Ctrl or Alt. Empty means off.
+      pattern: '^$|^((Ctrl\+)?(Alt\+)?(Shift\+)?F([1-9]|1[0-9]|2[0-4])|(Ctrl\+(Alt\+)?(Shift\+)?|Alt\+(Shift\+)?)[A-Z0-9])$'
+      example: Alt+F7
+    CaptureHotkeyStatus:
+      type: object
+      description: |
+        The new-match hotkey. `state` is what it is doing, not what the
+        setting asks: `active` (bound and listening), `off`, `conflict`
+        (the OS refused it, usually because another app owns it) or
+        `unsupported` (server mode, where there is no desktop to listen on).
+      required: [accelerator, default, state]
+      properties:
+        accelerator:
+          $ref: "#/components/schemas/HotkeyAccelerator"
+        default:
+          $ref: "#/components/schemas/HotkeyAccelerator"
+        state:
+          type: string
+          enum: [active, off, conflict, unsupported]
     CoachingSettings:
       type: object
       description: |

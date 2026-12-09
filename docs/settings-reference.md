@@ -163,6 +163,30 @@ picker. **Replaces** the current database — local matches that
 aren't in the backup will be lost. Cancel button next to it backs
 out without touching anything.
 
+### 07 / Desktop
+
+**When you close the window** (Windows and Linux) hides Recall to the
+tray by default so the watcher keeps running; switch it to **Quit** to
+exit on close. **Window size → Reset** (desktop app) returns the window
+to its default size and position.
+
+**New-match hotkey** — a global shortcut, **Alt+F7** by default, that
+works while Overwatch has focus. Press it once a match's screens are
+captured, or as the next match loads: Recall never puts screenshots
+from either side of a press in the same match. It does the same as the
+**New match** button the header shows while the watcher runs.
+
+- **Rebind…** listens for the next combination you press. A function
+  key (F1–F24) may stand alone; a letter or digit needs Ctrl or Alt.
+  Escape cancels.
+- **Turn off** releases the key. **Reset** goes back to Alt+F7.
+- The row says whether the key is **listening**. If another app
+  already owns the combination, it says so: pick another. Global
+  hotkeys exist only in the desktop app, not in server mode.
+- Recall holds the key for itself while it runs, so the game and other
+  apps won't see it. Keep your screenshot tool on a different key
+  (Nvidia's default is Alt+F1).
+
 ### 09 / Roster
 
 The people you queue with. A **BattleTag** you save here shows up as
@@ -276,10 +300,11 @@ out) when Tesseract is not detected.
 Behavior when armed:
 
 1. Recall registers a filesystem watch on the screenshots folder.
-2. When a new `.png` or `.jpg` lands, Recall starts a 60-second
+2. When a new `.png` or `.jpg` lands, Recall starts a 15-second
    timer. Every subsequent new file resets the timer.
-3. After 60 seconds of silence, Recall runs Parse against all new
-   files in one batch.
+3. After 15 seconds of silence, or at once when you press **New
+   match** (or its hotkey), Recall runs Parse against all new files in
+   one batch.
 
 The debounce window matches a typical post-match capture session
 (SUMMARY → TEAMS → PERSONAL × hero count, ~5–15 seconds of tabbing).

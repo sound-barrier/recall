@@ -1,6 +1,7 @@
 import { onBeforeUnmount, onMounted, type Ref } from 'vue'
 import {
-  EventsOn, EventsOff, type MatchRecord, type RunFinishedEvent, type TesseractStatus, type WatchStateEnum,
+  EventsOn, EventsOff, type MatchMarker, type MatchRecord, type RunFinishedEvent, type TesseractStatus,
+  type WatchStateEnum,
 } from '@/api-client'
 import type { ParseProgressEvent, WatchActivityEvent } from '@/components/ingest/parse-progress'
 
@@ -30,6 +31,9 @@ export interface EventStreamApi {
   // Called when the folder watcher's state changes — the masthead dot
   // follows what the watcher is doing, not the Watch setting.
   onWatchState?: (state: WatchStateEnum) => void
+  // Called on every "new match" press — the global hotkey's above all, which
+  // no window made and so no window otherwise hears about.
+  onMatchMarked?: (marker: MatchMarker) => void
 }
 
 export function useEventStream(api: EventStreamApi) {
@@ -76,6 +80,9 @@ export function useEventStream(api: EventStreamApi) {
     EventsOn<{ watch_state?: WatchStateEnum }>('watch-state', (ev) => {
       if (ev?.watch_state) api.onWatchState?.(ev.watch_state)
     })
+    EventsOn<MatchMarker>('match-marked', (ev) => {
+      if (ev?.marked_at) api.onMatchMarked?.(ev)
+    })
   }
 
   function unsubscribe() {
@@ -86,6 +93,7 @@ export function useEventStream(api: EventStreamApi) {
     EventsOff('coach-session-changed')
     EventsOff('watch-activity')
     EventsOff('watch-state')
+    EventsOff('match-marked')
   }
 
   onMounted(subscribe)

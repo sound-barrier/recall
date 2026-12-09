@@ -137,6 +137,9 @@ type App struct {
 	// profile's coach rows.
 	coachMu   sync.RWMutex
 	coachSlot coachSlot
+	// hotkey is the global "new match" hotkey Recall holds with the OS
+	// (capture.go).
+	hotkey hotkeySlot
 	// startupErr records a non-recoverable Startup failure (profile
 	// init, --profile override, DB-dir create, DB open) without
 	// crashing the process. Callers can read it via StartupError()
@@ -466,11 +469,13 @@ func (a *App) bootReAggregate() {
 	}
 }
 
-// startEnabledServices starts the file watcher only when the user has
-// explicitly enabled it (off by default so the desktop app doesn't watch
-// without consent).
+// startEnabledServices starts what the active profile's settings ask for:
+// the file watcher only when the user has explicitly enabled it (off by
+// default so the desktop app doesn't watch without consent), and the
+// new-match hotkey (on by default; it only listens for one key).
 func (a *App) startEnabledServices() {
 	if a.settingsSnapshot().WatchEnabled {
 		a.startWatching()
 	}
+	a.applyCaptureHotkey()
 }
