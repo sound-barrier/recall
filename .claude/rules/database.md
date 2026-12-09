@@ -137,6 +137,11 @@ driver's `time.Time` coercion.
      (2 min) with no signature conflict. Closest-in-time wins.
    - **Fresh key** — `match:<earliest-filename-ts>`, or `unmatched:<filename>`
      for files without a parseable timestamp.
+   - **Match markers** (`match_markers`, the player's "new match" presses)
+     gate both passes above: no screenshot joins a row on the other side of
+     a marker. `marked_at` is naive-local wall clock like the filename
+     timestamps it is compared with, whole seconds, no `Z` — the one `*_at`
+     column that is deliberately not UTC.
 3. Parent UPSERT via `ON CONFLICT(filename) DO UPDATE SET … RETURNING id` —
    `parsed_at` is intentionally **not** in the SET clause so the first-insert
    timestamp survives re-parses. The INSERT side binds it through

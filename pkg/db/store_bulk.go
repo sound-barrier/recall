@@ -32,31 +32,35 @@ func (s *SQLStore) LoadAll() (Screenshots, error) {
 	}
 	// Read-only usage; Rollback just releases the snapshot.
 	defer func() { _ = tx.Rollback() }()
-	if out.ScreenshotsDirs, err = loadScreenshotsDirs(tx); err != nil {
-		return out, fmt.Errorf("load screenshots: %w", err)
-	}
-	if out.Summaries, err = loadSummaries(tx); err != nil {
-		return out, fmt.Errorf("load screenshots: %w", err)
-	}
-	if out.Teams, err = loadTeams(tx); err != nil {
-		return out, fmt.Errorf("load screenshots: %w", err)
-	}
-	if out.Personals, err = loadPersonals(tx); err != nil {
-		return out, fmt.Errorf("load screenshots: %w", err)
-	}
-	if out.Ranks, err = loadRanks(tx); err != nil {
-		return out, fmt.Errorf("load screenshots: %w", err)
-	}
-	if out.Unknowns, err = loadUnknowns(tx); err != nil {
-		return out, fmt.Errorf("load screenshots: %w", err)
-	}
-	if out.AmbiguousCandidates, err = loadAllAmbiguousCandidates(tx); err != nil {
-		return out, fmt.Errorf("load screenshots: %w", err)
-	}
-	if out.FieldEvidence, err = loadFieldEvidence(tx); err != nil {
-		return out, fmt.Errorf("load screenshots: %w", err)
+	for _, load := range screenshotLoaders {
+		if err := load(tx, &out); err != nil {
+			return out, fmt.Errorf("load screenshots: %w", err)
+		}
 	}
 	return out, nil
+}
+
+// screenshotLoaders fills each Screenshots field from its table, in the
+// order LoadAll has always read them.
+var screenshotLoaders = []func(q querier, out *Screenshots) error{
+	func(q querier, out *Screenshots) (err error) {
+		out.ScreenshotsDirs, err = loadScreenshotsDirs(q)
+		return err
+	},
+	func(q querier, out *Screenshots) (err error) { out.Summaries, err = loadSummaries(q); return err },
+	func(q querier, out *Screenshots) (err error) { out.Teams, err = loadTeams(q); return err },
+	func(q querier, out *Screenshots) (err error) { out.Personals, err = loadPersonals(q); return err },
+	func(q querier, out *Screenshots) (err error) { out.Ranks, err = loadRanks(q); return err },
+	func(q querier, out *Screenshots) (err error) { out.Unknowns, err = loadUnknowns(q); return err },
+	func(q querier, out *Screenshots) (err error) {
+		out.AmbiguousCandidates, err = loadAllAmbiguousCandidates(q)
+		return err
+	},
+	func(q querier, out *Screenshots) (err error) {
+		out.FieldEvidence, err = loadFieldEvidence(q)
+		return err
+	},
+	func(q querier, out *Screenshots) (err error) { out.MatchMarkers, err = loadMatchMarkers(q); return err },
 }
 
 // LoadAllFilenames returns the union of every filename across every
@@ -215,6 +219,9 @@ func (s *SQLStore) Clear() error {
 		// the history it describes has the same two cards claim a duplicate
 		// again after a re-parse — a judgment the wipe was supposed to erase.
 		"duplicate_matches",
+		// The "new match" presses are capture history like the rows they
+		// separated.
+		"match_markers",
 		// The player-side focus families are match history (self_review_focus_items
 		// cascades with its sitting, but naming it is cheaper than relying on
 		// the order the parent wipe happens to run in); coach_focus_items is the

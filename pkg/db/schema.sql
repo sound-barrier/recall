@@ -1341,3 +1341,14 @@ CREATE TABLE IF NOT EXISTS roster_members (
   added_at TEXT NOT NULL DEFAULT (STRFTIME('%Y-%m-%dT%H:%M:%SZ', 'now'))
 ) STRICT;
 -- statement-end
+
+-- The player's "new match" presses: a hard boundary the correlator never
+-- merges across. marked_at is on the SAME naive-local wall-clock axis as the
+-- screenshot filename timestamps it is compared with (database.md, "Match
+-- time"), so it carries no Z — stamping it UTC would shift every marker by
+-- the player's offset. Whole seconds, because filename timestamps are.
+-- Not keyed on a match, so not in matchKeyTables; wiped by Clear.
+CREATE TABLE IF NOT EXISTS match_markers (
+  marked_at TEXT PRIMARY KEY CHECK (marked_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]')
+) STRICT;
+-- statement-end

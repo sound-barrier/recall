@@ -85,7 +85,7 @@ func MatchByEAD(cand Candidate, snap db.Screenshots) (string, []db.AmbiguousCand
 func eadCandidateKeys(cand Candidate, snap db.Screenshots) map[string]eadKeyInfo {
 	byKey := map[string]eadKeyInfo{}
 	for _, e := range snapshotExisting(snap) {
-		d, ok := eadRowDistance(cand, e)
+		d, ok := eadRowDistance(cand, e, snap.MatchMarkers)
 		if !ok {
 			continue
 		}
@@ -117,8 +117,9 @@ func sameNonZeroEAD(cand, existing *parser.MatchResult) bool {
 // eadRowDistance gates one existing row into the EAD-bridge scan and
 // returns its absolute distance from cand: the row must share cand's
 // exact non-zero E/A/D, not conflict on signature fields, and carry a
-// filename timestamp inside the ambiguous window.
-func eadRowDistance(cand Candidate, e existing) (time.Duration, bool) {
+// filename timestamp inside the ambiguous window, with no "new match"
+// press between the two.
+func eadRowDistance(cand Candidate, e existing, markers []time.Time) (time.Duration, bool) {
 	if !sameNonZeroEAD(cand.r, e.c.r) || RowsConflict(cand.compared, e.c.compared, e.matchHeroes) || !e.c.hasTS {
 		return 0, false
 	}
@@ -126,7 +127,7 @@ func eadRowDistance(cand Candidate, e existing) (time.Duration, bool) {
 	if d < 0 {
 		d = -d
 	}
-	if d > eadBridgeAmbiguousWindow {
+	if d > eadBridgeAmbiguousWindow || separatedByMarker(cand.ts, e.c.ts, markers) {
 		return 0, false
 	}
 	return d, true

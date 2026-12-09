@@ -129,3 +129,4 @@ a folder silently regrows what it just shed.
 | 2026-11-21 | ocr-crosscheck | frontend/tests/e2e/unknown | 12 → 13 | `field-flag-notice.spec.ts` — flagged readings left out of stats; review work the Unknown tab's badge counts. |
 | 2026-11-22 | ocr-crosscheck | frontend/tests/e2e/unknown | 13 → 14 | `field-flag-review.spec.ts` — reviewing a flagged reading beside its source crop (confirm / edit / pick the other reading); the Unknown tab owns that review. |
 | 2026-11-22 | ocr-crosscheck | frontend/tests/e2e/match | 27 → 28 | `match-source-crop.spec.ts` — the source crop beside each read value in the match detail, the flagged-value marker, and no regions request in a coaching session. |
+| 2026-12-09 | match-markers | pkg/db | 38 → 39 | `store_match_markers.go` — the "new match" presses the correlator never merges across; keyed by a wall-clock instant, not a match. |

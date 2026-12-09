@@ -5,6 +5,7 @@ package dbtest
 
 import (
 	"slices"
+	"time"
 
 	"recall/pkg/db"
 	"recall/pkg/parser"
@@ -113,6 +114,7 @@ func (f *Fake) LoadAll() (db.Screenshots, error) {
 		ScreenshotsDirs:     dirs,
 		AmbiguousCandidates: ambig,
 		FieldEvidence:       f.fieldEvidenceLocked(),
+		MatchMarkers:        append(make([]time.Time, 0, len(f.MatchMarkers)), f.MatchMarkers...),
 	}, nil
 }
 

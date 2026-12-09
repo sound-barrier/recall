@@ -327,6 +327,19 @@ func corroborated(cand Candidate, e existing) bool {
 	return false
 }
 
+// separatedByMarker reports whether a "new match" press falls between two
+// capture instants. A capture in the marker's own second belongs to the
+// match the marker starts, so a marker m separates lo and hi when
+// lo < m <= hi. markers is ascending, as LoadAll returns it.
+func separatedByMarker(a, b time.Time, markers []time.Time) bool {
+	lo, hi := a, b
+	if hi.Before(lo) {
+		lo, hi = hi, lo
+	}
+	i := sort.Search(len(markers), func(i int) bool { return markers[i].After(lo) })
+	return i < len(markers) && !markers[i].After(hi)
+}
+
 // TieToleranceWindow groups timestamp-window candidates from
 // different match_keys whose distances are within this slack of
 // each other. Two minute-scale screenshots a few seconds apart on
@@ -351,7 +364,7 @@ func closestPerKey(cand Candidate, snap db.Screenshots) map[string]time.Duration
 		if d < 0 {
 			d = -d
 		}
-		if d > MergeWindow {
+		if d > MergeWindow || separatedByMarker(cand.ts, e.c.ts, snap.MatchMarkers) {
 			continue
 		}
 		if RowsConflict(cand.compared, e.c.compared, e.matchHeroes) {

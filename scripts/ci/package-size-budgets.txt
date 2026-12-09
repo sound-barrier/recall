@@ -157,7 +157,11 @@ pkg/app                                       55
 # every sidecar above — and the first keyed by the screenshot (folder +
 # filename) rather than by the match, because the regions are a fact about
 # the file's pixels that no match rename changes.
-pkg/db                                        38
+# 39 as of match markers: store_match_markers.go, the player's "new match"
+# presses. One table, one file, like every sidecar above — keyed by neither
+# match nor screenshot but by a wall-clock instant, because a marker is a
+# boundary BETWEEN matches that the correlator reads, not a fact about one.
+pkg/db                                        39
 
 # pkg/parser — the OCR pipeline: Tesseract invocation, per-screenshot-type field
 # extraction, the embedded owdata YAML set, golden-file projection. One

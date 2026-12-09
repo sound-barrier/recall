@@ -1,6 +1,10 @@
 package db
 
-import "recall/pkg/match"
+import (
+	"time"
+
+	"recall/pkg/match"
+)
 
 // Domain types — the row/state structs the Store reads and writes. Split
 // out of store.go, which keeps the Store interface + the SQLStore impl.
@@ -378,6 +382,10 @@ type Screenshots struct {
 	// shape), read in the same transaction as the rows so the cross-checks
 	// never pair one parse's row with another parse's template readings.
 	FieldEvidence map[FileRef]ScreenshotEvidence
+
+	// MatchMarkers is every "new match" press, oldest first, on the
+	// naive-local wall-clock axis of the filename timestamps.
+	MatchMarkers []time.Time
 }
 
 // AmbiguousCandidate is one row of ambiguous_candidates — a possible
