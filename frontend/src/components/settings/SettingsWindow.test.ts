@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/vue'
+import { fireEvent, render, screen } from '@testing-library/vue'
 import { createPinia, setActivePinia } from 'pinia'
 
 // Section 07's two rows answer to two different gates, and getting either
@@ -57,6 +57,63 @@ describe('Settings — Window', () => {
 
   it('renders nothing when neither row applies', async () => {
     await renderWindowSection({ mac: true, desktop: false })
-    expect(screen.queryByRole('heading', { name: /window/i })).toBeNull()
+    expect(screen.queryByRole('heading', { name: /desktop/i })).toBeNull()
+  })
+})
+
+// The new-match hotkey row renders wherever the section does: in the browser
+// build it still shows the setting, and says the hotkey needs the desktop app.
+async function renderHotkeyRow(status: Record<string, string>) {
+  vi.doMock('@/platform', () => ({ isMacOS: () => false, IS_WAILS: true }))
+  setActivePinia(createPinia())
+  const { setApiBacking } = await import('@/api-client')
+  const setCaptureHotkey = vi.fn((accelerator: string) => Promise.resolve({ ...status, accelerator }))
+  setApiBacking({
+    GetCaptureHotkey: vi.fn(() => Promise.resolve(status)),
+    SetCaptureHotkey: setCaptureHotkey,
+  })
+  const { default: SettingsWindow } = await import('@/components/settings/SettingsWindow.vue')
+  render(SettingsWindow)
+  await screen.findByText(status.accelerator || 'Off')
+  return { setCaptureHotkey }
+}
+
+const ACTIVE = { accelerator: 'Alt+F7', default: 'Alt+F7', state: 'active' }
+
+describe('Settings — new-match hotkey', () => {
+  it('shows the bound key and that it is listening', async () => {
+    await renderHotkeyRow(ACTIVE)
+    expect(screen.getByText(/listening, even while the game has focus/i)).toBeTruthy()
+  })
+
+  it('rebinds to the next complete combination pressed', async () => {
+    const { setCaptureHotkey } = await renderHotkeyRow(ACTIVE)
+    await fireEvent.click(screen.getByRole('button', { name: 'Rebind…' }))
+    const recorder = screen.getByRole('button', { name: /press the new hotkey/i })
+    await fireEvent.keyDown(recorder, { code: 'ControlLeft', key: 'Control', ctrlKey: true })
+    expect(setCaptureHotkey).not.toHaveBeenCalled()
+    await fireEvent.keyDown(recorder, { code: 'F8', key: 'F8', ctrlKey: true, shiftKey: true })
+    expect(setCaptureHotkey).toHaveBeenCalledWith('Ctrl+Shift+F8')
+    expect(await screen.findByText('Ctrl+Shift+F8')).toBeTruthy()
+  })
+
+  it('refuses a bare letter and keeps recording', async () => {
+    const { setCaptureHotkey } = await renderHotkeyRow(ACTIVE)
+    await fireEvent.click(screen.getByRole('button', { name: 'Rebind…' }))
+    await fireEvent.keyDown(screen.getByRole('button', { name: /press the new hotkey/i }), { code: 'KeyQ', key: 'q' })
+    expect(setCaptureHotkey).not.toHaveBeenCalled()
+    expect(screen.getByText(/needs ctrl or alt/i)).toBeTruthy()
+    expect(screen.getByRole('button', { name: /press the new hotkey/i })).toBeTruthy()
+  })
+
+  it('turns the hotkey off', async () => {
+    const { setCaptureHotkey } = await renderHotkeyRow(ACTIVE)
+    await fireEvent.click(screen.getByRole('button', { name: 'Turn off' }))
+    expect(setCaptureHotkey).toHaveBeenCalledWith('')
+  })
+
+  it('says when another app owns the combination', async () => {
+    await renderHotkeyRow({ ...ACTIVE, state: 'conflict' })
+    expect(screen.getByText(/another app already uses this combination/i)).toBeTruthy()
   })
 })

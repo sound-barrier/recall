@@ -146,3 +146,17 @@ func SelfUpdateStateOf(a *App) string {
 	defer a.selfUpdateMu.Unlock()
 	return a.selfUpdate.String()
 }
+
+// UseHotkeysForTest swaps the OS hotkey table for a fake and binds the
+// configured hotkey through it, as boot would.
+func (a *App) UseHotkeysForTest(binder interface {
+	Bind(accelerator string, pressed func()) error
+	Unbind(accelerator string)
+	Bound(accelerator string) bool
+},
+) {
+	a.hotkey.mu.Lock()
+	a.hotkey.binder = binder
+	a.hotkey.mu.Unlock()
+	a.applyCaptureHotkey()
+}

@@ -70,6 +70,7 @@ describe('useEventStream', () => {
 
   const EVENTS = [
     'coach-session-changed',
+    'match-marked',
     'match-updated',
     'parse-progress',
     'run-finished',

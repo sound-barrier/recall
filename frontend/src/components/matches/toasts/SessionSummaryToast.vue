@@ -6,8 +6,8 @@ import { signJudgment } from '@/match/trends/match-heatmap-helpers'
 // Post-parse session tally — "Session so far: 3 matches · 2W-1L · +18%".
 //
 // It does NOT auto-dismiss after a few seconds any more, and that is the whole
-// point of this surface. The watcher debounces for 60 seconds before parsing,
-// so the toast appears about a minute after the match ends — by which time the
+// point of this surface. The watcher debounces before parsing, so the toast
+// appears after the player has finished capturing — by which time the
 // player is back in Overwatch, alt-tabbed away. A six-second toast fired then
 // was one almost nobody ever saw, with no way to get it back.
 //

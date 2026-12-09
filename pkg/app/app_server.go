@@ -148,3 +148,20 @@ func (a *App) PickTesseractBinary() (TesseractStatus, error) {
 func (a *App) PickScreenshotsDir() (string, error) {
 	return a.settingsSnapshot().ScreenshotsDir, errors.New("native dialogs unavailable in server mode; use PUT /api/v1/settings/screenshots-folder")
 }
+
+// emitMatchMarked announces a "new match" press to SSE subscribers.
+func (a *App) emitMatchMarked(m MatchMarker) {
+	data, _ := json.Marshal(m)
+	a.SSEHub.BroadcastData("match-marked", string(data))
+}
+
+// platformHotkeys is the server build's: there is no desktop to listen on.
+type platformHotkeys struct{}
+
+var _ hotkeyBinder = platformHotkeys{}
+
+func (platformHotkeys) Bind(string, func()) error { return ErrHotkeysUnsupported }
+
+func (platformHotkeys) Unbind(string) {}
+
+func (platformHotkeys) Bound(string) bool { return false }

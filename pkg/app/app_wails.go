@@ -484,3 +484,37 @@ func (a *App) PickScreenshotsDir() (string, error) {
 	}
 	return a.settingsSnapshot().ScreenshotsDir, nil
 }
+
+// emitMatchMarked announces a "new match" press — the hotkey's, above all,
+// which no client made and so no client otherwise hears about.
+func (a *App) emitMatchMarked(m MatchMarker) {
+	data, _ := json.Marshal(m)
+	emitEvent("match-marked", m)
+	a.SSEHub.BroadcastData("match-marked", string(data))
+}
+
+// platformHotkeys binds through Wails' global-shortcut table (Win32
+// RegisterHotKey on Windows). Without a running application — tests, the
+// desktop binary started with --server — there is no desktop to listen on.
+type platformHotkeys struct{}
+
+var _ hotkeyBinder = platformHotkeys{}
+
+func (platformHotkeys) Bind(accelerator string, pressed func()) error {
+	wails := application.Get()
+	if wails == nil {
+		return ErrHotkeysUnsupported
+	}
+	return wails.GlobalShortcut.Register(accelerator, pressed)
+}
+
+func (platformHotkeys) Unbind(accelerator string) {
+	if wails := application.Get(); wails != nil {
+		_ = wails.GlobalShortcut.Unregister(accelerator) // not bound is already the goal
+	}
+}
+
+func (platformHotkeys) Bound(accelerator string) bool {
+	wails := application.Get()
+	return wails != nil && wails.GlobalShortcut.IsRegistered(accelerator)
+}

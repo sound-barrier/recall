@@ -226,9 +226,7 @@ func (a *App) reopenActiveStore() error {
 		_ = s.Close()
 		return err
 	}
-	if a.settingsSnapshot().WatchEnabled {
-		a.startWatching()
-	}
+	a.startEnabledServices()
 	return nil
 }
 
@@ -295,7 +293,7 @@ func (a *App) openProfile(name string) error {
 	if err := a.profiles.Activate(name); err != nil {
 		return err
 	}
-	resolved := a.reloadProfileSettings()
+	a.reloadProfileSettings()
 	dbDir := filepath.Join(a.dataDir(), "db")
 	if err := os.MkdirAll(dbDir, 0o700); err != nil {
 		return fmt.Errorf("profiles: ensure db dir for %q: %w", name, err)
@@ -308,9 +306,7 @@ func (a *App) openProfile(name string) error {
 		_ = s.Close()
 		return err
 	}
-	if resolved.WatchEnabled {
-		a.startWatching()
-	}
+	a.startEnabledServices()
 	return nil
 }
 

@@ -2,6 +2,8 @@ import { unwrap, unwrapVoid } from '@/api-unwrap'
 import * as sdk from '@/client/sdk.gen'
 import type {
   ActiveRun,
+  CaptureChecklist,
+  MatchMarker,
   ParseAccepted,
 } from '@/client/types.gen'
 
@@ -36,4 +38,19 @@ export function CancelParse(): Promise<void> {
 // something running, what, and how far along".
 export function GetActiveParse(): Promise<ActiveRun> {
   return unwrap(sdk.getActiveParse())
+}
+
+// ─── Capture aids ──────────────────────────────────────────────────────────
+
+// Records a "new match" press: no screenshot taken from now on joins a match
+// captured before it. The desktop hotkey presses the same marker, and every
+// press arrives as the `match-marked` event.
+export function MarkNewMatch(): Promise<MatchMarker> {
+  return unwrap(sdk.markNewMatch())
+}
+
+// The screens the current match has so far — refetch on `match-marked` and
+// `run-finished`.
+export function GetCaptureChecklist(): Promise<CaptureChecklist> {
+  return unwrap(sdk.getCaptureChecklist())
 }

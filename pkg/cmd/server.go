@@ -420,7 +420,8 @@ func newAPIMux(a *app.App) *http.ServeMux {
 	registerScreenshotRoutes(apiMux, a)
 
 	// ── Settings ────────────────────────────────────────────────────
-	// All /api/v1/settings/... routes register in server_settings.go.
+	// /api/v1/settings/... routes register in server_settings.go, except
+	// coaching (server_coach.go) and capture-hotkey (server_capture.go).
 	registerSettingsRoutes(apiMux, a)
 
 	// ── System / Meta ───────────────────────────────────────────────
@@ -443,6 +444,11 @@ func newAPIMux(a *app.App) *http.ServeMux {
 	registerSelfReviewRoutes(apiMux, a)
 	registerFocusRoutes(apiMux, a)
 	registerRosterRoutes(apiMux, a)
+
+	// ── Capture aids ────────────────────────────────────────────────
+	// /api/v1/match-markers, /api/v1/capture-checklist and
+	// /api/v1/settings/capture-hotkey register in server_capture.go.
+	registerCaptureRoutes(apiMux, a)
 
 	// ── Test-harness-only routes ────────────────────────────────────
 	// No-op unless RECALL_E2E=1 (the Playwright e2e harness). Never in

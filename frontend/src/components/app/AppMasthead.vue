@@ -20,6 +20,7 @@ import { winrateOrNull } from '@/match/dossier/match-dossier-tally'
 import { TABS, useTabKeyboardNav } from '@/composables/shared/keyboard/useTabKeyboardNav'
 import { GITHUB_REPO_URL } from '@/app-links'
 import { useExternalLinks } from '@/composables/app/useExternalLinks'
+import MastheadCaptureStrip from '@/components/app/masthead/MastheadCaptureStrip.vue'
 import MastheadParseChip from '@/components/app/masthead/MastheadParseChip.vue'
 import MastheadWatchDot from '@/components/app/masthead/MastheadWatchDot.vue'
 import ProfileSwitcher from '@/components/app/masthead/ProfileSwitcher.vue'
@@ -168,6 +169,10 @@ const winRate = computed(() => winrateOrNull(wld.value.w, wld.value.w + wld.valu
       </nav>
     </div>
     <div class="masthead-right">
+      <!-- The capture aid only while the watcher runs: that is when the
+           player is capturing, and a coach reviewing someone else's
+           matches is not. -->
+      <MastheadCaptureStrip v-if="watchState === 'watching' && !sessionActive" />
       <MastheadWatchDot
         :watch-state="watchState"
         :activity="watchActivity"

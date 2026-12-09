@@ -63,6 +63,7 @@ var sentinels = []sentinel{
 	{"ErrImportMalformed", app.ErrImportMalformed, ""}, // re-export of a leaf sentinel; message owned there
 	{"ErrInvalidAmbiguousKey", app.ErrInvalidAmbiguousKey, "invalid ambiguous match key"},
 	{"ErrInvalidBackupInterval", app.ErrInvalidBackupInterval, "invalid auto-backup interval"},
+	{"ErrInvalidHotkey", app.ErrInvalidHotkey, "invalid hotkey"},
 	{"ErrInvalidLeaver", app.ErrInvalidLeaver, "invalid leaver: each side must be 'self', 'team', or 'enemy'"},
 	{"ErrInvalidReplayCode", app.ErrInvalidReplayCode, "invalid replay_code: must be six letters or digits"},
 	{"ErrReplayCodeTaken", app.ErrReplayCodeTaken, "that replay code is already on another match"},

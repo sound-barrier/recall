@@ -41,6 +41,9 @@ type Settings struct {
 	// returning notes file is matched against it, so one written about
 	// somebody else is flagged instead of silently accepted.
 	PlayerHandle string `json:"player_handle,omitempty"`
+	// CaptureHotkey is the global "new match" hotkey (capture.go). nil is
+	// never set, which binds DefaultCaptureHotkey; "" is turned off.
+	CaptureHotkey *string `json:"capture_hotkey,omitempty"`
 }
 
 // appBaseDir returns the install-wide base directory. Used by the

@@ -141,7 +141,7 @@ const runParseTitle = computed(() => {
               Watch Folder
             </h4>
             <p class="setting-desc">
-              Auto-parse new screenshots as they appear. Recall waits 60 seconds after the last new file, so a 3–4-screenshot post-match session collapses into a single parse.
+              Auto-parse new screenshots as they appear. Recall waits 15 seconds after the last new file, so a 3–4-screenshot post-match session collapses into a single parse.
             </p>
             <p v-if="!tesseractReady" class="setting-meta blocked">
               <span class="block-mark" aria-hidden="true">⛔</span>
