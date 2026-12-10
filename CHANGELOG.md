@@ -1,5 +1,34 @@
 # Changelog
 
+## [0.36.2](https://github.com/sound-barrier/recall/compare/v0.36.1...v0.36.2) (2026-12-10)
+
+
+### Features
+
+* add new-match hotkey and live capture checklist ([0935bc7](https://github.com/sound-barrier/recall/commit/0935bc764155dd2213a7f4dd04f48fe3898716f0))
+* **correlate:** treat recorded match markers as hard boundaries ([4e6edb0](https://github.com/sound-barrier/recall/commit/4e6edb03fc79d30984c150a92ad74f06e90fa40e))
+* pop the capture checklist out to a second-screen window ([5183770](https://github.com/sound-barrier/recall/commit/51837706d9cdea8349c7d515dd347c5fb2b55d72))
+
+
+### Bug Fixes
+
+* keep the tracker's event wiring out of the component layer ([1c27a9e](https://github.com/sound-barrier/recall/commit/1c27a9e72fa258b8ac00058b773555cd2cff860a))
+
+
+### Documentation
+
+* **api:** describe the capture-hotkey read and reset operations ([1afd6cb](https://github.com/sound-barrier/recall/commit/1afd6cb15b94551972576e81627d449b52471475))
+
+
+### Build & Packaging
+
+* raise the app JS budgets for the capture assist ([12a085c](https://github.com/sound-barrier/recall/commit/12a085c48aab92570189dd5f4c8626310b24a209))
+
+
+### Tests
+
+* **e2e:** refresh settings structural snapshots for the hotkey row ([f14ba05](https://github.com/sound-barrier/recall/commit/f14ba05b8000a8f1462ddd7b00acb81d54320f00))
+
 ## [0.36.1](https://github.com/sound-barrier/recall/compare/v0.36.0...v0.36.1) (2026-12-08)
 
 
