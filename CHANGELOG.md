@@ -1,5 +1,42 @@
 # Changelog
 
+## [0.36.2](https://github.com/sound-barrier/recall/compare/v0.36.1...v0.36.2) (2026-12-21)
+
+
+### Features
+
+* add new-match hotkey and live capture checklist ([0935bc7](https://github.com/sound-barrier/recall/commit/0935bc764155dd2213a7f4dd04f48fe3898716f0))
+* **correlate:** treat recorded match markers as hard boundaries ([4e6edb0](https://github.com/sound-barrier/recall/commit/4e6edb03fc79d30984c150a92ad74f06e90fa40e))
+* **parser:** add Season 5/6 and the roster watch's new maps ([3c01d1d](https://github.com/sound-barrier/recall/commit/3c01d1d3ff1800fe168957f4c6c0bc11bbbaf75a))
+* pop the capture checklist out to a second-screen window ([5183770](https://github.com/sound-barrier/recall/commit/51837706d9cdea8349c7d515dd347c5fb2b55d72))
+
+
+### Bug Fixes
+
+* **deps:** build with Go 1.27.5 for six stdlib advisories ([5300240](https://github.com/sound-barrier/recall/commit/530024022ddf1befb487d87fd1a326046a7e4f09))
+* **journal:** drop a listener for an event CoachNoteBlock never emits ([484dda2](https://github.com/sound-barrier/recall/commit/484dda202ffbfe6b21f3ebd248f0f4f7ef13ff97))
+* keep the tracker's event wiring out of the component layer ([1c27a9e](https://github.com/sound-barrier/recall/commit/1c27a9e72fa258b8ac00058b773555cd2cff860a))
+
+
+### Documentation
+
+* **api:** describe the capture-hotkey read and reset operations ([1afd6cb](https://github.com/sound-barrier/recall/commit/1afd6cb15b94551972576e81627d449b52471475))
+
+
+### Build & Packaging
+
+* **deps:** bump golang.org/x/text ([12fdebe](https://github.com/sound-barrier/recall/commit/12fdebe8f2d7452f39b0e1f32bf8a61e875d0a09))
+* **deps:** bump the actions-composite group across 2 directories with 2 updates ([7c9dd02](https://github.com/sound-barrier/recall/commit/7c9dd028a271cc775f8e48a2c3d06ef11fc7c929))
+* **deps:** bump the weekly-deps group in /frontend with 10 updates ([92360b0](https://github.com/sound-barrier/recall/commit/92360b069d4a48bd19f039eec1dc923e52b6bc93))
+* **frontend:** type-check with TypeScript 7.1 and the Vue mapper ([346df4f](https://github.com/sound-barrier/recall/commit/346df4f137092b603b5d24c6725a69495132b73e))
+* raise the app JS budgets for the capture assist ([12a085c](https://github.com/sound-barrier/recall/commit/12a085c48aab92570189dd5f4c8626310b24a209))
+
+
+### Tests
+
+* **e2e:** count the new maps in the matches structure snapshot ([5970156](https://github.com/sound-barrier/recall/commit/5970156baff1477e0289c3c25e50374e7afe9eb5))
+* **e2e:** refresh settings structural snapshots for the hotkey row ([f14ba05](https://github.com/sound-barrier/recall/commit/f14ba05b8000a8f1462ddd7b00acb81d54320f00))
+
 ## [0.36.1](https://github.com/sound-barrier/recall/compare/v0.36.0...v0.36.1) (2026-12-08)
 
 
