@@ -377,8 +377,11 @@ jobs:
           fail_on: test failures
 
       # TypeScript type-check — confirms api.ts agrees with the
-      # OpenAPI-generated types in api.gen.d.ts. The second program covers
-      # tests/e2e/**/*.ts + the root *.config.ts files (frontend/tsconfig.e2e.json).
+      # OpenAPI-generated types in api.gen.d.ts. `typecheck` runs TS 7.1 and
+      # the Vue content mapper from frontend/typecheck/ (its pretypecheck
+      # script installs that folder from its own lockfile). The second
+      # program covers tests/e2e/**/*.ts + the root *.config.ts files
+      # (frontend/tsconfig.e2e.json) on the frontend's TS 6.
       - name: TypeScript type-check
         run: cd frontend && npm run typecheck && npm run typecheck:e2e
 

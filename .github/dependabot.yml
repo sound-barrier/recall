@@ -54,7 +54,10 @@ version: 2
 # whole combined PR red. Each hold is documented where it is enforced;
 # lifting one means deleting its ignore here in the same change:
 #   - typescript >=6.1 — capped by typescript-eslint's peer range
-#     (frontend/CLAUDE.md, "Deliberate npm version holds").
+#     (frontend/CLAUDE.md, "Deliberate npm version holds"). TypeScript 7.1
+#     itself lives in frontend/typecheck/, which has NO entry here on
+#     purpose: it pairs typescript with an alpha @vue/content-mapper, and the
+#     two are bumped together by hand.
 #   - github.com/wailsapp/wails/v3 + @wailsio/runtime — move in lockstep with
 #     the wails3 CLI, all three in one commit (CLAUDE.md, "Deliberate
 #     version holds"); Dependabot can only ever bump one of the three.
@@ -88,7 +91,7 @@ updates:
     cooldown:
       default-days: 7
 
-  # npm (Vue frontend) — Vue, Vite, typescript-eslint, vue-tsc, vitest, etc.
+  # npm (Vue frontend) — Vue, Vite, typescript-eslint, vitest, etc.
   - package-ecosystem: "npm"
     directory: "/frontend"
     multi-ecosystem-group: "weekly-deps"

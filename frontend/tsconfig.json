@@ -1,5 +1,5 @@
 {
-  "// Minimal TypeScript config": "Vite handles transpilation via esbuild — this config is purely for vue-tsc --noEmit type-checking (run via `npm run typecheck`).",
+  "// Minimal TypeScript config": "Vite handles transpilation via esbuild — this config is purely for type-checking. `npm run typecheck` runs it on TS 7.1 through typecheck/tsconfig.json, which extends it and adds the Vue content mapper; typescript-eslint's projectService reads it on TS 6.",
   "// Scope": "Both .ts and .vue files in src/ are type-checked. .js files stay untouched.",
   "compilerOptions": {
     "target": "ES2022",

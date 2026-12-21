@@ -48,7 +48,7 @@ false` except `release-please.yml`'s `tag-and-dispatch`, which pushes a tag.
 - **`test-unit`** (`contents: read`, `checks: write`) — Go `-race -short` +
   Vitest with JUnit → the "Unit test results" check (informational; the job
   ends with an `.outcome` gate so a test failure reds the job itself), the
-  test-skip inventory (`scripts/ci/check-test-skips.sh`), `vue-tsc`, and the
+  test-skip inventory (`scripts/ci/check-test-skips.sh`), the TS 7.1 type-check, and the
   generated-client drift gate.
 - **`build-windows`** — the native Wails cross-compile + `makensis`, through
   `wails-build-env` (shared mise cache allowed here; release.yml turns it off).
