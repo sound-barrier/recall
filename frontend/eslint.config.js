@@ -89,17 +89,17 @@ export default tseslint.config(
     //
     // THREE rules are deliberately OFF — full recommendedTypeChecked isn't
     // cleanly attainable here, because typescript-eslint's type resolution
-    // DISAGREES with vue-tsc on this codebase's Pinia setup-store + generated
-    // (openapi) types. vue-tsc is the build's real type gate; where the two
+    // DISAGREES with the type-check on this codebase's Pinia setup-store + generated
+    // (openapi) types. `npm run typecheck` (TS 7.1) is the real type gate; where the two
     // differ, eslint is wrong:
     //   - no-unsafe-* (assignment/member-access/call/return/argument): ~374
     //     hits, src ~90% FALSE POSITIVES — "type could not be resolved" on a
-    //     store access (matchesStore.x) that vue-tsc types fine. (markRaw
+    //     store access (matchesStore.x) that the type-check types fine. (markRaw
     //     bundles already typed, circular-import + project-vs-projectService
     //     ruled out.)
     //   - no-unnecessary-type-assertion: its autofix REMOVES load-bearing casts —
-    //     eslint thinks `existing.leaver` is already the leaver union, vue-tsc
-    //     sees `string` and needs the narrow. Trusting it broke vue-tsc across
+    //     eslint thinks `existing.leaver` is already the leaver union, the type-check
+    //     sees `string` and needs the narrow. Trusting it broke the type-check across
     //     PivotCrosstab + others. Same resolution gap as no-unsafe-*.
     //   - require-await: style, not bugs (async-no-await returns a resolved
     //     promise); ~93 of 94 hits are test helpers.

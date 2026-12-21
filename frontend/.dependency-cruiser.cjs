@@ -7,7 +7,7 @@
  * query layer for months: `GetCoachingSettings` was called straight from two
  * components, so `SetCoachingSettings` had no cache key to invalidate and the
  * two surfaces agreed only by accident. Nothing could have caught it —
- * eslint sees one import, vue-tsc sees a well-typed call, and neither can
+ * eslint sees one import, the type-check sees a well-typed call, and neither can
  * express "components do not talk to the server."
  *
  * dependency-cruiser can, because it reasons about the module graph and

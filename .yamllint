@@ -20,6 +20,7 @@ rules:
 
 ignore: |
   frontend/node_modules/
+  frontend/typecheck/node_modules/
   tools/node_modules/
   dist/
   build/bin/

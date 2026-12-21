@@ -41,9 +41,10 @@ ordering). What follows is what Recall enforces on top, or has gotten wrong.
   Detailed patterns live in `.claude/rules/a11y.md` and `frontend/CLAUDE.md`.
 
 - **Deliberate npm version holds — behind latest for a reason, not neglect.**
-  **typescript** `~6.0.x` (tilde-pinned — typescript-eslint peers `typescript
-  <6.1.0`; revisit when `npm view typescript-eslint peerDependencies` admits
-  ≥6.1); **@playwright/test** exact pin (never a silent range resolve — 1.61's
+  **typescript** `~6.0.x` here (tilde-pinned — typescript-eslint peers
+  `typescript <6.1.0`; revisit when `npm view typescript-eslint
+  peerDependencies` admits ≥6.1), while TS 7.1 does the type-checking from
+  `typecheck/` (see *The TypeScript split* under Gotchas); **@playwright/test** exact pin (never a silent range resolve — 1.61's
   Linux WebKit crashed two e2e specs on CI; verify both WebKit specs per bump);
   **@axe-core/playwright** exact pin (a minor release adds WCAG rules — 4.14's
   `label-content-name-mismatch` failed 45 a11y specs — so bump it deliberately
@@ -220,7 +221,7 @@ and `tsconfig.json` (`paths`). Import intra-`src` modules as
 never with relative `../` chains. Location-independent paths are what let a file
 move between feature folders without rewriting its own imports (the whole point
 of the regroup). eslint needs no resolver plugin — its rule set never resolves
-import targets; vue-tsc and knip read the tsconfig `paths` natively. `vi.doMock`
+import targets; TypeScript and knip read the tsconfig `paths` natively. `vi.doMock`
 targets must use the same `@/` id as the code under test (e.g. `@/api`) so the
 mock matches.
 
@@ -277,19 +278,21 @@ through `filterList(field)` / `filterSearchStr(field)` helpers to
 satisfy `noUncheckedIndexedAccess` without littering the template
 with `!` or `??`.
 
-**`vue-tsc` is the type-check source of truth — not typescript-eslint.**
-The type-aware ESLint rules run a *separate* TS program (`projectService`)
-that can't fully resolve this codebase's large Pinia setup-store +
-openapi-generated (`@/api`) types, so they disagree with `vue-tsc` (the
-build's real type gate) at those boundaries — reporting "type could not be
-resolved" / phantom-`any` where `vue-tsc` resolves the type correctly. **When
-a type-aware rule flags — or its `--fix` removes — something `vue-tsc`
-accepts, eslint is wrong.** Never `eslint --fix` a sweep of type-aware
-findings, or suppress one, without running `npx vue-tsc --noEmit` first; a
-`--fix` once silently stripped load-bearing `as` casts and broke the build.
-This is why `no-unsafe-*`, `no-unnecessary-type-assertion`, and `require-await`
-are deliberately off (per-rule rationale in `eslint.config.js`); the 16
-enabled type-checked rules are the ones that agree with `vue-tsc`. Corollary:
+**`npm run typecheck` is the type-check source of truth — not typescript-eslint.**
+It runs TypeScript 7.1 from `typecheck/` (see *The TypeScript split* under
+Gotchas), with `@vue/content-mapper` checking `.vue` files. The type-aware
+ESLint rules run a *separate* TS 6 program (`projectService`) that can't fully
+resolve this codebase's large Pinia setup-store + openapi-generated (`@/api`)
+types, so they disagree with the type-check at those boundaries — reporting
+"type could not be resolved" / phantom-`any` where the type-check resolves the
+type correctly. **When a type-aware rule flags — or its `--fix` removes —
+something the type-check accepts, eslint is wrong.** Never `eslint --fix` a
+sweep of type-aware findings, or suppress one, without running
+`npm run typecheck` first; a `--fix` once silently stripped load-bearing `as`
+casts and broke the build. This is why `no-unsafe-*`,
+`no-unnecessary-type-assertion`, and `require-await` are deliberately off
+(per-rule rationale in `eslint.config.js`); the 16 enabled type-checked rules
+are the ones that agree with the type-check. Corollary:
 **don't export a shared type from a `.vue` `<script>`** — typescript-eslint
 can't resolve a type across the SFC boundary (it reads as an error/`any`
 type); put it in a sibling `.ts` module (e.g. `parse-progress.ts`).
@@ -715,9 +718,9 @@ this half of the codebase. A parenthetical marks which linter catches it
   `FiltersApi` pattern), consumers must use `.value` on the inner
   refs: `cardState.previewOpen.value[filename]`, not
   `cardState.previewOpen[filename]`. TypeScript prop types should
-  declare these as `Ref<X>` so vue-tsc catches misuse.
+  declare these as `Ref<X>` so the type-check catches misuse.
 
-- **`null` doesn't drop a Vue attribute.** vue-tsc rejects `null` for boolean/Booleanish attrs (`:inert`, `:aria-hidden`, `:aria-pressed`). Use `undefined`: `:inert="cond || undefined"`, `:aria-hidden="cond ? 'true' : undefined"`.
+- **`null` doesn't drop a Vue attribute.** The type-check rejects `null` for boolean/Booleanish attrs (`:inert`, `:aria-hidden`, `:aria-pressed`). Use `undefined`: `:inert="cond || undefined"`, `:aria-hidden="cond ? 'true' : undefined"`.
 
 - **`loading="lazy"` breaks `v-if`-inserted images.** Browsers assign zero viewport presence to `<img>` added by `v-if`, so IntersectionObserver never fetches. Images appearing on user action must omit `loading="lazy"` (or use `eager`).
 
@@ -733,20 +736,34 @@ this half of the codebase. A parenthetical marks which linter catches it
 
 - **knip project scope is `src/**/*.{ts,vue}`.** No `ignoreDependencies` needed: knip ≥6.23 resolves typescript-eslint's internal `@eslint/js` use (the old ignore entry now trips a "remove from ignoreDependencies" hint), and `@vitest/coverage-v8` is detected via `coverage.provider: 'v8'`. Run via `task dead-code-ts`.
 
-- **The TypeScript ceiling: typescript-eslint is the binding blocker.**
-  `typescript-eslint`'s peer (`>=4.8.4 <6.1.0`, every `@typescript-eslint/*`
-  package) admits TS 6.0.x but caps us below 6.1/7, and dropping it isn't
-  on the table given the 16 type-checked rules + `projectService` wired up
-  in `eslint.config.js`. `typescript` is pinned `~6.0.x` (TILDE — a caret
-  would let installs drift past the 6.1 ceiling; the old second blocker,
-  openapi-typescript's `^5.x` peer, died with the generator swap to
-  `@hey-api/openapi-ts`). TS 6 note: `baseUrl` is deprecated — `paths`
-  resolve relative to the tsconfig, don't reintroduce it. **Revisit when
-  typescript-eslint publishes a `typescript` peer admitting ≥6.1** (check
-  with `npm view typescript-eslint peerDependencies`, don't assume).
-  `@hey-api/openapi-ts` stays EXACT-pinned (it ships hundreds of 0.x
-  versions — pick a new one deliberately, ≥7 days old per the `.npmrc`
-  cooldown, and regenerate + diff `src/client`).
+- **The TypeScript split: TS 7.1 type-checks, TS 6 lints and generates.**
+  `npm run typecheck` runs `typescript` 7.1 from the nested package
+  `frontend/typecheck/`, whose `tsconfig.json` extends this folder's and adds
+  `contentMappers: [{ "package": "@vue/content-mapper" }]` — the Vue language
+  tools v4 alpha, which replaced `vue-tsc` (it patched TS 6's JS compiler,
+  which TS 7 does not have). Its `pretypecheck` script installs that folder
+  from its own lockfile, so `npm run typecheck` is still the one command.
+  It is a separate package, not an alias here, for two reasons that were
+  tried first: the mapper finds its TypeScript by resolving `typescript/ast`
+  from the tsconfig's own folder, so with this folder's `typescript` at 6 it
+  never loads 7.1; and npm rejects the mapper's `typescript >=7.1` peer
+  against the root 6 (an `overrides` entry cannot satisfy a peer).
+  This folder keeps `typescript` `~6.0.x` (TILDE — a caret would drift past
+  6.1) for three consumers that cannot run on 7 yet: typescript-eslint
+  (peer `>=4.8.4 <6.1.0` on every `@typescript-eslint/*` package; its
+  `tsgo` backend is still experimental), `@hey-api/openapi-ts` (TS 6's
+  JS API), and `typecheck:e2e`. **Revisit when typescript-eslint publishes a
+  `typescript` peer admitting 7** (check with `npm view typescript-eslint
+  peerDependencies`, don't assume). `typecheck/`'s two packages are EXACT,
+  bumped by hand TOGETHER — the mapper is alpha and tracks TS minors — and
+  Dependabot has no entry for the folder on purpose; after a bump, plant a
+  type error in a `.vue` file and confirm the type-check catches it (a
+  mapper that silently stops loading leaves every SFC unchecked and the
+  run green). TS 6 note: `baseUrl` is deprecated — `paths` resolve relative
+  to the tsconfig, don't reintroduce it. `@hey-api/openapi-ts` stays
+  EXACT-pinned (it ships hundreds of 0.x versions — pick a new one
+  deliberately, ≥7 days old per the `.npmrc` cooldown, and regenerate +
+  diff `src/client`).
 
 - **Bundle-size budget.** The KB thresholds live in
   `scripts/ci/check-bundle-size.sh` (run by the `ci.yml` "Enforce bundle-size

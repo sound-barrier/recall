@@ -1,0 +1,7 @@
+{
+  "// Why a nested project": "TypeScript 7.1 type-checks src/ here, with the Vue content mapper handling .vue files. The frontend's own `typescript` stays 6.0 for typescript-eslint and hey-api, and the mapper finds TS 7.1 by resolving `typescript` from THIS folder, so both need their own node_modules. See frontend/CLAUDE.md.",
+  "extends": "../tsconfig.json",
+  "contentMappers": [
+    { "package": "@vue/content-mapper", "extensions": [".vue"] }
+  ]
+}

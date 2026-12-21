@@ -63,7 +63,7 @@ env (`RECALL_DATA_DIR`, the version pins) when activated, replacing the old
 | `task test-e2e` | Playwright. Builds frontend + `serveronly` into `/tmp/recall-e2e/recall-server`, installs Chromium + WebKit, runs with `HOME=/tmp/recall-e2e` on `127.0.0.1:7099`. |
 | `task test-all` | `task test` + `task test-e2e`. |
 | `task gen-types` | Regenerate the `frontend/src/client` SDK from `api/openapi.yaml`. |
-| `task typecheck` | `vue-tsc --noEmit`. `allowJs: false` blocks JS introduction. |
+| `task typecheck` | TS 7.1 + the Vue content mapper from `frontend/typecheck/` (src + `.vue`), then `typecheck:e2e` on TS 6. `allowJs: false` blocks JS introduction. |
 | `task fetch-fixtures` | Init/update the `recall-testdata` image submodule at `testdata/images/` (the parser golden tests read PNG images from there; they skip cleanly until it's fetched). |
 | `task update-goldens` | Regenerate parser golden sidecars (or set `RECALL_FIXTURE_UPDATE=1`). Reads images from the submodule, writes goldens to `testdata/`; depends on `fetch-fixtures`. |
 | `task goldens SRC=<file-or-dir>` | Generate parser goldens for any screenshot file or folder (not just `testdata/`) to eyeball what the parser extracts and spot bugs. Wraps `scripts/gen-goldens.sh`; isolates a single file so it doesn't touch siblings. |

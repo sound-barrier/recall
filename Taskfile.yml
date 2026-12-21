@@ -427,28 +427,14 @@ tasks:
       - echo "[ recall ] ✓  frontend/src/client updated"
 
   typecheck:
-    desc: TypeScript type-check (frontend src + the generated client, then the e2e specs + build configs)
+    desc: TypeScript type-check (src + .vue on TS 7.1 via frontend/typecheck, then the e2e specs + build configs on TS 6)
     cmds:
-      - echo "[ recall ] Type-checking frontend (tsc --noEmit)…"
+      - echo "[ recall ] Type-checking frontend (TS 7.1 + the Vue content mapper)…"
       - cd frontend && npm run typecheck
       # Second program: tests/e2e/**/*.ts + the root *.config.ts files, which
       # tsconfig.json (src-only) never covered. See frontend/tsconfig.e2e.json.
       - cd frontend && npm run typecheck:e2e
       - echo "[ recall ] ✓  TypeScript clean"
-
-  # PROBE, not a gate — deliberately absent from `task lint` / `task verify`.
-  # `--stableTypeOrdering` makes TS 6 sort types the way TS 7's parallel
-  # checker will, so a hit means ORDERING-SENSITIVE code: a candidate 7.0
-  # blocker, NOT a confirmed one. Confirm against the real 7.0 checker
-  # before escalating — the one known hit today, in hey-api's generated
-  # runtime (src/client/core/params.gen.ts), does NOT reproduce under tsgo
-  # and looks like a 6.0-flag artifact. The trigger to re-run this is the
-  # next @hey-api/openapi-ts bump. See TECHNICAL_DEBT.md §3.
-  typecheck-next:
-    desc: "TS 7.0-readiness probe (vue-tsc --stableTypeOrdering; expect 1 known generated-code hit)"
-    cmds:
-      - echo "[ recall ] Type-checking with TS 7 type ordering (probe, not a gate)…"
-      - cd frontend && npx vue-tsc --noEmit --stableTypeOrdering
 
   # ── Dead code analysis ─────────────────────────────────────────────────
   dead-code:
@@ -592,7 +578,7 @@ tasks:
       - golangci-lint run --build-tags serveronly ./...
       - GOOS=windows golangci-lint run ./...
       - GOOS=windows golangci-lint run --build-tags serveronly ./...
-      - cd frontend && npm run lint:js && npm run lint:css && npx vue-tsc --noEmit && npm run typecheck:e2e
+      - cd frontend && npm run lint:js && npm run lint:css && npm run typecheck && npm run typecheck:e2e
       # Build frontend/dist BEFORE anything compiles Go: assets.go carries
       # `//go:embed all:frontend/dist`, so `task cover` cannot build the test
       # binaries without it. Nothing else here populates the real dist — the
@@ -849,7 +835,7 @@ tasks:
       - echo "[ recall ] ✓  Coverage report written to frontend/coverage/"
 
   # PROBE, not a gate — deliberately absent from `task lint` / `task verify` /
-  # lefthook, like typecheck-next. gobco rewrites each package into a temp copy
+  # lefthook. gobco rewrites each package into a temp copy
   # and runs its tests there, so a full sweep is minutes, not seconds. Replaces
   # the basic-block approximation cover-go used to print: gobco measures each
   # condition's TRUE and FALSE arms separately, which basic-block coverage
@@ -996,8 +982,8 @@ tasks:
       - cd dist/pages && python3 -m http.server {{.PAGES_PORT}} --bind 127.0.0.1
 
   clean:
-    desc: Remove dist/, build/bin/, frontend/dist, frontend/node_modules, stray repo-root binaries
+    desc: Remove dist/, build/bin/, frontend/dist, frontend/node_modules (and typecheck/node_modules), stray repo-root binaries
     cmds:
-      - rm -rf {{.DIST_DIR}} build/bin frontend/dist frontend/node_modules
+      - rm -rf {{.DIST_DIR}} build/bin frontend/dist frontend/node_modules frontend/typecheck/node_modules
       - rm -rf Recall Recall.exe Recall.app recall Recall-server Recall-server.exe recall-server roster-watch roster-watch.exe
       - echo "[ recall ] dist/, build/bin/, frontend/dist, frontend/node_modules, stray repo-root binaries removed"
