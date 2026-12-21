@@ -597,7 +597,6 @@ onMounted(() => {
         :block="block.view"
         :replay-code="record.annotation?.replay_code ?? ''"
         @copy-replay="onCopyReplay"
-        @attach="onMomentAttach"
       />
     </div>
   </section>
