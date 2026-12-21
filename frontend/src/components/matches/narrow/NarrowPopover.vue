@@ -241,7 +241,7 @@ onUnmounted(() => {
           <!-- Two-column body — match context (left) + outcome / refinement (right). -->
           <div class="stack gap-3 np-cols">
             <div class="stack np-col">
-              <!-- Map — combobox (31 maps, too many for chip cloud) -->
+              <!-- Map — combobox (38 maps, too many for chip cloud) -->
               <section class="stack gap-1 np-section">
                 <div class="np-section-head">
                   <span class="eyebrow np-section-eyebrow">Map</span>

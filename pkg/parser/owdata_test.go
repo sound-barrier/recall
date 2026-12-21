@@ -2,6 +2,7 @@ package parser_test
 
 import (
 	"slices"
+	"strings"
 	"testing"
 
 	"recall/pkg/parser"
@@ -122,6 +123,58 @@ func TestRoster_RecognizesNewMapGrimsvotn(t *testing.T) {
 	}
 	if got := parser.SnapToKnownMap("WATCHPOINT GIBRALTAR"); got != "watchpoint gibraltar" {
 		t.Errorf(`SnapToKnownMap("WATCHPOINT GIBRALTAR") = %q, want "watchpoint gibraltar"`, got)
+	}
+}
+
+// TestRoster_RecognizesRosterWatchMaps guards the maps the roster watch found
+// upstream in December 2026. Their spellings come from the upstream map list,
+// not a scoreboard, so a plain uppercase read is the contract pinned here.
+func TestRoster_RecognizesRosterWatchMaps(t *testing.T) {
+	for _, c := range []struct{ display, gameMode, key string }{
+		{"Arena Victoriae", "control", "arena victoriae"},
+		{"Gogadoro", "control", "gogadoro"},
+		{"Wuxing University", "control", "wuxing university"},
+		{"Place Lacroix", "push", "place lacroix"},
+		{"Redwood Dam", "push", "redwood dam"},
+	} {
+		t.Run(c.display, func(t *testing.T) {
+			if !parser.IsKnownMap(c.key) {
+				t.Errorf("IsKnownMap(%q) = false, want true", c.key)
+			}
+			if group := parser.MapsByGameMode()[c.gameMode]; !slices.Contains(group, c.display) {
+				t.Errorf("MapsByGameMode()[%q] = %v, want it to contain %q", c.gameMode, group, c.display)
+			}
+			if got := parser.SnapToKnownMap(strings.ToUpper(c.display)); got != c.key {
+				t.Errorf("SnapToKnownMap(%q) = %q, want %q", strings.ToUpper(c.display), got, c.key)
+			}
+		})
+	}
+}
+
+// TestRoster_HanaokaCanonical guards the clash map's spelling. maps.yaml
+// carried "Hanoaka", two edits from the real name and so past the fuzzy
+// matcher's one-edit allowance for a seven-letter name: every real HANAOKA
+// read was stored as an unknown map.
+func TestRoster_HanaokaCanonical(t *testing.T) {
+	if !parser.IsKnownMap("hanaoka") {
+		t.Error(`IsKnownMap("hanaoka") = false, want true`)
+	}
+	if got := parser.SnapToKnownMap("HANAOKA"); got != "hanaoka" {
+		t.Errorf(`SnapToKnownMap("HANAOKA") = %q, want "hanaoka"`, got)
+	}
+	if clash := parser.MapsByGameMode()["clash"]; !slices.Contains(clash, "Hanaoka") {
+		t.Errorf(`MapsByGameMode()["clash"] = %v, want it to contain "Hanaoka"`, clash)
+	}
+}
+
+// TestRoster_DisplayNamesMatchUpstream pins the display spellings the game
+// uses. normalize() folds case and colons, so the stored keys are unchanged.
+func TestRoster_DisplayNamesMatchUpstream(t *testing.T) {
+	if tanks := parser.HeroesByRole()["tank"]; !slices.Contains(tanks, "D.Va") {
+		t.Errorf(`HeroesByRole()["tank"] = %v, want it to contain "D.Va"`, tanks)
+	}
+	if escort := parser.MapsByGameMode()["escort"]; !slices.Contains(escort, "Watchpoint: Gibraltar") {
+		t.Errorf(`MapsByGameMode()["escort"] = %v, want it to contain "Watchpoint: Gibraltar"`, escort)
 	}
 }
 
