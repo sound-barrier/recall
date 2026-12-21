@@ -13,5 +13,4 @@
 # An entry that stops matching anything is reported as stale, so this list
 # cannot quietly rot into a set of exemptions nobody has read.
 
-# (empty — add a line when you have judged a difference and want it to stop
-# being reported, with the reason on the same line after a '#')
+map-missing:Grímsvötn  # the Season 5 escort map, already listed as "Watchpoint: Grímsvötn"; a second entry would split its matches across two keys

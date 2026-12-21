@@ -255,7 +255,7 @@ task seed-dev N=300 PROFILE=demo FORCE=1 SEED=time
 
 | Make var | Underlying flag | Default | Purpose |
 |---|---|---|---|
-| `N` | `--n` | `500` | Number of matches. Each match writes 1 Summary + 1 Teams, ~60% also write a Personal, ~40% a Rank — mirrors the mixed-coverage shape real parses produce. Default sized so the full canonical pool (55 heroes × 33 maps) gets enough natural appearances on top of coverage-pass cameos to read densely in the dossier. |
+| `N` | `--n` | `500` | Number of matches. Each match writes 1 Summary + 1 Teams, ~60% also write a Personal, ~40% a Rank — mirrors the mixed-coverage shape real parses produce. Default sized so the full canonical pool (55 heroes × 38 maps) gets enough natural appearances on top of coverage-pass cameos to read densely in the dossier. |
 | `PROFILE` | `--profile` | `demo` | Target profile name. Created if missing. Pass the active profile name to seed your in-use profile (think twice). |
 | `SEED` | `--seed` | `1` | Deterministic RNG seed — same `(N, SEED)` → byte-identical rows. Pass `SEED=time` for a different shuffle every run (the Taskfile substitutes the current Unix time). |
 | `FORCE` | `--force` | *(unset)* | Wipes every row in the target profile before seeding. Without it, a non-empty profile is a hard error. |

@@ -13,8 +13,8 @@ const rfc3339Z = "2006-01-02T15:04:05Z"
 // complexity gate the moment Season 4 was added.
 func TestSeasons_EmbeddedWindows(t *testing.T) {
 	seasons := parser.Seasons()
-	if len(seasons) != 4 {
-		t.Fatalf("want 4 embedded seasons, got %d", len(seasons))
+	if len(seasons) != 6 {
+		t.Fatalf("want 6 embedded seasons, got %d", len(seasons))
 	}
 	for _, c := range []struct {
 		idx                int
@@ -23,7 +23,9 @@ func TestSeasons_EmbeddedWindows(t *testing.T) {
 		wantStart, wantEnd string
 	}{
 		{1, "Reign of Talon — Season 2", "Reign of Talon", 2, "2026-04-14T19:00:00Z", "2026-06-16T19:00:00Z"},
-		{3, "Reign of Talon — Season 4", "Reign of Talon", 4, "2026-08-11T19:00:00Z", "2026-10-13T19:00:00Z"},
+		{3, "Reign of Talon — Season 4", "Reign of Talon", 4, "2026-08-11T19:00:00Z", "2026-10-06T19:00:00Z"},
+		{4, "Reign of Talon — Season 5", "Reign of Talon", 5, "2026-10-06T19:00:00Z", "2026-12-08T19:00:00Z"},
+		{5, "Reign of Talon — Season 6", "Reign of Talon", 6, "2026-12-08T19:00:00Z", "2027-02-09T19:00:00Z"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			s := seasons[c.idx]

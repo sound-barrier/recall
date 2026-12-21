@@ -2441,7 +2441,7 @@ paths:
                       type: array
                       items: { type: string }
                     example:
-                      tank: [Doomfist, "D.va", Reinhardt]
+                      tank: [Doomfist, "D.Va", Reinhardt]
                       dps: [Ashe, Genji, Tracer]
                       support: [Ana, Juno, Mercy]
                   maps_by_game_mode:
@@ -2452,7 +2452,7 @@ paths:
                       items: { type: string }
                     example:
                       control: ["Antarctic Peninsula", Busan, Nepal]
-                      escort: [Dorado, "Watchpoint Gibraltar"]
+                      escort: [Dorado, "Watchpoint: Gibraltar"]
                       hybrid: ["King's Row", Midtown]
                   screenshot_sources:
                     type: array
