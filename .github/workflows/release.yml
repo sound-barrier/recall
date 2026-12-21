@@ -537,7 +537,7 @@ jobs:
       # The zizmor ignore sits on the name line: trailing the uses: pin, it
       # would hide the version comment from ref-version-mismatch.
       - name: Create GitHub Release  # zizmor: ignore[superfluous-actions] one call creates the release and uploads every asset (immutable releases)
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60  # v3.0.5
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5  # v3.0.6
         with:
           # Tags like v0.0.1-beta or v1.0.0-rc1 contain a hyphen → prerelease.
           prerelease: ${{ contains(github.ref_name, '-') }}
