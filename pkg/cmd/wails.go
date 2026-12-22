@@ -34,6 +34,7 @@ func RunWails(a *app.App, assets embed.FS) {
 	// background engine probe's "tesseract-status" emit is safe here.
 	app.EnableTesseractProbeOnStartup()
 	app.EnableAutoBackupOnStartup()
+	app.EnableSnapshotBeforeMigrating()
 
 	// Declared up front so the single-instance callback can focus it — the
 	// window itself is created after application.New below.

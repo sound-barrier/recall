@@ -1,7 +1,6 @@
 package db_test
 
 import (
-	"os"
 	"regexp"
 	"slices"
 	"strings"
@@ -57,7 +56,7 @@ func TestUpsertRank_TrendModifiersSurviveTheRoundTrip(t *testing.T) {
 }
 
 // checkListRe pulls the quoted vocabulary out of each
-// `CHECK (modifier IN ( ... ))` block in schema.sql. There are two — the OCR
+// `CHECK (modifier IN ( ... ))` block in the migrated schema. There are two — the OCR
 // table and its user-override twin — and both must carry the same list.
 var (
 	checkListRe = regexp.MustCompile(`(?s)modifier TEXT NOT NULL CHECK \(modifier IN \((.*?)\)\)`)
@@ -73,14 +72,9 @@ var (
 // substring-matched vocabulary plus "demotion protection", which parseRank
 // appends out-of-band when it sees a bare "DEMOTION" stem.
 func TestSchemaModifierCheck_MatchesTheParserVocabulary(t *testing.T) {
-	raw, err := os.ReadFile("schema.sql")
-	if err != nil {
-		t.Fatalf("read schema.sql: %v", err)
-	}
-
-	blocks := checkListRe.FindAllStringSubmatch(string(raw), -1)
+	blocks := checkListRe.FindAllStringSubmatch(liveSchemaSQL(t), -1)
 	if len(blocks) != 2 {
-		t.Fatalf("found %d modifier CHECK blocks in schema.sql, want 2 "+
+		t.Fatalf("found %d modifier CHECK blocks in the schema, want 2 "+
 			"(rank_modifiers and user_match_rank_modifiers) — if a table was added or "+
 			"renamed, this test must learn about it rather than silently cover less",
 			len(blocks))
@@ -97,7 +91,7 @@ func TestSchemaModifierCheck_MatchesTheParserVocabulary(t *testing.T) {
 		slices.Sort(got)
 		if !slices.Equal(got, want) {
 			t.Errorf("CHECK block %d vocabulary is out of sync with the parser.\n"+
-				"  schema.sql: %s\n"+
+				"  schema: %s\n"+
 				"  parser:     %s\n"+
 				"missing from schema: %v\n"+
 				"A value the parser emits but the schema rejects does not drop the pill — "+

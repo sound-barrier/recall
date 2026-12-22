@@ -71,7 +71,7 @@ func (f *Fake) SetReview(matchKey, reviewedBy string) error {
 // SetReviewAt mirrors SQLStore's restore path: a supplied instant is written
 // as given, an empty one falls back to the Fake's clock.
 func (f *Fake) SetReviewAt(matchKey, reviewedBy, reviewedAt string) error {
-	// schema.sql pins the vocabulary with a CHECK constraint, so SQLStore
+	// the baseline migration pins the vocabulary with a CHECK constraint, so SQLStore
 	// rejects anything else. Mirror it: a Fake that accepts a reviewer the
 	// real store refuses lets every test built on it reach a state
 	// production cannot, and makes the defensive code written for that

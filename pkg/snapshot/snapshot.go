@@ -42,6 +42,12 @@ const (
 	// rewrites every row from OCR, and ReparseKeep is how many survive.
 	ReparsePrefix = "pre-reparse-"
 	ReparseKeep   = 2
+
+	// PreMigrationPrefix names the copy taken before a schema migration
+	// touches a database, and PreMigrationKeep how many survive. Migrations
+	// come with releases, so three spans the last three upgrades.
+	PreMigrationPrefix = "pre-migration-"
+	PreMigrationKeep   = 3
 )
 
 // BackupToFunc is the VACUUM INTO seam (function-variable DI, cf.

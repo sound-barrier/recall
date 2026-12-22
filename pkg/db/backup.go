@@ -33,10 +33,11 @@ func BackupTo(srcPath, destPath string) error {
 }
 
 // ValidateBackupFile reports whether path is a usable Recall database: it
-// opens read-only, runs PRAGMA integrity_check, and confirms the schema
-// sentinel table exists. It never mutates the file (no schema apply, no
-// migrations) so a candidate snapshot can be vetted before it replaces the
-// live DB. Any failure returns an error wrapping ErrInvalidBackup.
+// opens read-only, runs PRAGMA integrity_check, confirms the schema sentinel
+// table exists and that this build knows its schema version. It never mutates
+// the file (no migrations) so a candidate snapshot can be vetted before it
+// replaces the live DB; an older one is migrated when it is next opened. Any
+// failure returns an error wrapping ErrInvalidBackup.
 func ValidateBackupFile(path string) error {
 	conn, err := sql.Open("sqlite", path)
 	if err != nil {
@@ -68,6 +69,12 @@ func ValidateBackupFile(path string) error {
 	}
 	if err != nil {
 		return fmt.Errorf("%w: schema probe: %w", ErrInvalidBackup, err)
+	}
+
+	// A newer build's snapshot passes every check above, then refuses to open
+	// once it has replaced the live file — the same one-way door as below.
+	if err := ensureKnownVersion(conn); err != nil {
+		return fmt.Errorf("%w: %w", ErrInvalidBackup, err)
 	}
 
 	// Reject a snapshot whose COLUMN SHAPE this build can no longer open, while

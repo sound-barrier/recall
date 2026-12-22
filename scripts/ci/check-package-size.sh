@@ -38,7 +38,7 @@
 #
 #   * Go directories count non-test .go files only. Embedded assets are NOT
 #     counted: pkg/db/migrations/ is an append-only ledger that grows forever by
-#     design, and schema.sql / heroes.yaml are data the package ships, not
+#     design, and the SQL pairs and heroes.yaml are data the package ships, not
 #     concerns a reader holds in their head.
 #
 #   * Frontend directories count every tracked file EXCEPT *.test.ts. A unit-test

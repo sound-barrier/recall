@@ -1,7 +1,6 @@
 package db_test
 
 import (
-	"os"
 	"regexp"
 	"slices"
 	"strings"
@@ -23,7 +22,7 @@ import (
 // parser's vocabulary: the list cannot rot, because the schema fails it.
 
 var (
-	createTableRe = regexp.MustCompile(`(?s)CREATE TABLE IF NOT EXISTS\s+(\w+)\s*\((.*?)\n\)`)
+	createTableRe = regexp.MustCompile(`(?s)CREATE TABLE (?:IF NOT EXISTS\s+)?(\w+)\s*\((.*?)\n\)`)
 	matchKeyColRe = regexp.MustCompile(`(?m)^\s*match_key\b`)
 	// A child that reaches its key through a parent FK comes along on the
 	// parent's ON UPDATE CASCADE; listing it would be a second, competing
@@ -37,15 +36,41 @@ var (
 // must never touch either.
 var coachAuthored = []string{"coach_notes", "coach_session_matches"}
 
+// liveSchemaSQL is the schema a freshly migrated database holds: the CREATE
+// text SQLite recorded for every object, which folds in any later migration's
+// ALTER. Reading a migration FILE instead would see only the shape that one
+// file wrote.
+func liveSchemaSQL(t *testing.T) string {
+	t.Helper()
+	store, err := db.NewSQLStore(":memory:")
+	if err != nil {
+		t.Fatalf("NewSQLStore: %v", err)
+	}
+	defer func() { _ = store.Close() }()
+	rows, err := db.RawDB(store).Query(`SELECT sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' ORDER BY rowid`)
+	if err != nil {
+		t.Fatalf("read schema: %v", err)
+	}
+	defer func() { _ = rows.Close() }()
+	var out strings.Builder
+	for rows.Next() {
+		var stmt string
+		if err := rows.Scan(&stmt); err != nil {
+			t.Fatalf("scan schema: %v", err)
+		}
+		out.WriteString(stmt + ";\n")
+	}
+	if err := rows.Err(); err != nil {
+		t.Fatalf("schema rows: %v", err)
+	}
+	return out.String()
+}
+
 func tablesDeclaringMatchKey(t *testing.T) (registry, cascading []string) {
 	t.Helper()
-	raw, err := os.ReadFile("schema.sql")
-	if err != nil {
-		t.Fatalf("read schema.sql: %v", err)
-	}
 	// Strip comments so match_key in prose does not count as a column.
 	var body strings.Builder
-	for line := range strings.SplitSeq(string(raw), "\n") {
+	for line := range strings.SplitSeq(liveSchemaSQL(t), "\n") {
 		if !strings.HasPrefix(strings.TrimSpace(line), "--") {
 			body.WriteString(line + "\n")
 		}

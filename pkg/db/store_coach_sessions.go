@@ -16,7 +16,7 @@ import (
 // match keys in it belong to another player's corpus.
 
 // SittingStatus is where one sitting stands. A string type because it is a
-// column with a CHECK and a wire enum; see schema.sql for each state.
+// column with a CHECK and a wire enum; see the baseline migration for each state.
 type SittingStatus string
 
 // Sitting lifecycle: open → ended | interrupted, or open → abandoned when the
@@ -62,7 +62,7 @@ type CoachSessionRow struct {
 	EndedAt   string
 	MatchKeys []string
 	// FocusItems is the list as it stood at End — by value, not by
-	// reference. See schema.sql for why.
+	// reference. See the baseline migration for why.
 	FocusItems []CoachSessionFocusRow
 }
 

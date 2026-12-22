@@ -14,11 +14,10 @@ import (
 // modifier vocabulary drifted for two releases without anything failing: the
 // bug only exists on a database that ALREADY EXISTS.
 //
-// schema.sql is applied with CREATE TABLE IF NOT EXISTS, so re-opening an
-// upgraded install is a no-op — SQLite cannot widen a CHECK constraint that
-// way, additiveColumns handles nullable columns only, and migrate.go is inert
-// pre-1.0. A user who installed months ago therefore still carries whatever
-// vocabulary shipped then, forever.
+// SQLite cannot widen a CHECK constraint in place: only a migration that
+// rebuilds the table can, and before migrations went live nothing did. A user
+// who installed months ago therefore still carries whatever vocabulary shipped
+// then, and modifiers.yaml can move ahead of ANY database's CHECK at runtime.
 //
 // That is not a stale-annotation problem. UpsertRank writes the parent, its
 // modifiers and its SR lines in ONE transaction and the child error rolls the

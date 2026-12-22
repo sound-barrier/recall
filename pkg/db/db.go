@@ -10,18 +10,10 @@
 // stats). Each screenshot's parse writes to its own parent + children
 // in one transaction; aggregation is read-time only.
 //
-// Schema is a single embedded file at `pkg/db/schema.sql` applied by
-// `applySchema` on every `NewSQLStore`. Pre-1.0 the project uses a
-// "wipe + relaunch" model — when the schema changes incompatibly
-// the operator wipes the DB (CONTRIBUTING.md carries the per-platform
-// path).
-//
-// The migration framework in `migrate.go` is scaffolded but
-// intentionally inert: `pkg/db/migrations/` ships with no
-// `.up.sql` / `.down.sql` pairs pre-1.0, so `applyMigrations` is a
-// no-op on every store open. Once 1.0 lands and the schema is
-// stable, schema changes go in as versioned migration pairs and the
-// runner picks them up automatically.
+// The schema is the versioned migration pairs under `migrations/`,
+// starting from `0001_baseline`; `NewSQLStore` applies the ones a
+// database has not recorded yet (`migrate.go`), after a snapshot when
+// the database already holds data. A schema change is a new pair.
 package db
 
 import (
@@ -56,7 +48,7 @@ var parentTables = []string{
 //     player's corpus — it is what this user, as a coach, wrote about a
 //     loaned match. Renaming one of our own keys must not touch it.
 //
-// storeSchemaCompletenessTest pins this against schema.sql, so a new table
+// schema_registry_test pins this against the migrated schema, so a new table
 // with a match_key column fails the build rather than going quietly missing.
 var matchKeyTables = []string{
 	"summary_screenshots",

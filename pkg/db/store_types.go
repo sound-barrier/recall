@@ -47,7 +47,7 @@ func (f FileRef) Filed() FileRef {
 }
 
 // IngestedFile is one content-hash registry row (see ingested_files in
-// schema.sql). DuplicateOf is the zero FileRef for an original.
+// the baseline migration). DuplicateOf is the zero FileRef for an original.
 type IngestedFile struct {
 	ContentHash string
 	DuplicateOf FileRef
@@ -75,7 +75,7 @@ type IgnoredRow struct {
 }
 
 // FailedFileRow is one OCR-failure ledger row (see failed_files in
-// schema.sql). Error holds the most recent attempt's message; Attempts
+// the baseline migration). Error holds the most recent attempt's message; Attempts
 // counts every failed run since FirstFailedAt. ScreenshotsDirID resolves
 // the on-disk directory for the diagnostic bundle.
 type FailedFileRow struct {
@@ -599,7 +599,7 @@ type CoachDecision struct {
 
 // SelfReview is one saved sitting in which the player reviewed a set of
 // their OWN matches the way a coach would — the player-AUTHORED family
-// (see schema.sql). ReviewID is a UUID: the wire id and the identity a
+// (see the baseline migration). ReviewID is a UUID: the wire id and the identity a
 // bundle or a profile move carries, so no integer ever leaves the database.
 // FinishedAt is "" while the review is in progress. Loaded whole: the
 // member keys in the player's order and every note, keyed by match.

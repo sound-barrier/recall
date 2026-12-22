@@ -1,13 +1,19 @@
--- Consolidated schema applied by NewSQLStore. Statements are
--- separated by `-- statement-end`; the runner splits on that token
--- and executes each piece via a single Exec so a syntax error
--- points at exactly one statement.
+-- Migration 0001: the baseline. The whole schema as of 0.36, which
+-- was applied verbatim on every open before migrations went live.
+-- Statements are separated by `-- statement-end`; the runner splits
+-- on that token and executes each piece via a single Exec so a
+-- syntax error points at exactly one statement.
 --
--- Pre-1.0 the project is "wipe + relaunch" when the schema changes;
--- there is no migration framework and no `schema_version` table.
--- Every CREATE uses `IF NOT EXISTS` so re-opening an existing DB is
--- safe but a structurally drifted DB is the operator's signal to
--- wipe (see CONTRIBUTING.md).
+-- THIS FILE IS FROZEN. Every shipped migration is hash-locked by
+-- TestShippedMigrations_AreImmutable, because a database that
+-- already recorded version 1 never runs it again: an edit here
+-- reaches fresh installs only. A schema change is a new
+-- NNNN_<name>.up.sql / .down.sql pair beside this one.
+--
+-- Every CREATE uses `IF NOT EXISTS` for a reason that outlives the
+-- old apply-on-every-open model: an install from before migrations
+-- already holds these tables, and runs this file once to adopt them
+-- (prepareDatabase also brings its older column shapes up to date).
 --
 -- Conventions baked into this schema:
 --

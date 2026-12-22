@@ -118,8 +118,7 @@ it directly. For a stationary user the rendered value equals the naive wall
 clock; a viewer who changed timezones sees matches shift.
 
 **Backfill:** existing rows get `played_at_utc` via **Re-parse All** (the parse
-path recomputes it); a new parse populates it immediately. The additive column
-needs no live migration (`pkg/db/migrate.go` is inert pre-1.0). Store canonical
+path recomputes it); a new parse populates it immediately. Store canonical
 UTC as `TEXT` (RFC3339), not `DATETIME`, so the `*string` round-trip skips the
 driver's `time.Time` coercion.
 
@@ -261,7 +260,7 @@ folds via "first non-empty wins". `role` and `type` are resolved on the fly via
 
 A second per-`match_key` layer lets the user **correct** a parsed match or
 **hand-enter** one without OCR — kept entirely separate from the OCR rows so a
-reset restores the original. Five tables in `schema.sql`:
+reset restores the original. Five tables:
 
 - `user_match_data` (parent, `match_key` PK) — scalar override columns
   (`map`, `hero`, E/A/D, `damage`/`healing`/`mitigation`, `result`, `rank`,
@@ -329,11 +328,8 @@ the store holds it to that:
   Partial because most matches have no code, and SQLite lets NULLs coexist
   under a unique index but not empty strings.
 
-The index is declared in `schema.sql` with the table, like everything else
-here. There is no open-time repair pass and no migration: **pre-1.0 this
-project is version-free and migration-free**, and a schema change that an
-existing database cannot satisfy is answered by wiping the dev DB, not by
-carrying machinery to reshape it (see *Adding a field* below).
+The index is declared with the table in the baseline migration, like
+everything else here. Changing it is a migration (see *Adding a field* below).
 
 **The uniqueness is checked in Go before it is enforced in SQL.** A
 constraint violation surfaces as a 500 carrying SQLite's own words, which a
@@ -343,26 +339,48 @@ user can do nothing with; `matchedit.assertReplayCodeFree` refuses first with
 match with that code, that match is the one the review is about, so it hands
 back their key instead of making a second row.
 
-## Adding a field
+## Adding a field: a new migration pair
 
-Pre-1.0 the schema lives entirely in `pkg/db/schema.sql`, applied verbatim on
-every `NewSQLStore`. When the schema changes incompatibly the operator wipes
-the dev DB and relaunches (CONTRIBUTING.md carries the per-platform path).
-Statements are separated by a whole-line `-- statement-end` sentinel.
+The schema is the versioned pairs in `pkg/db/migrations/`, starting from
+`0001_baseline` (the whole schema as of 0.36). `NewSQLStore` applies every
+pair newer than the database's recorded version (`schema_version`), each in
+its own transaction with its version record. Statements are separated by a
+whole-line `-- statement-end` sentinel.
 
-- **New parser scalar** → edit `pkg/db/schema.sql` to add the column to the
-  matching `CREATE TABLE`, then add the field to the matching `*Row` struct
-  in `pkg/db/store.go` and to the Upsert SET clause. Wipe + relaunch picks
-  up the change.
-- **New repeating-group dimension** → add a new `CREATE TABLE IF NOT EXISTS`
-  block to `schema.sql` referencing the right parent with `ON DELETE CASCADE`.
+- **New parser scalar** → a new `NNNN_<name>.up.sql` with
+  `ALTER TABLE … ADD COLUMN`, and a `.down.sql` that drops it. Then add the
+  field to the matching `*Row` struct in `pkg/db/store.go` and to the Upsert
+  SET clause. A column that must be NOT NULL needs a constant `DEFAULT`
+  (SQLite's rule for ADD COLUMN), which is also its backfill.
+- **New repeating-group dimension** → a pair whose `.up.sql` creates the table
+  referencing the right parent with `ON DELETE CASCADE`.
+- **Anything SQLite cannot ALTER** (a widened CHECK, a dropped NOT NULL, a
+  renamed or retyped column) → the 12-step table rebuild in one migration:
+  create the new shape under a temporary name, `INSERT … SELECT` the rows
+  across, drop the old table, rename, recreate its indexes.
+- **Never edit a shipped pair.** A database that recorded its version never
+  runs the file again, so the edit would reach fresh installs only.
+  `TestShippedMigrations_AreImmutable` hash-locks every pair; add the new
+  pair's hashes there once it is final. Before it ships you may rework your
+  own pair, then wipe the dev database that already ran it (CONTRIBUTING.md
+  carries the per-platform path).
+- **Tests read the migrated schema, not a file.** `liveSchemaSQL`
+  (`schema_registry_test.go`) returns what SQLite recorded after every
+  migration ran, which is what the vocabulary and registry sync tests check.
 
-The migration framework in `pkg/db/migrate.go` is scaffolded but inert until
-1.0. `pkg/db/migrations/` ships with no `.up.sql` / `.down.sql` pairs, so
-`applyMigrations` is a no-op on every store open. Once 1.0 lands and the
-schema is stable, schema changes go in as versioned
-`NNNN_<name>.{up,down}.sql` pairs under `pkg/db/migrations/` and the runner
-picks them up automatically.
+Before the first pending migration touches a database that holds tables,
+`db.BeforeMigrating` runs; the app sets it (`EnableSnapshotBeforeMigrating`)
+to write `<profile>/backups/pre-migration-<stamp>.db`, and a failed copy
+refuses the open with the file untouched. A database whose recorded version
+is newer than this build's newest pair is refused with `ErrSchemaTooNew`, on
+open and when a restore candidate is vetted (`ValidateBackupFile`).
+
+**Adopting a pre-migration install.** Until 0.36 the schema was re-applied
+with `IF NOT EXISTS` on every open, so an old install has the tables but no
+`schema_version`. The baseline's statements are `IF NOT EXISTS` for that
+reason, and its transaction also runs `adoptPreMigrationShape` (`schema.go`):
+the frozen `additiveColumns` and `legacyNullBackfills` lists, then the
+stale-NOT-NULL refusal. Those lists never grow; a new column is a migration.
 
 ## sqlclosecheck
 

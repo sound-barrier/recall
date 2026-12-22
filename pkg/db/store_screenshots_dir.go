@@ -4,7 +4,7 @@ import "database/sql"
 
 // SentinelScreenshotsDirID is the id of the always-present row at the
 // top of `screenshots_dirs` that stands in for "no dir set at parse
-// time." Seeded by `schema.sql` so it exists before any parent-row
+// time." Seeded by the baseline migration so it exists before any parent-row
 // insert; the FK on every parent table is `NOT NULL DEFAULT 1`,
 // referencing this id. `EnsureScreenshotsDir("")` returns it.
 const SentinelScreenshotsDirID = int64(1)

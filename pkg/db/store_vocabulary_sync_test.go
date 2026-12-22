@@ -2,7 +2,6 @@ package db_test
 
 import (
 	"errors"
-	"os"
 	"regexp"
 	"slices"
 	"strings"
@@ -62,14 +61,11 @@ func TestSchema_RefusesAValueOutsideAClosedVocabulary(t *testing.T) {
 // block for one column name, across the whole schema.
 func schemaVocabularies(t *testing.T, column string) [][]string {
 	t.Helper()
-	raw, err := os.ReadFile("schema.sql")
-	if err != nil {
-		t.Fatalf("read schema.sql: %v", err)
-	}
+	raw := liveSchemaSQL(t)
 	// \b anchors the name: an unanchored `tag` also matches `focus_tag`.
 	re := regexp.MustCompile(`(?s)\b` + column + ` IN \((.*?)\)`)
 	var out [][]string
-	for _, b := range re.FindAllStringSubmatch(string(raw), -1) {
+	for _, b := range re.FindAllStringSubmatch(raw, -1) {
 		var got []string
 		for _, m := range quotedRe.FindAllStringSubmatch(b[1], -1) {
 			if m[1] != "" { // '' means "not set", not a vocabulary member
@@ -133,7 +129,7 @@ func TestFocusTagVocabulary_SchemaAndGoAgree(t *testing.T) {
 	const wantCopies = 7
 	blocks := append(schemaVocabularies(t, "focus_tag"), schemaVocabularies(t, "tag")...)
 	if len(blocks) != wantCopies {
-		t.Fatalf("found %d focus-tag CHECK blocks in schema.sql, want %d", len(blocks), wantCopies)
+		t.Fatalf("found %d focus-tag CHECK blocks in the schema, want %d", len(blocks), wantCopies)
 	}
 	for i, got := range blocks {
 		if !slices.Equal(got, want) {

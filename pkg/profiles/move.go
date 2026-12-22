@@ -274,7 +274,7 @@ func dirIDResolver(targetStore db.Store, srcDirs map[int64]string) func(int64) (
 		if id, ok := cache[srcID]; ok {
 			return id, nil
 		}
-		// An empty path is the SENTINEL row (id 1, path ''), which schema.sql
+		// An empty path is the SENTINEL row (id 1, path ''), which the baseline migration
 		// seeds in every store and every parent table defaults to. Returning 0
 		// here is not a lost id: dirIDOrSentinel maps 0 straight back to the
 		// sentinel on the target, which is the right home for a row that had
@@ -405,7 +405,7 @@ func copyMatchSidecars(targetStore db.Store, k string, src moveSource) error {
 	if err := copyPresenceFlags(targetStore, k, src); err != nil {
 		return err
 	}
-	// No blank-reviewer guard: schema.sql pins reviewed_by to the self/coach
+	// No blank-reviewer guard: the baseline migration pins reviewed_by to the self/coach
 	// vocabulary with a CHECK, so a row that exists always names a reviewer.
 	// (The guard that used to live here was only reachable through a Fake
 	// laxer than the real store; the Fake now mirrors the constraint.)
