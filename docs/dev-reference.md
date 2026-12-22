@@ -281,7 +281,7 @@ The distribution is tuned to read as one player's season, not a uniform spray:
   itself derives from `pkg/parser/maps.yaml` at `init()` time — adding
   a new OW map to the YAML auto-populates the fixture without
   touching `pkg/app/fixtures.go`.
-- **Hero pool** derives from `pkg/parser/heroes.yaml` (55 heroes — 15 tank, 15 support, 25 DPS), normalized to the same lower-case keys the real parser writes to `data.hero`. New patch heroes auto-populate when the YAML is updated.
+- **Hero pool** derives from `pkg/parser/heroes.yaml` (55 heroes — 15 tank, 16 support, 24 DPS), normalized to the same lower-case keys the real parser writes to `data.hero`. New patch heroes auto-populate when the YAML is updated.
 - **Heroes** follow the `STYLE` flag:
   - **`flex`** (default): 2–3 main heroes **per role** (6–9 mains
     total), plus 10% off-main experiments. A flex-only coverage pass
