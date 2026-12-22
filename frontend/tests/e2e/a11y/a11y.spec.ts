@@ -137,7 +137,25 @@ for (const theme of THEMES) {
     const dismiss = page.getByRole('button', { name: /^Dismiss / })
     await expect(dismiss).toBeVisible()
     await dismiss.click()
-    await expect(page.getByRole('button', { name: /^Confirm dismissing / })).toBeVisible()
+    // Past the swap hold, as above: an aria-disabled confirm is exempt from
+    // color-contrast, so a scan inside the hold never checked this fill.
+    await expect(page.getByRole('button', { name: /^Confirm dismissing / })).not.toHaveAttribute('aria-disabled', 'true')
+
+    const results = await runAx(page)
+    expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([])
+  })
+
+  // The filled `.btn.danger` confirm, which no sweep renders: every one sits
+  // behind an arming click. Dark's pairing read 2.02:1 for months behind exactly
+  // that click, invisible to every cell of the matrix above.
+  test(`a11y: Settings re-parse confirm, armed (${theme} theme) has no axe violations`, async ({ page }) => {
+    await openView(page, 'tab-settings', theme)
+    await page.locator('.advanced-summary').click()
+    await page.getByRole('button', { name: /^Re-parse all/ }).click()
+    // Wait out the swap hold: while it is aria-disabled, axe exempts the
+    // button from color-contrast and the scan would pass a bad pairing (it
+    // passed Dark's 2.02:1 until this wait was added).
+    await expect(page.getByRole('button', { name: 'Confirm re-parse' })).not.toHaveAttribute('aria-disabled', 'true')
 
     const results = await runAx(page)
     expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([])
