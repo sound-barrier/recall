@@ -21,7 +21,6 @@ dps:
   - Sierra
   - Sojourn
   - "Soldier: 76"
-  - Sombra
   - Symmetra
   - Torbjörn
   - Tracer
@@ -45,6 +44,9 @@ support:
   - Mercy
   - Mizuki
   - Moira
+  # Moved from Damage in Season 5 (2026-10-06). Role is derived at read time,
+  # so every Sombra match reads as Support, the earlier ones included.
+  - Sombra
   - Wuyang
   - Zenyatta
 tank:

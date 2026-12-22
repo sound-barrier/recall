@@ -106,6 +106,25 @@ func TestRoster_RecognizesNewHeroHudson(t *testing.T) {
 	}
 }
 
+// TestRoster_SombraIsSupport pins Sombra's Season 5 move from Damage to
+// Support. Role is derived at read time from heroes.yaml, so this one entry
+// decides the role of every Sombra match, the ones from her Damage days too.
+func TestRoster_SombraIsSupport(t *testing.T) {
+	if got := parser.HeroRole("sombra"); got != "support" {
+		t.Errorf(`HeroRole("sombra") = %q, want "support"`, got)
+	}
+	roles := parser.HeroesByRole()
+	if !slices.Contains(roles["support"], "Sombra") {
+		t.Errorf(`HeroesByRole()["support"] = %v, want it to contain "Sombra"`, roles["support"])
+	}
+	if slices.Contains(roles["dps"], "Sombra") {
+		t.Error(`HeroesByRole()["dps"] still lists "Sombra"; a hero has one role`)
+	}
+	if got := parser.FirstKnownHeroIn("SOMBRA"); got != "sombra" {
+		t.Errorf(`FirstKnownHeroIn("SOMBRA") = %q, want "sombra"`, got)
+	}
+}
+
 // TestRoster_RecognizesNewMapGrimsvotn guards the Season 5 escort map. Its
 // display name carries a colon and two accents ("Watchpoint: Grímsvötn"),
 // which normalize() strips, so an OCR read without them must still resolve.
