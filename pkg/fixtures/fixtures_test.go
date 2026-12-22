@@ -229,6 +229,15 @@ func TestGenerateMatchFixture_FlexSwapRatesPerMode(t *testing.T) {
 	totals := map[string]int{}
 	for _, s := range fx.Summaries {
 		m := mode[s.MatchKey]
+		// Clash is relabeled quickplay AFTER its heroes were rolled
+		// (forceClashQuickplay; planMatch draws heroes before the map), so
+		// its count came from whichever table the pre-rolled mode picked,
+		// mostly competitive. It measures neither table, and it was half
+		// the quickplay bucket: the share rode the 22% bound and a roster
+		// change that reshuffled the seeded stream pushed it over.
+		if parser.MapGameMode(s.Map) == "clash" {
+			continue
+		}
 		totals[m]++
 		if len(s.HeroesPlayed) == 1 {
 			singles[m]++
