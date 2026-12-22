@@ -25,18 +25,25 @@ import (
 	"recall/pkg/applog"
 )
 
+// enableStartupSafetyNets opts this process into the boot-time engine probe,
+// the backup schedule and the pre-migration snapshot. Every entry point calls
+// it — the serveronly binary, the desktop binary's --server flag and the
+// desktop window alike — so a new one cannot be remembered in one place and
+// forgotten in another: the --server flag once skipped the probe, so its
+// engine status never left "probing" and Parse stayed off until the user
+// pressed Detect. Call it before Startup opens the first store.
+func enableStartupSafetyNets() {
+	app.EnableTesseractProbeOnStartup()
+	app.EnableAutoBackupOnStartup()
+	app.EnableSnapshotBeforeMigrating()
+}
+
 // RunServer initializes the App without the Wails GUI and serves the
 // embedded frontend + a JSON REST API on 127.0.0.1:7000.
 func RunServer(a *app.App, assets embed.FS) {
 	a.SSEHub = app.NewSSEHub()
-	// Every server entry point — the serveronly binary and the desktop
-	// binary's --server flag alike — gets the boot-time engine probe and
-	// backup safety net. Both emit over SSE only, which is safe here. The
-	// --server flag once skipped them, so its engine status never left
-	// "probing" and Parse stayed off until the user pressed Detect.
-	app.EnableTesseractProbeOnStartup()
-	app.EnableAutoBackupOnStartup()
-	app.EnableSnapshotBeforeMigrating()
+	// Their events emit over SSE only here, which is safe.
+	enableStartupSafetyNets()
 
 	// Startup loads settings, initializes SQLite, optionally starts
 	// the metrics server and file watcher. Failures are captured on
