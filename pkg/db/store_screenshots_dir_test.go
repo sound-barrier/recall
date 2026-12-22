@@ -67,7 +67,7 @@ func TestSQLStore_PruneScreenshotsDirs(t *testing.T) {
 }
 
 // LoadAll's folder map names every folder a row can be filed under, the
-// sentinel included: schema.sql seeds it, so the SQL store reads it back,
+// sentinel included: the baseline migration seeds it, so the SQL store reads it back,
 // and the Fake must too or a row in the configured folder resolves to a
 // different dir id in every test that stands the Fake in for SQLStore.
 func TestStoreContract_LoadAllNamesTheSentinelFolder(t *testing.T) {

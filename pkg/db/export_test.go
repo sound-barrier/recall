@@ -11,13 +11,11 @@ import (
 // compiled only under test, so it is not part of the package's real API.
 func RawDB(s *SQLStore) *sql.DB { return s.db.(poolConn).DB }
 
-// Migration-engine bridges. The framework is inert pre-1.0 (no shipped
-// migration files), so it has no public driver — these re-exports let the
-// black-box migrate tests exercise the apply/revert/version primitives.
-// Compiled only under test.
+// Migration-engine bridges. NewSQLStore is the only production driver, so
+// these re-exports let the black-box migrate tests exercise the
+// apply/revert/version primitives directly. Compiled only under test.
 var (
-	ApplyMigrations          = applyMigrations
-	ApplyMigrationsFrom      = applyMigrationsFrom
+	ApplyMigrationsFrom      = func(d *sql.DB, fsys fs.FS) error { return migrateFrom(d, ":memory:", fsys) }
 	LoadMigrations           = func() ([]migration, error) { return loadMigrationsFrom(migrationsFS) }
 	SplitVersion             = splitVersion
 	SchemaVersion            = schemaVersion
@@ -25,6 +23,15 @@ var (
 	ApplyOne                 = applyOne
 	RevertOne                = revertOne
 )
+
+// LatestMigrationVersion is the highest version among the shipped migrations.
+func LatestMigrationVersion() int {
+	migs, err := loadMigrationsFrom(migrationsFS)
+	if err != nil {
+		return 0
+	}
+	return latestVersion(migs)
+}
 
 // LoadedMigration is the readable view of a parsed migration pair. The real
 // `migration` struct is unexported in every field, so the black-box tests
@@ -36,8 +43,8 @@ type LoadedMigration struct {
 	Down    string
 }
 
-// LoadMigrationsFrom parses a synthetic migration directory out of any fs.FS
-// (the shipped one is empty pre-1.0) and returns the pairs in load order.
+// LoadMigrationsFrom parses a migration directory out of any fs.FS — a
+// synthetic one, or ShippedMigrationsFS — and returns the pairs in load order.
 func LoadMigrationsFrom(fsys fs.FS) ([]LoadedMigration, error) {
 	migs, err := loadMigrationsFrom(fsys)
 	if err != nil {
@@ -56,6 +63,9 @@ func NewMigration(version int, name, up, down string) migration {
 	return migration{version: version, name: name, up: up, down: down}
 }
 
+// ShippedMigrationsFS is the embedded migrations directory.
+var ShippedMigrationsFS fs.FS = migrationsFS
+
 // Additive-schema bridges: ensureAdditiveColumns runs inside NewSQLStore, so
 // the graceful-upgrade path has no public driver over a bare *sql.DB. Compiled
 // only under test.
@@ -65,7 +75,7 @@ var (
 )
 
 // MatchKeyTables exposes the match_key registry to schema_registry_test, which
-// holds it to schema.sql. A shim rather than a real export: nothing in
+// holds it to the migrated schema. A shim rather than a real export: nothing in
 // production reads the list — renameMatchKey walks it directly — so exporting
 // it would be a public symbol with no caller, which the deadcode gate refuses
 // and rightly.

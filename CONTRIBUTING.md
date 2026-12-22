@@ -42,11 +42,11 @@ the detailed internal conventions see [`CLAUDE.md`](CLAUDE.md).
 task help       # list all available targets
 ```
 
-> **Wipe your dev DB after pulling a schema-breaking change.** Recall
-> is pre-1.0 with no migration framework — `pkg/db/schema.sql` is the
-> single source of truth, applied verbatim on every store open. When
-> the schema changes incompatibly, startup fails with a column /
-> constraint mismatch on the old DB. Wipe and start fresh:
+> **Schema changes ship as migrations** (`pkg/db/migrations/`, see
+> `.claude/rules/database.md` → "Adding a field"), so pulling one
+> upgrades your dev database in place. The one time to wipe it is after
+> you reworked an UNSHIPPED migration your dev database already ran: it
+> recorded that version and won't run the new text. Wipe and start fresh:
 >
 > | OS | Path |
 > |---|---|

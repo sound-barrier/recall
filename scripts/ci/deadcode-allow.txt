@@ -93,7 +93,7 @@ pkg/app/apptest/
 FromContext
 
 # db.revertOne: rolls back a single migration. Test-only today —
-# exercised by TestApplyOneAndRevertOne_RoundTripsSyntheticMigration —
+# exercised by TestShippedMigrations_RoundTrip (every shipped .down.sql) —
 # but lives in the migration framework alongside applyOne so a
 # future production rollback path has a tested base.
 revertOne

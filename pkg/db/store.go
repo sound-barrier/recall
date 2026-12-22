@@ -40,7 +40,7 @@ type Store interface {
 	// EnsureScreenshotsDir inserts a screenshots_dirs row for path if
 	// one doesn't exist and returns its id. Idempotent — repeated calls
 	// with the same path return the same id. Empty path returns the
-	// id=1 sentinel row ("dir unset", seeded by schema.sql) so the
+	// id=1 sentinel row ("dir unset", seeded by the baseline migration) so the
 	// NOT NULL screenshots_dir_id FK always points at a real row.
 	EnsureScreenshotsDir(path string) (int64, error)
 
@@ -422,44 +422,9 @@ type SQLStore struct {
 
 var _ Store = (*SQLStore)(nil)
 
-// NewSQLStore opens the SQLite database at path, applies the schema, and
-// enables foreign-key enforcement so ON DELETE CASCADE fires for child
-// rows. path may be ":memory:" for tests.
-// prepareDatabase brings an opened handle up to what this build believes:
-// the schema it expects, and the data shapes today's loaders can read.
-//
-// The ORDER is the substance. Each step assumes the ones above it have run,
-// and two of them assume it in a way that decides whether the app opens at
-// all — see the replay-code step.
-func prepareDatabase(d *sql.DB) error {
-	if err := applySchema(d); err != nil {
-		return fmt.Errorf("schema: %w", err)
-	}
-	// Add nullable columns introduced after the DB was first created (the one
-	// case CREATE TABLE IF NOT EXISTS can't cover) so an upgraded DB keeps its
-	// history instead of 500ing every insert. Additive-only; see schema.go.
-	if err := ensureAdditiveColumns(d); err != nil {
-		return fmt.Errorf("ensure additive columns: %w", err)
-	}
-	// Heal rows written before a now-NOT-NULL column existed (legacy
-	// nullable shapes keep their NULLs; the loaders scan plain strings).
-	if err := backfillLegacyNulls(d); err != nil {
-		return fmt.Errorf("backfill legacy nulls: %w", err)
-	}
-	// The opposite direction, and it cannot be healed: a column that has SHED
-	// its NOT NULL can't be altered in place by SQLite. Refuse to open rather
-	// than let every NULL write roll a whole rank row back — see schema.go.
-	if err := ensureNoStaleNotNull(d); err != nil {
-		return err
-	}
-	// No-op until the first migration file lands post-1.0; the
-	// framework is wired in so adding one is a drop-in addition.
-	if err := applyMigrations(d); err != nil {
-		return fmt.Errorf("migrate: %w", err)
-	}
-	return nil
-}
-
+// NewSQLStore opens the SQLite database at path, brings it up to the newest
+// shipped migration (see migrate.go), and enables foreign-key enforcement so
+// ON DELETE CASCADE fires for child rows. path may be ":memory:" for tests.
 func NewSQLStore(path string) (*SQLStore, error) {
 	// Pragmas ride the DSN so modernc applies them to EVERY pooled
 	// connection — a one-off d.Exec only configures whichever single
@@ -496,7 +461,7 @@ func NewSQLStore(path string) (*SQLStore, error) {
 		_ = d.Close()
 		return nil, err
 	}
-	if err := prepareDatabase(d); err != nil {
+	if err := migrateDatabase(d, path); err != nil {
 		_ = d.Close()
 		return nil, err
 	}
@@ -532,7 +497,7 @@ func (s *SQLStore) Close() error {
 const suppliedInstantOrNow = `COALESCE(NULLIF(?,''), strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))`
 
 // dirIDOrSentinel maps a zero `screenshots_dir_id` to the sentinel
-// row's id (1, seeded by `schema.sql`). Every parent-row insert must
+// row's id (1, seeded by the baseline migration). Every parent-row insert must
 // supply a valid FK target now that the column is `NOT NULL`; the
 // sentinel exists so callers that don't have a real dir at hand
 // (test fixtures, legacy imports with orphan FKs) can write a row

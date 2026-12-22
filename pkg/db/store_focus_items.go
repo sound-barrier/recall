@@ -25,7 +25,7 @@ var (
 
 // The focus list — "what to work on", as rows rather than one free-text
 // blob. Three tables for the three lifetimes the coaching families already
-// draw a line between (see the header note in schema.sql):
+// draw a line between (see the header note in the baseline migration):
 //
 //   - coach_focus_items       what THIS user tells a player to work on
 //   - self_review_focus_items what the player wrote in their own sitting

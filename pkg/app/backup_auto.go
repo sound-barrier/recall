@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"recall/pkg/applog"
+	"recall/pkg/db"
 	"recall/pkg/snapshot"
 )
 
@@ -24,6 +25,10 @@ import (
 //     against.
 //   - maybeAutoBackup — the interval scheduler, writing under a
 //     different prefix into the same <profile>/backups/ directory.
+//   - snapshotBeforeMigrating — a schema migration is about to rewrite a
+//     profile's database. Unlike the two above this one IS a gate: a failed
+//     copy refuses the open and leaves the file as the previous version
+//     wrote it, because a bad migration with no copy loses everything.
 
 // autoBackupOnStartup gates Startup's background backup goroutine —
 // same pattern as probeTesseractOnStartup: OFF by default so tests
@@ -36,7 +41,28 @@ var autoBackupOnStartup = false
 // backup check. Call once, before Startup runs.
 func EnableAutoBackupOnStartup() { autoBackupOnStartup = true }
 
-// backupsDir is where both producers write, under the active profile.
+// EnableSnapshotBeforeMigrating makes every database this process opens take
+// a pre-migration snapshot before a schema migration touches it. Call once,
+// before the first store opens; off by default for the same reason as
+// EnableAutoBackupOnStartup.
+func EnableSnapshotBeforeMigrating() { db.BeforeMigrating = snapshotBeforeMigrating }
+
+// snapshotBeforeMigrating copies the database at dbPath into its profile's
+// backups directory: <profile>/db/recall.db snapshots into <profile>/backups,
+// which is the folder Backup & Restore lists. It receives the path of
+// whichever profile is opening, not only the active one, because a profile
+// switch or a cross-profile move opens another profile's database.
+func snapshotBeforeMigrating(dbPath string) error {
+	backups := filepath.Join(filepath.Dir(filepath.Dir(dbPath)), "backups")
+	dest, err := snapshot.Write(dbPath, backups, snapshot.PreMigrationPrefix, snapshot.PreMigrationKeep)
+	if err != nil {
+		return err
+	}
+	applog.Subsystem("backup").Info("pre-migration snapshot written", "dest", dest)
+	return nil
+}
+
+// backupsDir is where the producers write, under the active profile.
 func (a *App) backupsDir() string { return filepath.Join(a.dataDir(), "backups") }
 
 // writeSnapshot VACUUMs the active profile's DB into its backups

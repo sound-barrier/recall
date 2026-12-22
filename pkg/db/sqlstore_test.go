@@ -475,7 +475,7 @@ func TestSQLStore_EnsureScreenshotsDir(t *testing.T) {
 		t.Fatalf("empty path: %v", err)
 	}
 	// PR #1 of 1.0 plan: empty path returns the sentinel row's id
-	// (not 0). The sentinel is seeded by schema.sql at id=1 so the
+	// (not 0). The sentinel is seeded by the baseline migration at id=1 so the
 	// parent-row FK is always non-null.
 	if id != db.SentinelScreenshotsDirID {
 		t.Errorf("empty path: got id %d, want sentinel %d", id, db.SentinelScreenshotsDirID)
@@ -988,7 +988,7 @@ func TestSQLStore_ResolveAmbiguous_RejectsNonAmbiguousKey(t *testing.T) {
 }
 
 // PR #1 of 1.0 plan: the sentinel row at id=1 is seeded by
-// schema.sql, parent-row FKs are NOT NULL DEFAULT 1, and an explicit
+// the baseline migration, parent-row FKs are NOT NULL DEFAULT 1, and an explicit
 // `dir_id = 0` violates the FK because no row has id=0.
 func TestSQLStore_SentinelScreenshotsDir_SeededAndFKEnforced(t *testing.T) {
 	s := openMemory(t)

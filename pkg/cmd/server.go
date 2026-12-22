@@ -36,6 +36,7 @@ func RunServer(a *app.App, assets embed.FS) {
 	// "probing" and Parse stayed off until the user pressed Detect.
 	app.EnableTesseractProbeOnStartup()
 	app.EnableAutoBackupOnStartup()
+	app.EnableSnapshotBeforeMigrating()
 
 	// Startup loads settings, initializes SQLite, optionally starts
 	// the metrics server and file watcher. Failures are captured on

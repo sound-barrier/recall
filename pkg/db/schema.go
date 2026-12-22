@@ -2,36 +2,54 @@ package db
 
 import (
 	"database/sql"
-	_ "embed"
 	"fmt"
 	"strings"
 )
 
-// Pre-1.0 the project ships a single consolidated schema and a
-// "wipe + relaunch" model for breaking changes — no `schema_version`
-// table, no migration framework, no rollback path. Every CREATE
-// uses `IF NOT EXISTS` so re-opening an existing DB is a no-op;
-// when the schema changes incompatibly the operator wipes the DB
-// (CONTRIBUTING.md carries the per-platform path).
+// The schema itself lives in migrations/ (see migrate.go). What stays here is
+// the ADOPTION of databases written before migrations went live: until 0.36
+// the whole schema was re-applied with CREATE TABLE IF NOT EXISTS on every
+// open, which never alters an existing table, so an old install can be
+// missing columns, hold NULLs the current loaders cannot scan, or carry a
+// NOT NULL the schema has since dropped. adoptPreMigrationShape repairs the
+// first two and refuses the third, inside the baseline migration's own
+// transaction. These lists are FROZEN with that baseline: a later column is
+// a migration, never a new entry here.
 
-//go:embed schema.sql
-var schemaSQL string
-
-// applySchema executes every statement in schema.sql against d.
-// Statements are separated by `-- statement-end` so a syntax error
-// can point at exactly one statement.
-func applySchema(d *sql.DB) error {
-	for _, stmt := range splitStatements(schemaSQL) {
-		if _, err := d.Exec(stmt); err != nil {
-			return fmt.Errorf("schema statement %q: %w", firstLine(stmt), err)
-		}
-	}
-	return nil
+// sqlRunner is the slice of *sql.DB and *sql.Tx the adoption steps use, so
+// they run inside the baseline migration's transaction and, for the
+// stale-NOT-NULL probe, against a restore candidate opened on its own.
+type sqlRunner interface {
+	Exec(query string, args ...any) (sql.Result, error)
+	Query(query string, args ...any) (*sql.Rows, error)
 }
 
-// additiveColumns lists nullable columns added AFTER their table's original
-// CREATE — the one schema-evolution case `CREATE TABLE IF NOT EXISTS` can't
-// handle (it never alters an existing table). Kept deliberately tiny.
+// adoptPreMigrationShape brings a database written before migrations went
+// live up to the baseline's column shape. On a fresh database every step is a
+// no-op. The order matters: columns are added before the backfill reads
+// them, and the refusal comes last so it sees the repaired shape.
+func adoptPreMigrationShape(r sqlRunner) error {
+	// Add nullable columns introduced after the DB was first created (the one
+	// case CREATE TABLE IF NOT EXISTS can't cover) so an upgraded DB keeps its
+	// history instead of 500ing every insert.
+	if err := ensureAdditiveColumns(r); err != nil {
+		return fmt.Errorf("ensure additive columns: %w", err)
+	}
+	// Heal rows written before a now-NOT-NULL column existed (legacy
+	// nullable shapes keep their NULLs; the loaders scan plain strings).
+	if err := backfillLegacyNulls(r); err != nil {
+		return fmt.Errorf("backfill legacy nulls: %w", err)
+	}
+	// The opposite direction, and it cannot be healed: a column that has SHED
+	// its NOT NULL can't be altered in place by SQLite. Refuse rather than let
+	// every NULL write roll a whole rank row back.
+	return ensureNoStaleNotNull(r)
+}
+
+// additiveColumns lists columns added AFTER their table's original CREATE, back
+// when the schema was re-applied on every open — the one case `CREATE TABLE IF
+// NOT EXISTS` can't handle (it never alters an existing table). Frozen with the
+// baseline migration: a new column is a migration, not an entry here.
 var additiveColumns = []struct{ table, column, ddl string }{
 	{"summary_screenshots", "played_at_utc", "TEXT"},
 	{"user_match_data", "played_at_utc", "TEXT"},
@@ -73,15 +91,10 @@ var additiveColumns = []struct{ table, column, ddl string }{
 	{"failed_files", "parser_generation", "INTEGER"},
 }
 
-// ensureAdditiveColumns adds any additiveColumns missing from an already-created
-// database. Pre-1.0 the versioned migration framework is intentionally inert and
-// the model is wipe-and-relaunch — but that forces a user with real history to
-// discard it for a purely additive column, and until the column exists every
-// INSERT (and the documented Re-parse All backfill) 500s. This is the ONE safe
-// exception: additive nullable columns only, checked via PRAGMA table_info and
-// added with ALTER TABLE ADD COLUMN (idempotent). Anything non-additive still
-// belongs in the 1.0 migration framework.
-func ensureAdditiveColumns(d *sql.DB) error {
+// ensureAdditiveColumns adds any additiveColumns missing from a database written
+// before migrations went live, checked via PRAGMA table_info and added with
+// ALTER TABLE ADD COLUMN (idempotent).
+func ensureAdditiveColumns(d sqlRunner) error {
 	for _, c := range additiveColumns {
 		has, err := columnExists(d, c.table, c.column)
 		if err != nil {
@@ -125,7 +138,7 @@ var legacyNullBackfills = []struct{ table, column string }{
 // store open. Idempotent (the WHERE clause matches nothing after the
 // first run) and additive-safe — it only rewrites values the current
 // schema forbids, never real data.
-func backfillLegacyNulls(d *sql.DB) error {
+func backfillLegacyNulls(d sqlRunner) error {
 	for _, b := range legacyNullBackfills {
 		// #nosec G202 -- table/column are hard-coded constants above, not
 		// user input; identifiers can't be bound as parameters.
@@ -137,7 +150,7 @@ func backfillLegacyNulls(d *sql.DB) error {
 }
 
 // columnExists reports whether table has a column named column.
-func columnExists(d *sql.DB, table, column string) (bool, error) {
+func columnExists(d sqlRunner, table, column string) (bool, error) {
 	found, _, err := columnInfo(d, table, column)
 	return found, err
 }
@@ -145,7 +158,7 @@ func columnExists(d *sql.DB, table, column string) (bool, error) {
 // columnInfo reports whether table has the named column and whether that column
 // is declared NOT NULL. The nullability half is what detects a database whose
 // shape predates a column becoming nullable — SQLite cannot alter that in place.
-func columnInfo(d *sql.DB, table, column string) (found, notNull bool, err error) {
+func columnInfo(d sqlRunner, table, column string) (found, notNull bool, err error) {
 	// #nosec G202 -- table is a hard-coded constant from the tables above.
 	rows, err := d.Query("PRAGMA table_info(" + table + ")")
 	if err != nil {
@@ -179,11 +192,11 @@ func columnInfo(d *sql.DB, table, column string) (found, notNull bool, err error
 // corpus read no movement pill, so on an upgraded install that is most of them,
 // lost silently while the app looks like it is working.
 //
-// Pre-1.0 the model is wipe-and-relaunch and the real fix belongs in the 1.0
-// migration framework. Until then the honest behavior is to refuse to open and
-// SAY SO, which surfaces through the startup-failure modal rather than as
-// missing rows nobody can explain. Re-parse All is what repopulates the new
-// values anyway — the screenshots are the source of truth, not the database.
+// Only a database from before migrations went live can carry it; the honest
+// behavior there is to refuse to open and SAY SO, which surfaces through the
+// startup-failure modal rather than as missing rows nobody can explain.
+// Re-parse All is what repopulates the new values anyway — the screenshots are
+// the source of truth, not the database.
 var nowNullableColumns = []struct{ table, column string }{
 	{"rank_screenshots", "rank_progress"},
 	{"rank_screenshots", "change_percent"},
@@ -191,7 +204,7 @@ var nowNullableColumns = []struct{ table, column string }{
 
 // ensureNoStaleNotNull refuses to open a database whose columns still carry a
 // NOT NULL that the current schema drops.
-func ensureNoStaleNotNull(d *sql.DB) error {
+func ensureNoStaleNotNull(d sqlRunner) error {
 	for _, c := range nowNullableColumns {
 		found, notNull, err := columnInfo(d, c.table, c.column)
 		if err != nil {

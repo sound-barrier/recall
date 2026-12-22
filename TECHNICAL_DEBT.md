@@ -24,8 +24,9 @@ polish all landed.
 The 2026-07-02 full audit (49 verified findings; report archived at
 `tmp/audit-2026-07-02.md`, regenerable from the audit PR) confirmed that
 picture, and its Phase-0 quick-win sweep landed 17 fixes across db/app/
-frontend/CI. What remains: **activate the migration framework before the tag
-(section 5 — the deliberate *last* 1.0 commit)** — every other
+frontend/CI. The migration framework it called the last 1.0 blocker is live:
+the schema ships as versioned pairs from `0001_baseline`, upgrades take a
+pre-migration snapshot, and shipped pairs are hash-locked. Every other
 catalogued section from that audit has been paid (the decomposition round carved
 `pkg/bundle`, `pkg/gamedata`, and `pkg/profiles` out of the shell). Sections 6-7 were paid by the
 Phase-2 PR (v2 export bundles, the golden-corpus lane, the Store contract
@@ -317,40 +318,6 @@ filling with `--loss` and sit the armed button on `--surface` with a doubled
 `--loss` edge; `.btn.danger` wants either that or a per-theme
 `--primary-text-on-danger`. Whichever is chosen, the a11y spec needs a case
 that ARMS a destructive confirm, or the next one will hide the same way.
-
-## 5. Activate the schema-migration path — the deliberate last 1.0 commit
-
-`NewSQLStore` sets only `PRAGMA foreign_keys = ON` (`pkg/db/store.go`); there
-is no `PRAGMA user_version`, and the migration runner is scaffolded-but-inert —
-`pkg/db/migrate.go`'s `applyMigrations` is a no-op and `pkg/db/migrations/` ships
-no `.up.sql`/`.down.sql` pairs. Today every incompatible schema change is
-"wipe the dev DB and relaunch" (documented in `.claude/rules/database.md`).
-
-That's the correct pre-1.0 stance, but it stops being acceptable the moment real
-users have data: the **first** post-1.0 schema change needs a migration path that
-doesn't exist yet. Do it as the **last** commit before the 1.0 tag, once the
-schema shape is final:
-
-1. Reconcile this plan with the shipped framework: `pkg/db/migrate.go` tracks
-   applied versions in a `schema_version` **table** (an earlier revision of
-   this item said `PRAGMA user_version`, which the runner never used). Adopt
-   the table as the contract or change the runner — before baselining.
-2. Seed a baseline `0001_init.up.sql` / `.down.sql` from the current
-   `pkg/db/schema.sql` — get it *exactly* matching the shipped schema or existing
-   installs mis-migrate.
-3. **Freeze `schema.sql` at that exact baseline.** `applySchema` runs BEFORE
-   `applyMigrations` on every open, so a post-1.0 edit to `schema.sql` without
-   a paired migration leaves upgraded installs missing the change while
-   fresh-DB tests stay green (the silent failure mode); pairing the same
-   change in both places duplicate-column-bricks fresh installs instead. The
-   "adding a field" workflow moves to versioned migrations only.
-4. Wire the existing `VACUUM INTO` machinery (`pkg/db/backup.go`) as an
-   automatic pre-migration snapshot so a bad migration can't eat the only copy
-   of a user's history.
-5. Flip `applyMigrations` live so versioned pairs apply on open.
-
-**Effort:** M. **Risk:** High — on-disk schema management. Deliberately sequenced
-last so the schema is frozen before the baseline is captured.
 
 ## Out of scope — deliberately not building
 

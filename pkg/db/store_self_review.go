@@ -9,7 +9,7 @@ import (
 )
 
 // The player-AUTHORED self-review family — the third coaching family (see
-// schema.sql): a saved sitting over the player's OWN matches. Match history
+// the baseline migration): a saved sitting over the player's OWN matches. Match history
 // like the received layer, so HardDeleteMatch / Clear / profiles.Move treat
 // it as such, but its own tables keyed by a UUID the wire and the bundle
 // both use, so no integer row id ever leaves the database.

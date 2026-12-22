@@ -62,9 +62,9 @@ func (s *SQLStore) UpsertRank(r RankRow) error {
 	// modifiers.yaml through the user-override path at RUNTIME, so the parser
 	// can emit a modifier this database's CHECK — frozen in its DDL when the
 	// table was created — has never heard of, with no version skew involved.
-	// SQLite cannot widen a CHECK afterwards: schema.sql is applied with
-	// CREATE TABLE IF NOT EXISTS, additiveColumns handles nullable columns
-	// only, and migrate.go is inert pre-1.0.
+	// SQLite cannot widen a CHECK in place: only a migration that rebuilds
+	// the table can, and the vocabulary moves at runtime, so a database can
+	// always meet a modifier its CHECK predates.
 	//
 	// Returning the error here rolled the whole transaction back, so ONE
 	// unrecognized chip discarded the entire rank row — tier, division,
