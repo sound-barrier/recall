@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.36.3](https://github.com/sound-barrier/recall/compare/v0.36.2...v0.36.3) (2026-12-22)
+
+
+### Features
+
+* **db:** ship the schema as versioned migrations ([2d4a476](https://github.com/sound-barrier/recall/commit/2d4a476a1dc4a65a2e2d0ca309c4c0e681b5c49a))
+* **parser:** move Sombra to Support ([efe9c39](https://github.com/sound-barrier/recall/commit/efe9c39af4d270ad6d1299c8e89596c19fbf5e63))
+
+
+### Refactors
+
+* **cmd:** enable the startup safety nets in one place ([5af6ef1](https://github.com/sound-barrier/recall/commit/5af6ef1788a510bdd70802c7331e86801c3084c5))
+
+
+### Tests
+
+* **e2e:** scan armed destructive confirms past their swap hold ([673cabb](https://github.com/sound-barrier/recall/commit/673cabbcd4c6b79696600e3eb91e37c155731889))
+* **fixtures:** leave relabeled Clash out of the quickplay swap rate ([0e6ef4e](https://github.com/sound-barrier/recall/commit/0e6ef4e9e9b975cead0f4095f9d352ae21580772))
+
 ## [0.36.2](https://github.com/sound-barrier/recall/compare/v0.36.1...v0.36.2) (2026-12-21)
 
 
