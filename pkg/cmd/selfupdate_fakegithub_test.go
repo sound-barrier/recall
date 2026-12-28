@@ -46,6 +46,7 @@ const (
 
 const (
 	releaseDownloadPrefix = "/sound-barrier/recall/releases/download/"
+	releaseAssetAPIPrefix = "/repos/sound-barrier/recall/releases/assets/"
 	releaseAssetsURL      = "https://release-assets.githubusercontent.com/github-production-release-asset/"
 )
 
@@ -72,16 +73,17 @@ func signatureOf(key ed25519.PrivateKey, name string, body []byte) []byte {
 type fakeRelease struct {
 	tag    string
 	assets map[string][]byte
-	// downloadURL lists an asset under this browser_download_url instead of
-	// its github.com one.
-	downloadURL map[string]string
+	// assetURL lists an asset under this API url instead of its
+	// api.github.com one. The updater downloads from the API url, as GitHub's
+	// release API serves it with Accept: application/octet-stream.
+	assetURL map[string]string
 	// status answers an asset's download with this HTTP status instead.
 	status map[string]int
-	// redirectTo sends an asset's github.com download to this URL instead of
-	// to release-assets.githubusercontent.com.
+	// redirectTo sends an asset's download, from api.github.com or
+	// github.com, to this URL instead of to release-assets.githubusercontent.com.
 	redirectTo map[string]string
-	// extraHops makes github.com redirect an asset's download back to itself
-	// this many times before handing it to release-assets.
+	// extraHops makes an asset's download redirect back to its own URL this
+	// many times before handing it to release-assets.
 	extraHops map[string]int
 	// dribble spreads an asset's body evenly over this long.
 	dribble map[string]time.Duration
@@ -182,6 +184,8 @@ func (f *fakeGitHub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	f.requested = append(f.requested, path.Base(r.URL.Path))
 	f.mu.Unlock()
 	switch {
+	case r.Host == "api.github.com" && strings.HasPrefix(r.URL.Path, releaseAssetAPIPrefix):
+		f.redirectAssetAPI(w, r)
 	case r.Host == "api.github.com":
 		f.serveLatestRelease(w, r)
 	case r.Host == "github.com" && strings.HasPrefix(r.URL.Path, releaseDownloadPrefix):
@@ -213,6 +217,7 @@ type assetJSON struct {
 	Name               string `json:"name"`
 	ContentType        string `json:"content_type"`
 	Size               int64  `json:"size"`
+	URL                string `json:"url"`
 	BrowserDownloadURL string `json:"browser_download_url"`
 }
 
@@ -234,32 +239,55 @@ func (f *fakeGitHub) serveLatestRelease(w http.ResponseWriter, r *http.Request) 
 		HTMLURL:     "https://github.com/sound-barrier/recall/releases/tag/" + f.release.tag,
 		PublishedAt: time.Date(2026, time.September, 1, 12, 0, 0, 0, time.UTC),
 	}
-	for i, name := range slices.Sorted(maps.Keys(f.release.assets)) {
-		downloadURL := "https://github.com" + releaseDownloadPrefix + f.release.tag + "/" + name
-		if listed := f.release.downloadURL[name]; listed != "" {
-			downloadURL = listed
+	for i, name := range f.assetNames() {
+		id := i + 1
+		apiURL := "https://api.github.com" + releaseAssetAPIPrefix + strconv.Itoa(id)
+		if listed := f.release.assetURL[name]; listed != "" {
+			apiURL = listed
 		}
 		body.Assets = append(body.Assets, assetJSON{
-			ID:                 int64(i + 1),
+			ID:                 int64(id),
 			Name:               name,
 			ContentType:        "application/octet-stream",
 			Size:               int64(len(f.release.assets[name])),
-			BrowserDownloadURL: downloadURL,
+			URL:                apiURL,
+			BrowserDownloadURL: "https://github.com" + releaseDownloadPrefix + f.release.tag + "/" + name,
 		})
 	}
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(body)
 }
 
+// assetNames lists the release's assets in the order their API ids number
+// them, from 1.
+func (f *fakeGitHub) assetNames() []string {
+	return slices.Sorted(maps.Keys(f.release.assets))
+}
+
+// redirectAssetAPI answers an asset's API url the way GitHub does for
+// Accept: application/octet-stream, with a redirect to its bytes.
+func (f *fakeGitHub) redirectAssetAPI(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.Atoi(strings.TrimPrefix(r.URL.Path, releaseAssetAPIPrefix))
+	names := f.assetNames()
+	if err != nil || id < 1 || id > len(names) {
+		http.NotFound(w, r)
+		return
+	}
+	f.redirectToAsset(w, r, names[id-1])
+}
+
 func (f *fakeGitHub) redirectDownload(w http.ResponseWriter, r *http.Request) {
-	name := path.Base(r.URL.Path)
+	f.redirectToAsset(w, r, path.Base(r.URL.Path))
+}
+
+func (f *fakeGitHub) redirectToAsset(w http.ResponseWriter, r *http.Request, name string) {
 	hop, _ := strconv.Atoi(r.URL.Query().Get("hop"))
 	target := releaseAssetsURL + name
 	switch {
 	case f.release.redirectTo[name] != "":
 		target = f.release.redirectTo[name]
 	case hop < f.release.extraHops[name]:
-		target = fmt.Sprintf("https://github.com%s?hop=%d", r.URL.Path, hop+1)
+		target = fmt.Sprintf("https://%s%s?hop=%d", r.Host, r.URL.Path, hop+1)
 	}
 	http.Redirect(w, r, target, http.StatusFound)
 }
@@ -370,8 +398,8 @@ func newTestUpdaterWithHost(t *testing.T, cfg updater.Config, host *fakeUpdaterH
 }
 
 // checkLatest asks the configured provider directly, because Updater.Check
-// flattens provider errors to text (updater.go:222 and :524-533 at wails/v3
-// v3.0.0-beta.22) and errors.Is needs the chain.
+// flattens provider errors to text (its "all providers failed" join at
+// wails/v3 v3.2.0) and errors.Is needs the chain.
 func checkLatest(t *testing.T, cfg updater.Config) (*updater.Release, error) {
 	t.Helper()
 	return cfg.Providers[0].Check(t.Context(), updater.CheckRequest{
