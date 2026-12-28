@@ -15,16 +15,16 @@
 # Usage: bash scripts/install-mise.sh
 set -euo pipefail
 
-MISE_VERSION="2026.9.16"
+MISE_VERSION="2026.12.20"
 
 case "$(uname -s)-$(uname -m)" in
   Linux-x86_64)
     target="linux-x64"
-    sha256="b6f8757201f6a2ee799f45f3f52ef7ca0b4071523637dc3b0b24264dd3333518"
+    sha256="8136a942406dbe008a5766ee59b796b043ea309aa2836b21b6c0c31eb3fd1144"
     ;;
   Linux-aarch64 | Linux-arm64)
     target="linux-arm64"
-    sha256="acd7c94deb506567d1f8e2c65f4c154bc642e94497865c80bd370b2af6be7be2"
+    sha256="d0aba6e7f6f852470712f09608aea8ada5a64e2eeb7731284d86591501b45299"
     ;;
   *)
     printf 'install-mise: no pinned mise %s build for %s-%s\n' \

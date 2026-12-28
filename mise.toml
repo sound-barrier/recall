@@ -25,7 +25,7 @@
 # 2026.9.6 read only lockfile version 1, and a newer local mise writes version 2
 # for a NEW lockfile. Bump them together, and regenerate the lock with that
 # exact binary.
-min_version = "2026.9.16"
+min_version = "2026.12.20"
 
 [settings]
 # Read mise.lock on every install and keep it current when a pin changes.
@@ -57,15 +57,15 @@ RECALL_DATA_DIR = "{{config_root}}/data"
 # pipx invocations outside mise and the `task check-deps` upstream comparison.
 # The npm CLIs listed in tools/package.json are pinned in
 # tools/package-lock.json instead.
-TYPOS_VERSION = "v1.52.0"
-SEMGREP_VERSION = "1.178.0"
+TYPOS_VERSION = "v1.53.0"
+SEMGREP_VERSION = "1.190.0"
 # gobco (condition/branch coverage) is a MEASUREMENT tool: the version changes
 # the number it reports, so a bump is a re-baseline decision. CI's
 # branch-coverage job greps this into $GITHUB_ENV to label its summary; its
 # `go install` names the version literally, so bump that line with this one
 # and the [tools] pin.
 GOBCO_VERSION = "v1.3.4"
-SCHEMATHESIS_VERSION = "4.28.0"
+SCHEMATHESIS_VERSION = "4.36.5"
 # jsonschema-rs is a TRANSITIVE dependency of schemathesis, and pinning
 # schemathesis does not pin it: `pipx install schemathesis==X` resolves it
 # fresh on every CI run, which is a hole straight through the 7-day dependency
@@ -77,10 +77,10 @@ SCHEMATHESIS_VERSION = "4.28.0"
 # 58 Runtime Errors across two thirds of the API, on main and every branch
 # alike, with nothing in the repo having changed. Unpin it and that recurs the
 # next time the crate lands a breaking release.
-JSONSCHEMA_RS_VERSION = "0.57.1"
+JSONSCHEMA_RS_VERSION = "0.68.0"
 TESSERACT_VERSION = "5.5.3"
-RUFF_VERSION = "0.16.7"
-SQLFLUFF_VERSION = "4.3.0"
+RUFF_VERSION = "0.17.8"
+SQLFLUFF_VERSION = "4.6.1"
 
 # Pin Go to the exact mise-installed toolchain so `go build`/`go test` never
 # auto-download a different one (parity with what actions/setup-go@v6 set in CI).
@@ -97,32 +97,32 @@ GOTOOLCHAIN = "local"
 go = "1.27.5"
 # Keep in sync with the root .node-version (consumed by actions/setup-node
 # in CI); `task check-deps` asserts the two agree.
-node = "26.10.0"
+node = "26.15.1"
 
 # The task runner itself, so `mise install` bootstraps a complete toolchain
 # on any platform (CI / Linux). Homebrew users can also `brew install
 # go-task/tap/go-task`; whichever is first on PATH wins.
-task = "3.53.1"
+task = "3.55.0"
 
 # Linters / formatters / scanners — registry-backed prebuilt binaries.
-shellcheck = "0.11.0"
-shfmt = "3.14.1"
+shellcheck = "0.12.0"
+shfmt = "3.15.0"
 actionlint = "1.7.12"
 yamllint = "1.38.0"
-typos = "1.52.0"
-ruff = "0.16.7"
+typos = "1.53.0"
+ruff = "0.17.8"
 # taplo publishes no checksums, so `mise lock` records only its URLs. Its
 # SHA-256 lines in mise.lock were hashed from the release assets by hand; `mise
 # lock` keeps them, but a version bump writes URL-only entries to hash again.
 taplo = "0.10.0"
-trivy = "0.74.0"
-lefthook = "2.1.12"
+trivy = "0.77.0"
+lefthook = "2.3.3"
 jq = "1.8.2"
 # actionlint checks that a workflow is valid; zizmor checks that it is safe
 # (credential persistence, dangerous triggers, template injection, impostor
 # commits). Resolved from aqua, which verifies the release's GitHub
 # build-provenance attestation at install time.
-zizmor = "1.30.1"
+zizmor = "1.33.1"
 
 # Go-source tools built from source with the pinned Go → go: backend (same
 # import paths the old `go install` bootstrap used). golangci-lint lives here
@@ -132,9 +132,9 @@ zizmor = "1.30.1"
 # A lint-version change alters what the gate flags, so a golangci-lint bump
 # is its own change: pick the version, run the sweep, fix what it surfaces,
 # commit both together.
-"go:github.com/golangci/golangci-lint/v2/cmd/golangci-lint" = "v2.14.0"
-"go:golang.org/x/tools/cmd/deadcode" = "v0.50.0"
-"go:golang.org/x/vuln/cmd/govulncheck" = "v1.8.0"
+"go:github.com/golangci/golangci-lint/v2/cmd/golangci-lint" = "v2.16.0"
+"go:golang.org/x/tools/cmd/deadcode" = "v0.54.0"
+"go:golang.org/x/vuln/cmd/govulncheck" = "v1.11.0"
 # Condition (branch) coverage — an informational report, never a gate. Go's
 # own -cover only does statements; gobco instruments each boolean expression
 # and reports the conditions never observed BOTH true and false. The version
@@ -156,9 +156,9 @@ zizmor = "1.30.1"
 # `go install <module>@<this version>` instead (as they do for deadcode,
 # govulncheck, gobco and task), so a bump here edits those lines too.
 "go:github.com/jstemmer/go-junit-report/v2" = "v2.1.0"
-"go:github.com/boumenot/gocover-cobertura" = "v1.5.0"
+"go:github.com/boumenot/gocover-cobertura" = "v1.6.0"
 
 # Python tools (isolated venvs) → pipx backend.
-"pipx:semgrep" = "1.178.0"
-"pipx:schemathesis" = "4.28.0"
-"pipx:sqlfluff" = "4.3.0"
+"pipx:semgrep" = "1.190.0"
+"pipx:schemathesis" = "4.36.5"
+"pipx:sqlfluff" = "4.6.1"

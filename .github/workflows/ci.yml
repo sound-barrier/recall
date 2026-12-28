@@ -490,7 +490,7 @@ jobs:
         with:
           go-version-file: go.mod
       - name: Install govulncheck
-        run: go install golang.org/x/vuln/cmd/govulncheck@v1.8.0  # = mise.toml [tools]
+        run: go install golang.org/x/vuln/cmd/govulncheck@v1.11.0  # = mise.toml [tools]
       # Wails v3's desktop code imports a CGo WebKit2GTK webview — the default
       # build tags need these system libs to build on the Ubuntu runner.
       - uses: ./.github/actions/linux-webview-deps
@@ -556,7 +556,7 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - name: Install deadcode
-        run: go install golang.org/x/tools/cmd/deadcode@v0.50.0  # = mise.toml [tools]
+        run: go install golang.org/x/tools/cmd/deadcode@v0.54.0  # = mise.toml [tools]
 
       - name: Install frontend dependencies
         run: cd frontend && npm ci
@@ -638,8 +638,8 @@ jobs:
       # Both versions = mise.toml [tools] (task is the go-task module).
       - name: Install task + gocover-cobertura
         run: |
-          go install github.com/go-task/task/v3/cmd/task@v3.53.1
-          go install github.com/boumenot/gocover-cobertura@v1.5.0
+          go install github.com/go-task/task/v3/cmd/task@v3.55.0
+          go install github.com/boumenot/gocover-cobertura@v1.6.0
 
       # Wails v3's desktop code imports a CGo WebKit2GTK webview — the default
       # build tags need these system libs to build on the Ubuntu runner.
