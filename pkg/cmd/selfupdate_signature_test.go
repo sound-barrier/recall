@@ -102,23 +102,23 @@ func TestSelfUpdateCheck_RefusesOlderSignedExeUnderNewerTag(t *testing.T) {
 }
 
 // Only redirects answer to the client's redirect guard, so the first URL of
-// the signature fetch, which comes from the release JSON, is checked before
-// anything is asked of its host.
-func TestSelfUpdateCheck_RefusesSignatureOffGitHubWithoutFetchingIt(t *testing.T) {
+// the exe's download, which comes from the release JSON, is checked before
+// anything is asked of any host about the exe.
+func TestSelfUpdateCheck_RefusesExeListedOffGitHubWithoutFetchingItsSignature(t *testing.T) {
 	cases := map[string]string{
-		"over plain HTTP": "http://github.com" + releaseDownloadPrefix + latestTag + "/" + latestExe,
+		"over plain HTTP": "http://api.github.com" + releaseAssetAPIPrefix + "1",
 		"on another host": "https://updates.example.invalid/" + latestExe,
 	}
 	for name, exeURL := range cases {
 		t.Run(name, func(t *testing.T) {
 			release := publishedRelease()
-			release.downloadURL = map[string]string{latestExe: exeURL}
+			release.assetURL = map[string]string{latestExe: exeURL}
 			fake := serveFakeGitHub(t, release)
 
 			rel, err := checkLatest(t, selfUpdateConfigAgainst(t, fake, 1))
 			assertRefused(t, "a release whose exe is listed at "+exeURL, rel, err)
 			if fake.wasAsked(latestExeSignature) {
-				t.Errorf("fetched the signature from beside %s before refusing it", exeURL)
+				t.Errorf("fetched the signature of an exe listed at %s before refusing it", exeURL)
 			}
 		})
 	}

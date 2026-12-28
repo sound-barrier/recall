@@ -106,8 +106,8 @@ func newSelfUpdateConfig(version string, client *http.Client, releaseKey ed25519
 
 // errUpdateRefused is the one sentinel every refusal of a release wraps, and
 // its text is a wire contract. Wails flattens provider errors into the text of
-// the wails:updater:error event (updater.go:222 and :524-533 at
-// v3.0.0-beta.22), so errors.Is does not reach the About dialog; the dialog
+// the wails:updater:error event (Updater's EventError emits, which carry
+// err.Error(), at v3.2.0), so errors.Is does not reach the About dialog; the dialog
 // tells a refusal from a failure by the token "update refused" in that
 // message, matched anywhere because Wails prefixes the provider's text. The
 // token is the sentinel's whole text, not something a formatter adds around
@@ -126,21 +126,21 @@ func refuseReleaseBecause(rel *updater.Release, cause error) error {
 // trustedReleaseProvider refuses a release the updater would otherwise install
 // unverified. The Wails GitHub provider fails open: with no SHA256SUMS asset,
 // or one that does not list the exe, it returns the release with no
-// Verification at all (providers/github/github.go:173-178, :323-325 and :374
-// at v3.0.0-beta.22), and the updater installs a release without one unchecked
-// (download.go:117-120). Check also requires the exe to be named for its
+// Verification at all (github Provider.Check and fetchChecksumFor at v3.2.0),
+// and the updater installs a release without one unchecked when no key is
+// pinned (Updater.verify in download.go). Check also requires the exe to be named for its
 // release and signed, name and digest, by releaseKey. Name and Download
 // delegate, so events still name "github" and the download is the provider's
 // own.
 //
 // Wails can check an Ed25519 signature itself, through Verification.Signature
 // and Config.PublicKey, and both are deliberately left unset. Its verifier
-// checks a signature over the bare digest (verify.go:120 at v3.0.0-beta.22),
+// checks a signature over the bare digest (ed25519Verifier in verify.go at v3.2.0),
 // which binds neither the file name nor the version: it would reject Recall's
 // signatures, which cover the name, and a bare-digest signature would still
 // pass an older signed exe republished under a newer tag. The updater still
 // hashes the download as it streams and compares that, in constant time, with
-// the digest Check has authenticated (download.go:105-109 and verify.go:78-82).
+// the digest Check has authenticated (Updater.verify and runVerification).
 type trustedReleaseProvider struct {
 	inner      updater.Provider
 	client     *http.Client
@@ -223,20 +223,30 @@ func (p *trustedReleaseProvider) requireReleaseSignature(ctx context.Context, re
 }
 
 // releaseSignatureURL is where rel's exe signature is published: beside the
-// exe, at the URL the release JSON gave it. The redirect guard sees only the
-// hops after a first request, so that first URL is held to github.com over
-// HTTPS here, before anything is asked of its host.
+// exe, under the release's own tag on github.com. It is built rather than
+// read from the release JSON, whose asset URL is an api.github.com asset id
+// with nothing beside it. The redirect guard sees only the hops after a
+// first request, so the exe's own listed URL, the first request of its
+// download, is held to api.github.com over HTTPS here.
 func releaseSignatureURL(rel *updater.Release) (string, error) {
 	exeURL, ok := rel.Metadata["github.asset.url"].(string)
 	if !ok {
 		return "", refuseRelease(rel, "gives no download URL for its exe")
 	}
-	sigURL, err := url.Parse(exeURL + updatesig.SignatureSuffix)
-	if err != nil || sigURL.Scheme != "https" || sigURL.Host != "github.com" {
-		return "", refuseRelease(rel, "does not publish its signature on github.com over HTTPS")
+	listed, err := url.Parse(exeURL)
+	if err != nil || listed.Scheme != "https" || listed.Host != "api.github.com" {
+		return "", refuseRelease(rel, "does not list its exe on api.github.com over HTTPS")
 	}
-	return sigURL.String(), nil
+	tag, ok := rel.Metadata["github.release.tag"].(string)
+	if !ok || tag == "" {
+		return "", refuseRelease(rel, "names no tag")
+	}
+	return releaseDownloadURL + url.PathEscape(tag) + "/" + url.PathEscape(rel.Artifact.Filename+updatesig.SignatureSuffix), nil
 }
+
+// releaseDownloadURL is the github.com path every Recall release asset is
+// published under, followed by its tag and file name.
+const releaseDownloadURL = "https://github.com/sound-barrier/recall/releases/download/"
 
 // fetchReleaseSignature downloads a signature file through the self-update
 // client, so its redirects answer to the same guard as the exe's. A 404 is
@@ -268,7 +278,7 @@ func (p *trustedReleaseProvider) fetchReleaseSignature(ctx context.Context, sigU
 
 // The self-update client times each phase of a fetch on its own and the whole
 // transfer generously. The client the GitHub provider builds when handed none
-// (providers/github/github.go:98-101 at wails/v3 v3.0.0-beta.22) has one
+// (github.New at wails/v3 v3.2.0) has one
 // 30-second total that also covers reading the body, and that cannot carry
 // the 23,473,152-byte v0.33.2 exe over a link slower than about 6.3 Mbps.
 // StartSelfUpdate runs under context.Background() (pkg/app/selfupdate.go), so
@@ -307,7 +317,7 @@ func newSelfUpdateHTTPClient(timeouts selfUpdateTimeouts) *http.Client {
 		// The exe and SHA256SUMS arrive through redirects, and a hop off
 		// HTTPS or off GitHub would let someone else choose both. The Wails
 		// provider defers to this policy and then skips its own hop cap
-		// (providers/github/github.go:253-258 at v3.0.0-beta.22), so the
+		// (github Provider.followAndStrip at v3.2.0), so the
 		// policy has to end a loop itself, which the shared guard does.
 		CheckRedirect: gamedata.CheckUpdateRedirect,
 	}
