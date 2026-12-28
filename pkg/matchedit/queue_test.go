@@ -83,8 +83,8 @@ func TestBulkWrites_GuardTheSetDirectionOnly(t *testing.T) {
 		"BulkSetQueue":    func() error { return matchedit.BulkSetQueue(seeded("known"), []string{stray}, "") },
 		"BulkSetPlayMode": func() error { return matchedit.BulkSetPlayMode(seeded("known"), []string{stray}, "") },
 	}
-	for name, clear := range clears {
-		if err := clear(); err != nil {
+	for name, clearStray := range clears {
+		if err := clearStray(); err != nil {
 			t.Errorf("%s clearing a stray key = %v, want a no-op", name, err)
 		}
 	}

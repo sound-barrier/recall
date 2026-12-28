@@ -24,7 +24,7 @@ func stubOCRRegionFails(t *testing.T, failing string, err error) {
 	prevDelays := *parser.TesseractRetryDelays
 	*parser.TesseractRetryDelays = nil
 	original := *parser.RunTesseractFunc
-	*parser.RunTesseractFunc = func(_ image.Image, spec parser.OCRSpec) (string, error) { //nolint:unparam // signature fixed by RunTesseractFunc
+	*parser.RunTesseractFunc = func(_ image.Image, spec parser.OCRSpec) (string, error) {
 		if parser.SpecName(spec) == failing {
 			return "", err
 		}

@@ -25,7 +25,7 @@ func stubOCRRegions(t *testing.T, table map[string]string) map[string]image.Rect
 	var mu sync.Mutex
 	seen := map[string]image.Rectangle{}
 	original := *parser.RunTesseractFunc
-	*parser.RunTesseractFunc = func(_ image.Image, spec parser.OCRSpec) (string, error) { //nolint:unparam // signature fixed by RunTesseractFunc
+	*parser.RunTesseractFunc = func(_ image.Image, spec parser.OCRSpec) (string, error) {
 		mu.Lock()
 		seen[parser.SpecName(spec)] = parser.SpecRect(spec)
 		mu.Unlock()

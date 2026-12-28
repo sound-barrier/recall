@@ -55,7 +55,7 @@ fi
 # ── Frontend dist (needed by //go:embed) ─────────────────────────────
 if [[ -z "${SKIP_FRONTEND_BUILD:-}" ]]; then
   needs_build=0
-  if [[ ! -d frontend/dist ]] || ! find frontend/dist -maxdepth 3 -name 'index*.js' -print -quit | grep -q .; then
+  if [[ ! -d frontend/dist ]] || [[ -z "$(find frontend/dist -maxdepth 3 -name 'index*.js' -print -quit)" ]]; then
     needs_build=1
   fi
   if [[ $needs_build -eq 1 ]]; then

@@ -15,7 +15,7 @@ func recordingStubOCR(t *testing.T, table map[string]string) *[]string {
 	var mu sync.Mutex
 	regions := &[]string{}
 	original := *parser.RunTesseractFunc
-	*parser.RunTesseractFunc = func(_ image.Image, spec parser.OCRSpec) (string, error) { //nolint:unparam // signature fixed by RunTesseractFunc
+	*parser.RunTesseractFunc = func(_ image.Image, spec parser.OCRSpec) (string, error) {
 		mu.Lock()
 		*regions = append(*regions, parser.SpecName(spec))
 		mu.Unlock()

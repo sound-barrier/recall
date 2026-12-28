@@ -73,7 +73,7 @@ func stubOCRTrace(t *testing.T, table map[string]string) *[]teamsOCRCall {
 	var mu sync.Mutex
 	calls := &[]teamsOCRCall{}
 	original := *parser.RunTesseractFunc
-	*parser.RunTesseractFunc = func(pre image.Image, spec parser.OCRSpec) (string, error) { //nolint:unparam // signature fixed by RunTesseractFunc
+	*parser.RunTesseractFunc = func(pre image.Image, spec parser.OCRSpec) (string, error) {
 		name, psm := parser.SpecName(spec), parser.SpecPSM(spec)
 		mu.Lock()
 		*calls = append(*calls, teamsOCRCall{name, psm, pre.Bounds().Dx()})

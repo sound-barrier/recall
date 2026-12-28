@@ -59,7 +59,7 @@ func (s perfScreen) read(region image.Rectangle, digitsOnly bool) string {
 func stubPerfScreen(t *testing.T, screen perfScreen) image.Image {
 	t.Helper()
 	original := *parser.RunTesseractFunc
-	*parser.RunTesseractFunc = func(_ image.Image, spec parser.OCRSpec) (string, error) { //nolint:unparam // signature fixed by RunTesseractFunc
+	*parser.RunTesseractFunc = func(_ image.Image, spec parser.OCRSpec) (string, error) {
 		return screen.read(parser.SpecRect(spec), parser.SpecWhitelist(spec) != ""), nil
 	}
 	t.Cleanup(func() { *parser.RunTesseractFunc = original })
