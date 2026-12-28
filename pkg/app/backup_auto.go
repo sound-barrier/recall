@@ -58,7 +58,7 @@ func snapshotBeforeMigrating(dbPath string) error {
 	if err != nil {
 		return err
 	}
-	applog.Subsystem("backup").Info("pre-migration snapshot written", "dest", dest)
+	applog.Subsystem("backup").Info("pre-migration snapshot written", "dest", applog.Scrub(dest))
 	return nil
 }
 
