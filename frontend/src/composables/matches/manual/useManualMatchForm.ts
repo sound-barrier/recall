@@ -6,6 +6,10 @@ import type { DisruptionSide, ManualMatchInput } from '@/api-client'
 // competitive-only and optional. `roleCategory` is UI-only — it narrows the
 // hero picker on role queue; the server derives role from the primary hero.
 
+function withinBounds(value: number | '', min: number, max: number): boolean {
+  return value !== '' && !Number.isNaN(value) && value >= min && value <= max
+}
+
 function localNowValue(): string {
   const d = new Date()
   const pad = (n: number) => String(n).padStart(2, '0')
@@ -73,8 +77,9 @@ export function useManualMatchForm(mode: ManualMatchMode = 'full') {
 
   const rankTier = ref('')
   const rankDivision = ref(1)
-  const rankProgress = ref(0)
-  const rankChange = ref(0)
+  // v-model.number leaves '' in a cleared number input, so the type admits it.
+  const rankProgress = ref<number | ''>(0)
+  const rankChange = ref<number | ''>(0)
   const demotionProtection = ref(false)
 
   const isCompetitive = computed(() => playMode.value === 'competitive')
@@ -139,10 +144,8 @@ export function useManualMatchForm(mode: ManualMatchMode = 'full') {
   const rankActive = computed(() => isCompetitive.value && rankTier.value.trim() !== '')
   const rankError = computed(() => {
     if (!rankActive.value) return ''
-    const p = rankProgress.value
-    const c = rankChange.value
-    if (Number.isNaN(p) || p < 0 || p > 100) return 'Progress must be between 0 and 100.'
-    if (Number.isNaN(c) || c < -1_000_000 || c > 1_000_000) return 'RR change must be within ±1,000,000.'
+    if (!withinBounds(rankProgress.value, 0, 100)) return 'Progress must be between 0 and 100.'
+    if (!withinBounds(rankChange.value, -1_000_000, 1_000_000)) return 'RR change must be within ±1,000,000.'
     return ''
   })
   const rankValid = computed(() => rankError.value === '')
@@ -155,8 +158,8 @@ export function useManualMatchForm(mode: ManualMatchMode = 'full') {
       input.rank = {
         tier: rankTier.value.trim(),
         division: rankDivision.value,
-        progress: rankProgress.value,
-        change_percent: rankChange.value,
+        progress: Number(rankProgress.value),
+        change_percent: Number(rankChange.value),
         demotion_protection: demotionProtection.value,
       }
     }

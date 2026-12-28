@@ -307,6 +307,24 @@ describe('ManualMatchForm — rank', () => {
     expect(submitBtn()).toBeDisabled()
   })
 
+  // A cleared number input hands v-model.number an empty string, which every
+  // bounds comparison lets through. It was submitted as `progress: ""`.
+  it('blocks submit while progress or RR change is left empty', async () => {
+    renderModal()
+    await fillMinimalFullForm()
+    await fireEvent.click(chip('Competitive'))
+    await fireEvent.update(screen.getByLabelText('Tier'), 'gold')
+
+    await fireEvent.update(screen.getByLabelText('Progress %'), '')
+    expect(screen.getByRole('alert')).toHaveTextContent('Progress must be between 0 and 100.')
+    expect(submitBtn()).toBeDisabled()
+
+    await fireEvent.update(screen.getByLabelText('Progress %'), '40')
+    await fireEvent.update(screen.getByLabelText('RR change %'), '')
+    expect(screen.getByRole('alert')).toHaveTextContent('RR change must be within ±1,000,000.')
+    expect(submitBtn()).toBeDisabled()
+  })
+
   it('sends the rank block only when a tier is picked', async () => {
     renderModal()
     await fillMinimalFullForm()
