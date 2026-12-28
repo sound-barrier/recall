@@ -152,7 +152,8 @@ func SweepPartials(backupsDir string) {
 	}
 	for _, f := range leftovers {
 		if err := os.Remove(f); err != nil {
-			applog.Subsystem("backup").Error("remove unfinished snapshot", "file", f, "err", err)
+			applog.Subsystem("backup").Error("remove unfinished snapshot",
+				"file", applog.Scrub(f), "err", applog.Scrub(err.Error()))
 		}
 	}
 }
@@ -175,7 +176,7 @@ func Prune(dir, prefix string, keep int) {
 	matches, err := filepath.Glob(filepath.Join(dir, prefix+"*.db"))
 	if err != nil {
 		applog.Subsystem("backup").Error("prune skipped; backups path is not a valid glob pattern",
-			"dir", dir, "err", err)
+			"dir", applog.Scrub(dir), "err", applog.Scrub(err.Error()))
 		return
 	}
 	// Only files this package WROTE are ours to count or to delete. A name
@@ -197,7 +198,7 @@ func Prune(dir, prefix string, keep int) {
 	sort.Strings(ours)
 	for _, old := range ours[:len(ours)-keep] {
 		if err := os.Remove(old); err != nil {
-			applog.Subsystem("backup").Error("prune failed", "file", old, "err", err)
+			applog.Subsystem("backup").Error("prune failed", "file", applog.Scrub(old), "err", applog.Scrub(err.Error()))
 		}
 	}
 }
