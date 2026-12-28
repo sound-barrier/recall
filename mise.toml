@@ -76,8 +76,10 @@ SCHEMATHESIS_VERSION = "4.36.5"
 # specs/openapi/_hypothesis.py:1209 — so every run after that hour died with
 # 58 Runtime Errors across two thirds of the API, on main and every branch
 # alike, with nothing in the repo having changed. Unpin it and that recurs the
-# next time the crate lands a breaking release.
-JSONSCHEMA_RS_VERSION = "0.68.0"
+# next time the crate lands a breaking release. It also has to sit inside
+# schemathesis's own range (4.36.5 requires >=0.67.0,<0.68.0), or the inject
+# fails; read `requires_dist` on PyPI before bumping either.
+JSONSCHEMA_RS_VERSION = "0.67.0"
 TESSERACT_VERSION = "5.5.3"
 RUFF_VERSION = "0.17.8"
 SQLFLUFF_VERSION = "4.6.1"
