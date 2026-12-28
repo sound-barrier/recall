@@ -6998,6 +6998,9 @@ components:
           type: string
           minLength: 1
           maxLength: 2000
+          # The server trims whitespace before it checks for text, so an item
+          # of only spaces or newlines is refused with a 400 like an empty one.
+          pattern: '\S'
         status:
           $ref: "#/components/schemas/FocusStatus"
 
