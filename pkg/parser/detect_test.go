@@ -17,7 +17,7 @@ import (
 func stubOCR(t *testing.T, table map[string]string) {
 	t.Helper()
 	original := *parser.RunTesseractFunc
-	*parser.RunTesseractFunc = func(_ image.Image, spec parser.OCRSpec) (string, error) { //nolint:unparam // signature fixed by RunTesseractFunc
+	*parser.RunTesseractFunc = func(_ image.Image, spec parser.OCRSpec) (string, error) {
 		if s, ok := table[parser.SpecName(spec)]; ok {
 			return s, nil
 		}

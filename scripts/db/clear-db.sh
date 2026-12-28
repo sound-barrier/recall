@@ -18,7 +18,7 @@ fi
 # if `match_results` is still there, wipe it; otherwise wipe the new tables.
 # Either way the file stays on disk so the app picks up the schema
 # `CREATE … IF NOT EXISTS` on next launch.
-if sqlite3 "$DB" "SELECT name FROM sqlite_master WHERE type='table' AND name='match_results'" | grep -q match_results; then
+if grep -q match_results <<<"$(sqlite3 "$DB" "SELECT name FROM sqlite_master WHERE type='table' AND name='match_results'")"; then
   before=$(sqlite3 "$DB" "SELECT COUNT(*) FROM match_results")
   sqlite3 "$DB" "DELETE FROM match_results; VACUUM;"
   echo "Cleared $before row(s) from legacy match_results table."
