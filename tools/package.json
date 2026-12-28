@@ -7,7 +7,7 @@
     "@stoplight/spectral-cli": "6.17.1",
     "cloc": "2.11.0",
     "honkit": "6.2.6",
-    "markdownlint-cli2": "0.24.2"
+    "markdownlint-cli2": "0.25.0"
   },
   "overrides": {
     "fast-uri": "3.1.9",
