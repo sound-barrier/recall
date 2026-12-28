@@ -126,7 +126,10 @@ background. It installs a release only if every one of these holds:
    a newline, and the 32 raw bytes of that SHA-256 digest.
 4. The exe it downloads hashes to that same digest.
 
-Every redirect along the way must stay on HTTPS and on GitHub's hosts
+The exe and `SHA256SUMS` are fetched from their release-asset addresses
+on `api.github.com`, and a release that lists its exe anywhere else is
+refused before anything is downloaded. Every redirect along the way must
+stay on HTTPS and on GitHub's hosts
 (`api.github.com`, `github.com`, `*.githubusercontent.com`, and
 `sound-barrier.github.io` for game data), and a fetch stops after 10
 redirects. A signature GitHub reports missing (HTTP 404) is a refusal;
