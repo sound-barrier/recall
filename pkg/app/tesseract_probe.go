@@ -3,6 +3,7 @@ package app
 import (
 	"os"
 	"os/exec"
+	"path/filepath"
 	"runtime"
 
 	"recall/pkg/probe"
@@ -15,18 +16,16 @@ import (
 // list rendering.
 //
 // User report (Windows): the screenshots-folder probe found the OW
-// folder, but the Tesseract binary required manual picking. The fix
-// widens the search beyond defaultTesseractPath()'s short list to per-
-// user installer prefixes (AppData), package managers (Chocolatey,
-// scoop, snap, MacPorts), and PATH so the same Detect gesture lands a
-// working binary on more machines.
+// folder, but the Tesseract binary required manual picking. The list
+// covers per-user installer prefixes (AppData), package managers
+// (Chocolatey, scoop, snap, MacPorts), and PATH so the same Detect
+// gesture lands a working binary on more machines.
 //
 // Each candidate is filtered through checkTesseract — file-exists
 // alone isn't enough since a forgotten 3.x install would otherwise
 // "succeed" while producing wrong OCR output.
 func (a *App) ProbeTesseractBinary() probe.Result {
-	home, _ := os.UserHomeDir()
-	tried := tesseractProbeCandidates(runtime.GOOS, home)
+	tried := tesseractProbeCandidates(runtime.GOOS, hostSearchRoots())
 
 	for _, c := range tried {
 		if _, err := os.Stat(c); err != nil {
@@ -56,10 +55,10 @@ func tesseractExecName() string {
 }
 
 // tesseractProbeCandidates returns the ordered candidate list for the
-// given GOOS and user-home dir. Kept pure (no os.Stat, no env lookups
-// other than the home arg) so tests can exercise the per-OS shape
-// without HOME shenanigans.
-func tesseractProbeCandidates(goos, home string) []string {
+// given GOOS and search roots. Kept pure (no os.Stat, no env lookups) so
+// tests can exercise the per-OS shape without touching the real home or
+// exe directory.
+func tesseractProbeCandidates(goos string, roots tesseractSearchRoots) []string {
 	switch goos {
 	case "darwin":
 		return []string{
@@ -75,12 +74,17 @@ func tesseractProbeCandidates(goos, home string) []string {
 			"/var/lib/flatpak/exports/bin/tesseract",
 		}
 	case "windows":
-		c := []string{
+		var c []string
+		if roots.exeDir != "" {
+			// The installer's own copy, the build the parser is tested against.
+			c = append(c, roots.exeDir+`\tesseract\tesseract.exe`)
+		}
+		c = append(c,
 			`C:\Program Files\Tesseract-OCR\tesseract.exe`,
 			`C:\Program Files (x86)\Tesseract-OCR\tesseract.exe`,
 			`C:\ProgramData\chocolatey\bin\tesseract.exe`,
-		}
-		if home != "" {
+		)
+		if home := roots.home; home != "" {
 			// String concat with `\` rather than filepath.Join — on a
 			// non-Windows host (Linux CI runner exercising the
 			// "windows" branch) filepath.Join would use `/` and
@@ -94,4 +98,22 @@ func tesseractProbeCandidates(goos, home string) []string {
 		return c
 	}
 	return nil
+}
+
+// tesseractSearchRoots are the per-machine directories the candidate list is
+// built from: the user's home, and the directory Recall's own exe runs from.
+type tesseractSearchRoots struct {
+	home   string
+	exeDir string
+}
+
+// hostSearchRoots reads both roots from this machine. Either is left empty
+// when the OS cannot say, which drops the candidates built from it.
+func hostSearchRoots() tesseractSearchRoots {
+	home, _ := os.UserHomeDir()
+	var exeDir string
+	if exe, err := os.Executable(); err == nil {
+		exeDir = filepath.Dir(exe)
+	}
+	return tesseractSearchRoots{home: home, exeDir: exeDir}
 }
