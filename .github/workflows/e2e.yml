@@ -129,8 +129,11 @@ jobs:
         # `go build -cover` instruments the server so Playwright's HTTP traffic
         # produces Go integration coverage; counters flush to GOCOVERDIR on the
         # graceful SIGTERM shutdown Playwright's webServer sends on teardown.
+        # The third-party notices are generated into pkg/notices/generated/
+        # first, so the server embeds them and About can list them.
         run: |
           mkdir -p /tmp/recall-e2e "${GITHUB_WORKSPACE}/coverage/e2e/go-covdata"
+          go run ./cmd/third-party-notices
           go build -cover -coverpkg=./... -tags serveronly -o /tmp/recall-e2e/recall-server .
 
       - name: Install Playwright chromium + webkit (with system deps)

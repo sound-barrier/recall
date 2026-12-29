@@ -314,3 +314,10 @@ bin/
 # Personal lock for a mise.local.toml (`mise lock --local`). mise.lock itself is
 # committed: CI installs every tool from it with --locked.
 mise.local.lock
+
+# pkg/notices reads license fixtures from npm-shaped trees.
+!pkg/notices/testdata/npm/node_modules
+# Third-party license notices are generated at build time (task
+# third-party-notices); only the folder's placeholder is tracked.
+/pkg/notices/generated/*
+!/pkg/notices/generated/.gitkeep
