@@ -6,6 +6,11 @@
 #
 # Each entry MUST have six capture groups in this order:
 #   year, month, day, hour, minute, second
+# (the loader refuses any other count). A tool that names its files to
+# the minute keeps the seconds group but lets it match empty, `()`,
+# which reads as :00. Installed copies fetch this file through the
+# in-app data update and index all six captures: an empty one makes an
+# older copy skip the file, a missing one would crash it.
 # The loader extracts each as a decimal and feeds them into
 # time.Date through an RFC3339 round-trip so out-of-range values
 # (month 13, day 32) reject the timestamp instead of silently
@@ -63,3 +68,14 @@ sources:
     regex: '^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})_\d+\.jpg$'
     year_offset: 0
     example: "20260609000031_1.jpg"
+
+  # AMD Radeon ReLive: `unknown_2026.12.28-22.45_1.png`, saved under
+  # Videos\Radeon ReLive\<game>\. Prefix and folder are the game name
+  # ReLive detected (`unknown` when it did not recognize Overwatch).
+  # Named to the minute, so the seconds group is empty; `_N` numbers
+  # the captures within that minute.
+  - name: relive
+    prefix: "unknown_"
+    regex: '^unknown_(\d{4})\.(\d{2})\.(\d{2})-(\d{2})\.(\d{2})()_\d+\.(?:png|jpg)$'
+    year_offset: 0
+    example: "unknown_2026.12.28-22.45_1.png"

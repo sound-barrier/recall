@@ -35,6 +35,9 @@ func TestScreenshotSourcesYAML_CoversCanonicalFilenames(t *testing.T) {
 		{"20260609000031_1.jpg", "steam"},
 		// Multi-monitor Steam: `_N>1` matches the same source.
 		{"20260609000031_2.jpg", "steam"},
+		// AMD Radeon ReLive, game not recognized: minute precision, `_N`
+		// counts captures within the minute.
+		{"unknown_2026.12.28-22.45_1.png", "relive"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.wantName, func(t *testing.T) {
@@ -46,6 +49,22 @@ func TestScreenshotSourcesYAML_CoversCanonicalFilenames(t *testing.T) {
 				t.Errorf("first-match source = %q, want %q", hit.Name, tc.wantName)
 			}
 		})
+	}
+}
+
+// Installed copies read the sources YAML through the in-app data update
+// and index all six captures, so an entry with fewer groups would crash
+// them. The loader refuses one.
+func TestValidateDataYAML_RefusesASourceWithoutSixCaptures(t *testing.T) {
+	yaml := []byte(`sources:
+  - name: short
+    prefix: "x_"
+    regex: '^x_(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})$'
+    year_offset: 0
+    example: "x_202612282245"
+`)
+	if err := parser.ValidateDataYAML("screenshot_sources.yaml", yaml); err == nil {
+		t.Fatal("a five-capture source loaded; it would crash installed copies")
 	}
 }
 

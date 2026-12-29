@@ -53,7 +53,7 @@ func timestampFromCaptures(m []string, yearOffset int) (time.Time, bool) {
 	day, ok2 := atoiCapture(m[3])
 	hour, ok3 := atoiCapture(m[4])
 	minute, ok4 := atoiCapture(m[5])
-	sec, ok5 := atoiCapture(m[6])
+	sec, ok5 := secondsCapture(m[6])
 	if !ok1 || !ok2 || !ok3 || !ok4 || !ok5 {
 		return time.Time{}, false
 	}
@@ -67,6 +67,15 @@ func timestampFromCaptures(m []string, yearOffset int) (time.Time, bool) {
 		return time.Time{}, false
 	}
 	return t, true
+}
+
+// secondsCapture reads the seconds group. A tool that names its files to
+// the minute (Radeon ReLive) captures it empty, which reads as :00.
+func secondsCapture(b string) (int, bool) {
+	if b == "" {
+		return 0, true
+	}
+	return atoiCapture(b)
 }
 
 // atoiCapture is a minimal regex-capture-to-int helper kept inline so
