@@ -46,6 +46,9 @@ type Bundled struct {
 	License    string   `yaml:"license"`
 	Files      []string `yaml:"files"`
 	NPMPackage string   `yaml:"npm_package"`
+	// Source links the complete corresponding source of this exact version.
+	// A copyleft component cannot ship without one.
+	Source string `yaml:"source"`
 }
 
 // Manifest is the reviewed input that completes what the generator reads:
@@ -84,7 +87,7 @@ func Collect(src Sources) ([]Component, error) {
 	}
 	comps = append(append(comps, npm...), bundled...)
 	for _, c := range comps {
-		if err := checkAllowed(c.License); err != nil {
+		if err := checkAllowed(c); err != nil {
 			return nil, fmt.Errorf("%s %s %s: %w", c.Ecosystem, c.Name, c.Version, err)
 		}
 	}
@@ -145,7 +148,7 @@ func collectBundled(src Sources) ([]Component, error) {
 		if err != nil {
 			return nil, fmt.Errorf("bundled %s: %w", b.Name, err)
 		}
-		comps = append(comps, Component{Name: b.Name, Version: b.Version, Ecosystem: EcosystemBundled, License: b.License, Texts: texts})
+		comps = append(comps, Component{Name: b.Name, Version: b.Version, Ecosystem: EcosystemBundled, License: b.License, Texts: texts, Source: b.Source})
 	}
 	return comps, nil
 }

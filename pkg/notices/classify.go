@@ -15,6 +15,8 @@ var (
 	ErrLicenseNotAllowed = errors.New("license not on the allowlist")
 	// ErrNoLicenseText means a component has no license file to reproduce.
 	ErrNoLicenseText = errors.New("no license text to ship")
+	// ErrNoSource means a copyleft component has no link to its source.
+	ErrNoSource = errors.New("copyleft component has no source link")
 )
 
 // allowedLicenses are the SPDX identifiers whose terms a binary distribution
@@ -22,8 +24,20 @@ var (
 // above all, fails the generator until someone decides what it requires.
 var allowedLicenses = map[string]bool{
 	"0BSD": true, "Apache-2.0": true, "BSD-2-Clause": true, "BSD-3-Clause": true,
-	"BlueOak-1.0.0": true, "CC0-1.0": true, "ISC": true, "MIT": true,
+	"BlueOak-1.0.0": true, "bzip2-1.0.6": true, "CC0-1.0": true, "curl": true,
+	"IJG": true, "ISC": true, "libpng-2.0": true, "libtiff": true, "MIT": true,
 	"MIT-0": true, "Unlicense": true, "Zlib": true,
+}
+
+// bundledCopyleft are allowed only for a bundled component, which Recall
+// runs as a separate program rather than linking, and only with a Source
+// link: each is taken under its version-3 terms, which a binary distribution
+// meets by reproducing the license and pointing at the exact source
+// (GPLv3 §6(d)). A Go module or npm package under one would be linked into
+// Recall itself and still fails.
+var bundledCopyleft = map[string]bool{
+	"GPL-2.0-or-later": true, "GPL-3.0-or-later": true, "GCC-exception-3.1": true,
+	"LGPL-2.1-or-later": true, "LGPL-3.0-or-later": true,
 }
 
 // licenseSignatures recognize a license by phrases its text must contain.
@@ -68,17 +82,23 @@ func bsdFamilyAlready(found []string, id string) bool {
 	return id == "BSD-2-Clause" && len(found) > 0 && found[len(found)-1] == "BSD-3-Clause"
 }
 
-// checkAllowed refuses an SPDX expression unless every license in it is on
-// the allowlist. It is stricter than SPDX's OR needs, on purpose: a choice
-// that includes a disallowed license is still worth a human look.
-func checkAllowed(expression string) error {
-	for _, id := range strings.FieldsFunc(expression, isExpressionSeparator) {
-		if id == "AND" || id == "OR" || id == "WITH" {
-			continue
-		}
-		if !allowedLicenses[id] {
+// checkAllowed refuses a component unless every license in its SPDX
+// expression is on the allowlist, or is copyleft it may carry. It is
+// stricter than SPDX's OR needs, on purpose: a choice that includes a
+// disallowed license is still worth a human look.
+func checkAllowed(c Component) error {
+	copyleft := false
+	for _, id := range strings.FieldsFunc(c.License, isExpressionSeparator) {
+		switch {
+		case id == "AND" || id == "OR" || id == "WITH" || allowedLicenses[id]:
+		case bundledCopyleft[id] && c.Ecosystem == EcosystemBundled:
+			copyleft = true
+		default:
 			return fmt.Errorf("%w: %s", ErrLicenseNotAllowed, id)
 		}
+	}
+	if copyleft && c.Source == "" {
+		return ErrNoSource
 	}
 	return nil
 }

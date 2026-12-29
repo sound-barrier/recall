@@ -27,6 +27,9 @@ type Component struct {
 	// License is an SPDX expression such as "MIT" or "MIT AND Apache-2.0".
 	License string `json:"license"`
 	Texts   []Text `json:"texts"`
+	// Source links the complete corresponding source of this exact version.
+	// Every copyleft component has one; see SourceOffer.
+	Source string `json:"source,omitempty"`
 }
 
 // Text is one license, notice or copying file, verbatim.

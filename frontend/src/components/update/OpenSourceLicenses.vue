@@ -3,10 +3,15 @@
 // with the license and NOTICE texts its license requires to travel with it.
 // The list is a few hundred KB, so it is fetched only once opened. Each
 // component is a native <details> (role "group"), and its texts render only
-// while it is open, so the collapsed list stays light.
+// while it is open, so the collapsed list stays light. A component under the
+// GPL or LGPL links its exact source, and the list then carries the server's
+// written offer to provide that source on request.
 
 import { ref } from 'vue'
+import { useExternalLinks } from '@/composables/app/useExternalLinks'
 import { useThirdPartyNoticesQuery } from '@/queries/system'
+
+const { openComponentSource } = useExternalLinks()
 
 const listOpen = ref(false)
 const { data, isError, isPending } = useThirdPartyNoticesQuery(listOpen)
@@ -51,6 +56,9 @@ function onToggle(key: string, event: Event) {
         <p class="oss-status">
           Recall includes these third-party components, each under its own license.
         </p>
+        <p v-if="data.source_offer" class="oss-status">
+          {{ data.source_offer }}
+        </p>
         <ul class="oss-list" aria-label="Open-source licenses">
           <li v-for="c in data.components" :key="componentKey(c)">
             <details @toggle="onToggle(componentKey(c), $event)">
@@ -60,6 +68,14 @@ function onToggle(key: string, event: Event) {
                 {{ ' ' }}<span class="oss-license">{{ c.license }}</span>
               </summary>
               <template v-if="openComponents.has(componentKey(c))">
+                <button
+                  v-if="c.source"
+                  type="button"
+                  class="about-link oss-source"
+                  @click="openComponentSource(c.source)"
+                >
+                  Source ↗
+                </button>
                 <section v-for="t in c.texts" :key="t.file" class="oss-text">
                   <h4 class="eyebrow">
                     {{ t.file }}
@@ -113,6 +129,10 @@ function onToggle(key: string, event: Event) {
 .oss-version,
 .oss-license {
   color: var(--text-dim);
+}
+
+.oss-source {
+  margin-bottom: var(--space-2);
 }
 
 .oss-text pre {

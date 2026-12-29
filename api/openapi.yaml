@@ -4938,6 +4938,12 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ThirdPartyComponent"
+        source_offer:
+          type: string
+          description: |
+            The written offer to provide source code on request. Present when
+            any component links its source, which every GPL or LGPL component
+            does.
     ThirdPartyComponent:
       type: object
       required: [name, version, ecosystem, license, texts]
@@ -4959,6 +4965,11 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/LicenseText"
+        source:
+          type: string
+          format: uri
+          description: The complete corresponding source of this exact version. Absent for a component whose license asks for none.
+          example: https://repo.msys2.org/mingw/sources/mingw-w64-jbigkit-2.2-1.src.tar.zst
     LicenseText:
       type: object
       required: [file, body]

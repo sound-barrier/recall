@@ -190,3 +190,46 @@ func TestCollect_OrderIsStable(t *testing.T) {
 		}
 	}
 }
+
+// The Tesseract payload carries LGPL and GPL libraries. Recall runs it as a
+// separate program and links each one's exact source, which is what those
+// licenses ask of a binary distribution; a Go module or npm package under
+// them would be linked into Recall itself, which is a different question.
+func TestCollect_AllowsCopyleftOnlyForBundledComponentsWithASource(t *testing.T) {
+	const src = "https://repo.example/sources/libiconv-1.18-1.src.tar.zst"
+	comps := collectFixture(t, func(s *notices.Sources) {
+		s.Manifest.Bundled = []notices.Bundled{{
+			Name: "libiconv", Version: "1.18-1", License: "LGPL-2.1-or-later",
+			Files: []string{"third_party/licenses/nolic.txt"}, Source: src,
+		}}
+	})
+	if got := find(t, comps, "bundled", "libiconv", "1.18-1").Source; got != src {
+		t.Errorf("libiconv source = %q, want %q", got, src)
+	}
+
+	s := fixtureSources()
+	s.Manifest.Overrides["npm:a"] = notices.Override{License: "LGPL-2.1-or-later", Why: "test"}
+	if _, err := notices.Collect(s); !errors.Is(err, notices.ErrLicenseNotAllowed) {
+		t.Errorf("Collect with an LGPL npm package = %v, want ErrLicenseNotAllowed", err)
+	}
+}
+
+func TestCollect_RefusesCopyleftWithNoSourceLink(t *testing.T) {
+	s := fixtureSources()
+	s.Manifest.Bundled = []notices.Bundled{{
+		Name: "libjbig", Version: "2.1-1", License: "GPL-2.0-or-later",
+		Files: []string{"third_party/licenses/nolic.txt"},
+	}}
+	if _, err := notices.Collect(s); !errors.Is(err, notices.ErrNoSource) {
+		t.Fatalf("Collect with copyleft and no source = %v, want ErrNoSource", err)
+	}
+}
+
+func TestCollect_AllowsThePermissiveNoticeLicensesTheTesseractLibrariesUse(t *testing.T) {
+	collectFixture(t, func(s *notices.Sources) {
+		s.Manifest.Bundled = []notices.Bundled{{
+			Name: "libjpeg-turbo", Version: "3.1.3-1", License: "IJG AND BSD-3-Clause AND Zlib AND curl AND libpng-2.0 AND libtiff AND bzip2-1.0.6",
+			Files: []string{"third_party/licenses/nolic.txt"},
+		}}
+	})
+}

@@ -74,10 +74,12 @@ func (a *App) CheckForUpdate() UpdateInfo {
 }
 
 // ThirdPartyNotices is the license notices this build carries. Included is
-// false for a development build made without generating them.
+// false for a development build made without generating them. SourceOffer
+// is set when any component links its source.
 type ThirdPartyNotices struct {
-	Included   bool                `json:"included"`
-	Components []notices.Component `json:"components"`
+	Included    bool                `json:"included"`
+	Components  []notices.Component `json:"components"`
+	SourceOffer string              `json:"source_offer,omitempty"`
 }
 
 // GetThirdPartyNotices returns the license notices of every third-party
@@ -91,5 +93,9 @@ func (a *App) GetThirdPartyNotices() (ThirdPartyNotices, error) {
 	if comps == nil {
 		comps = make([]notices.Component, 0)
 	}
-	return ThirdPartyNotices{Included: list.Included, Components: comps}, nil
+	result := ThirdPartyNotices{Included: list.Included, Components: comps}
+	if notices.HasSource(comps) {
+		result.SourceOffer = notices.SourceOffer
+	}
+	return result, nil
 }
