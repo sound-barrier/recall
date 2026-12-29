@@ -54,3 +54,19 @@ func TestRenderText_NamesEveryComponentWithItsTexts(t *testing.T) {
 		}
 	}
 }
+
+func TestRenderText_LinksSourceAndOffersItWhenAComponentHasOne(t *testing.T) {
+	comps := []notices.Component{{
+		Name: "libiconv", Version: "1.18-1", Ecosystem: "bundled", License: "LGPL-2.1-or-later",
+		Source: "https://repo.example/sources/libiconv-1.18-1.src.tar.zst",
+	}}
+	got := notices.RenderText(comps)
+	for _, want := range []string{"Source: https://repo.example/sources/libiconv-1.18-1.src.tar.zst", notices.SourceOffer} {
+		if !strings.Contains(got, want) {
+			t.Errorf("rendered text is missing %q:\n%s", want, got)
+		}
+	}
+	if plain := notices.RenderText([]notices.Component{{Name: "a", Version: "1", License: "MIT"}}); strings.Contains(plain, notices.SourceOffer) {
+		t.Error("a list with no source links still carries the source offer")
+	}
+}

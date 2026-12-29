@@ -10,6 +10,13 @@ export type ThirdPartyNotices = {
      */
     included: boolean;
     components: Array<ThirdPartyComponent>;
+    /**
+     * The written offer to provide source code on request. Present when
+     * any component links its source, which every GPL or LGPL component
+     * does.
+     *
+     */
+    source_offer?: string;
 };
 
 export type ThirdPartyComponent = {
@@ -21,6 +28,10 @@ export type ThirdPartyComponent = {
      */
     license: string;
     texts: Array<LicenseText>;
+    /**
+     * The complete corresponding source of this exact version. Absent for a component whose license asks for none.
+     */
+    source?: string;
 };
 
 export type LicenseText = {

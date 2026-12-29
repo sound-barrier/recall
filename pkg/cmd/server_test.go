@@ -11,6 +11,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -153,6 +154,10 @@ func TestServerMux_GetVersion(t *testing.T) {
 
 // The build's third-party notices: a list (never null) and whether this build
 // generated one. Release, e2e and server builds do; a bare test binary may not.
+type licensedComponent struct {
+	Source string `json:"source"`
+}
+
 func TestServerMux_GetLicenses(t *testing.T) {
 	_, mux := newTestApp(t, nil)
 	rec := get(t, mux, "/api/v1/system/licenses")
@@ -160,8 +165,9 @@ func TestServerMux_GetLicenses(t *testing.T) {
 		t.Fatalf("status %d body=%s", rec.Code, rec.Body.String())
 	}
 	var got struct {
-		Included   *bool             `json:"included"`
-		Components []json.RawMessage `json:"components"`
+		Included    *bool               `json:"included"`
+		Components  []licensedComponent `json:"components"`
+		SourceOffer string              `json:"source_offer"`
 	}
 	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
 		t.Fatalf("decode: %v", err)
@@ -171,6 +177,10 @@ func TestServerMux_GetLicenses(t *testing.T) {
 	}
 	if *got.Included && len(got.Components) == 0 {
 		t.Error("included notices with no components")
+	}
+	linksSource := slices.ContainsFunc(got.Components, func(c licensedComponent) bool { return c.Source != "" })
+	if linksSource != (got.SourceOffer != "") {
+		t.Errorf("a component links its source = %v, but source_offer = %q", linksSource, got.SourceOffer)
 	}
 }
 

@@ -39,4 +39,25 @@ test.describe('About — open-source licenses', () => {
     await sqlite.getByText('modernc.org/sqlite').click()
     await expect(sqlite).toContainText('Redistribution and use in source and binary forms')
   })
+
+  test('links the exact source of each bundled Tesseract library, with the written offer', async ({ page, context }) => {
+    // The link is followed only as far as the popup's URL.
+    await context.route('https://repo.msys2.org/**', async (route: Route) => { await route.fulfill({ status: 200, body: '' }) })
+    await page.goto('/')
+    await openAbout(page)
+    await page.getByRole('button', { name: 'Open-source licenses' }).click()
+
+    const list = page.getByRole('list', { name: 'Open-source licenses' })
+    const component = (name: string) =>
+      list.getByRole('group').filter({ has: page.getByText(name, { exact: true }) })
+    await expect(component('tesseract-ocr')).toContainText('Apache-2.0')
+    await expect(page.getByText(/entitle you to their complete corresponding source code/)).toBeVisible()
+
+    const jbig = component('jbigkit')
+    await expect(jbig).toContainText('GPL-2.0-or-later')
+    await jbig.getByText('jbigkit', { exact: true }).click()
+    const popup = page.waitForEvent('popup')
+    await jbig.getByRole('button', { name: 'Source ↗' }).click()
+    expect((await popup).url()).toMatch(/^https:\/\/repo\.msys2\.org\/mingw\/sources\/mingw-w64-jbigkit-[\d.-]+\.src\.tar\.zst$/)
+  })
 })

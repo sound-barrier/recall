@@ -22,10 +22,22 @@ const notices: ThirdPartyNotices = {
   ],
 }
 
+const JBIG_SOURCE = 'https://repo.msys2.org/mingw/sources/mingw-w64-jbigkit-2.2-1.src.tar.zst'
+
+const withSource: ThirdPartyNotices = {
+  included: true,
+  source_offer: 'Components with a Source link are licensed under the GNU GPL.',
+  components: [{
+    name: 'jbigkit', version: '2.2-1', ecosystem: 'bundled', license: 'GPL-2.0-or-later',
+    texts: [{ file: 'COPYING', body: 'GNU GENERAL PUBLIC LICENSE' }], source: JBIG_SOURCE,
+  }],
+}
+
 function mockNotices(result: () => Promise<ThirdPartyNotices>) {
   const fetch = vi.fn(result)
-  setApiBacking({ GetThirdPartyNotices: fetch })
-  return fetch
+  const openURL = vi.fn()
+  setApiBacking({ GetThirdPartyNotices: fetch, OpenURL: openURL })
+  return Object.assign(fetch, { openURL })
 }
 
 async function openList() {
@@ -74,5 +86,25 @@ describe('OpenSourceLicenses', () => {
     mockNotices(() => Promise.reject(new Error('boom')))
     await openList()
     expect(await screen.findByRole('alert')).toHaveTextContent(/couldn't load the license list/i)
+  })
+
+  it('carries the written source offer and opens a component\'s exact source', async () => {
+    const { openURL } = mockNotices(() => Promise.resolve(withSource))
+    await openList()
+    expect(await screen.findByText('Components with a Source link are licensed under the GNU GPL.')).toBeInTheDocument()
+
+    const jbig = within(screen.getByRole('list', { name: 'Open-source licenses' })).getByRole('group')
+    await userEvent.setup().click(within(jbig).getByText('jbigkit'))
+    await userEvent.setup().click(within(jbig).getByRole('button', { name: 'Source ↗' }))
+    expect(openURL).toHaveBeenCalledWith(JBIG_SOURCE)
+  })
+
+  it('offers no source link for a component whose license asks for none', async () => {
+    mockNotices(() => Promise.resolve(notices))
+    await openList()
+    const sqlite = within(await screen.findByRole('list', { name: 'Open-source licenses' })).getAllByRole('group')[0]!
+    await userEvent.setup().click(within(sqlite).getByText('modernc.org/sqlite'))
+    expect(within(sqlite).queryByRole('button', { name: 'Source ↗' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/GNU GPL/)).not.toBeInTheDocument()
   })
 })

@@ -18,7 +18,9 @@
 // Recall ships. The npm packages are the frontend's runtime dependency tree
 // as frontend/node_modules holds it, so run npm ci first. Anything the
 // generator cannot read off a component is declared in
-// third_party/notices.yaml.
+// third_party/notices.yaml. The Tesseract the installer bundles is read from
+// third_party/tesseract/packages.yaml, one component per pinned package, each
+// with a link to its exact source.
 package main
 
 import (
@@ -35,9 +37,13 @@ import (
 	"gopkg.in/yaml.v3"
 
 	"recall/pkg/notices"
+	"recall/pkg/winpayload"
 )
 
-const manifestFile = "third_party/notices.yaml"
+const (
+	manifestFile  = "third_party/notices.yaml"
+	tesseractFile = "third_party/tesseract/packages.yaml"
+)
 
 var outputDir = filepath.Join("pkg", "notices", notices.GeneratedDir)
 
@@ -82,6 +88,11 @@ func gatherSources() (notices.Sources, error) {
 	if err != nil {
 		return notices.Sources{}, err
 	}
+	tesseract, err := tesseractPackages()
+	if err != nil {
+		return notices.Sources{}, err
+	}
+	manifest.Bundled = append(manifest.Bundled, tesseract...)
 	return notices.Sources{
 		GoModules: modules, GoToolchain: toolchain,
 		NPMRoot: "frontend", RepoRoot: ".", Manifest: manifest,
@@ -152,6 +163,25 @@ func readManifest() (notices.Manifest, error) {
 		}
 	}
 	return m, nil
+}
+
+func tesseractPackages() ([]notices.Bundled, error) {
+	body, err := os.ReadFile(tesseractFile)
+	if err != nil {
+		return nil, err
+	}
+	m, err := winpayload.Parse(body)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", tesseractFile, err)
+	}
+	bundled := make([]notices.Bundled, 0, len(m.Packages))
+	for _, p := range m.Packages {
+		bundled = append(bundled, notices.Bundled{
+			Name: p.Name, Version: p.Version, License: p.License,
+			Files: p.LicenseFiles, Source: m.SourceURL(p),
+		})
+	}
+	return bundled, nil
 }
 
 func writeOutputs(outputs map[string][]byte) error {

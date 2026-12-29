@@ -21,5 +21,7 @@ export function useExternalLinks() {
     openLicense: () => { OpenURL(LICENSE_URL) },
     /** An update's release page — the URL comes from the server, not app-links. */
     openReleaseNotes: (url: string) => { OpenURL(url) },
+    /** A third-party component's exact source — the URL comes from the server's notices. */
+    openComponentSource: (url: string) => { OpenURL(url) },
   }
 }
