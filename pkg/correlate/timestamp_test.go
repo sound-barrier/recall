@@ -57,6 +57,25 @@ func TestParseFilenameTimestamp_Valid(t *testing.T) {
 			in:   "Screenshot 2026-01-02 030405.png",
 			want: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC),
 		},
+		{
+			// Radeon ReLive names files to the minute: the seconds read
+			// as :00. The prefix is the game ReLive detected.
+			name: "relive with overwatch recognized",
+			in:   "Overwatch 2_2026.12.28-22.57_1.png",
+			want: time.Date(2026, 12, 28, 22, 57, 0, 0, time.UTC),
+		},
+		{
+			// `_N` numbers the captures within one minute, so a second
+			// capture lands on the same instant.
+			name: "relive second capture in the same minute",
+			in:   "Overwatch 2_2026.12.28-22.57_2.png",
+			want: time.Date(2026, 12, 28, 22, 57, 0, 0, time.UTC),
+		},
+		{
+			name: "relive with the game not recognized",
+			in:   "unknown_2026.12.28-22.45_1.png",
+			want: time.Date(2026, 12, 28, 22, 45, 0, 0, time.UTC),
+		},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -88,6 +107,9 @@ func TestParseFilenameTimestamp_Reject(t *testing.T) {
 		{"unpadded month", "Overwatch 2 Screenshot 2026.5.10 - 21.29.28.png"},
 		{"old ISO separators replaced by hyphens (no match for any format)", "2026-05-10T21:29:28.png"},
 		{"old format missing the date-time bridge", "Overwatch 2 Screenshot 2026.05.10_21.29.28.png"},
+		{"relive without its capture number", "Overwatch 2_2026.12.28-22.57.png"},
+		{"relive shape with seconds added", "Overwatch 2_2026.12.28-22.57.30_1.png"},
+		{"relive shape for another game", "Valorant_2026.12.28-22.57_1.png"},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -104,6 +126,8 @@ func TestParseFilenameTimestamp_InvalidDate(t *testing.T) {
 		"Overwatch 2 Screenshot 2026.13.32 - 25.61.61.png",
 		"ScreenShot_26-13-32_25-61-61-000.jpg",
 		"Screenshot 2026-13-32 256161.png",
+		"Overwatch 2_2026.13.32-25.61_1.png",
+		"unknown_2026.13.28-22.45_1.png",
 	}
 	for _, in := range tests {
 		t.Run(in, func(t *testing.T) {
