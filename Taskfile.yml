@@ -111,6 +111,10 @@ tasks:
     # CGO_ENABLED=0 go build.
     cmds:
       - echo "[ recall ] Building windows/amd64 exe (CGO_ENABLED=0, native)…"
+      # The notices read frontend/node_modules, which a clean release checkout
+      # has not installed yet: wails installs it later, inside its own build.
+      - cd frontend && npm ci --no-audit --no-fund
+      - task: third-party-notices
       - wails3 task windows:build ARCH=amd64 PRODUCTION=true PRODUCT_VERSION={{.BUILD_VERSION}}
 
   build-windows-installer:
@@ -194,6 +198,7 @@ tasks:
       - task: lint-md
       - task: check-doc-paths
       - task: check-test-exports
+      - task: check-third-party-notices
       - task: dead-code-ts
       - task: lint-actions
       - task: check-tool-pins
@@ -232,6 +237,20 @@ tasks:
     desc: Fail on export_test.go entries no test uses
     cmds:
       - bash scripts/ci/check-test-exports.sh
+
+  third-party-notices:
+    desc: Generate the third-party license notices the app embeds and the installer ships (into pkg/notices/generated/)
+    # Generated at build time, never committed, so a dependency bump needs no
+    # regeneration. Reads frontend/node_modules, so the frontend must be
+    # installed (npm ci). Anything the generator cannot read off a component
+    # goes in third_party/notices.yaml, with a why.
+    cmds:
+      - go run ./cmd/third-party-notices
+
+  check-third-party-notices:
+    desc: Fail if a shipped component's license is unknown, off the allowlist, or has no text to ship
+    cmds:
+      - go run ./cmd/third-party-notices -check
 
   lint-arch:
     desc: Lint the frontend module graph (dependency-cruiser)
@@ -725,6 +744,7 @@ tasks:
       # button count), and it now also means a DB written before a schema change
       # fails the run outright at startup. Wipe it so local matches CI.
       - rm -rf "{{.E2E_HOME}}/data"
+      - task: third-party-notices
       - go build -tags serveronly -o {{.E2E_HOME}}/recall-server .
       - echo "[ recall ] Installing Playwright chromium + webkit (skipped if cached)…"
       - cd frontend && npx playwright install chromium webkit
@@ -856,6 +876,7 @@ tasks:
       - echo "[ recall ] Building instrumented frontend (inline maps) + server (-cover)…"
       - rm -rf coverage/e2e && mkdir -p coverage/e2e/go "{{.E2E_GOCOVERDIR}}" {{.E2E_HOME}}
       - cd frontend && E2E_COVERAGE=1 npm run build >/dev/null
+      - task: third-party-notices
       - go build -cover -coverpkg=./... -tags serveronly -o {{.E2E_HOME}}/recall-server .
       - cd frontend && npx playwright install chromium >/dev/null
       # Drop any reused (uninstrumented) server so the -cover binary boots fresh.

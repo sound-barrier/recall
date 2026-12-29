@@ -1,0 +1,11 @@
+{
+  "name": "fixture",
+  "dependencies": {
+    "a": "^1.0.0",
+    "b": "^2.0.0",
+    "nolic": "1.0.0"
+  },
+  "devDependencies": {
+    "devonly": "1.0.0"
+  }
+}

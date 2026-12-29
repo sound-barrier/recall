@@ -222,6 +222,15 @@ jobs:
       - name: Check for dead export_test.go entries
         run: task check-test-exports
 
+      # Every Go module in the Windows build and every npm package in the
+      # frontend bundle ships with its license and NOTICE texts, which the
+      # app shows under About. The builds generate them; this fails a
+      # dependency change that brings a license the generator cannot name,
+      # one off the allowlist, or a component with no license text, until
+      # third_party/notices.yaml covers it.
+      - name: Check third-party license notices
+        run: task check-third-party-notices
+
       - name: Check standards-file references
         run: bash scripts/ci/check-doc-paths.sh
 

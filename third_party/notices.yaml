@@ -1,0 +1,34 @@
+# Reviewed input for cmd/third-party-notices (task third-party-notices).
+#
+# The generator reads every Go module compiled into the Windows release build
+# and every npm package in the frontend's runtime tree, with each one's own
+# license and NOTICE files. It fails on any component whose license it cannot
+# name from its text, that ships no license text, or whose license is not on
+# the allowlist in pkg/notices/classify.go. This file covers exactly those
+# gaps, and each entry says why.
+#
+# Paths are relative to the repository root.
+
+overrides:
+  "go:git.sr.ht/~jackmordaunt/go-toast/v2":
+    license: MIT OR Unlicense
+    why: Its LICENSE offers both licenses in one file, which the classifier refuses to guess at.
+  "go:gopkg.in/yaml.v3":
+    license: MIT AND Apache-2.0
+    why: Its LICENSE carries the MIT and Apache-2.0 texts for different parts of the code, and its NOTICE is kept.
+  "npm:@wailsio/runtime":
+    files: [third_party/licenses/wailsio-runtime-LICENSE]
+    why: The package ships no license file. It is MIT, from the same project and author as the wails Go module, whose LICENSE this is.
+  "npm:@vue/devtools-api@6.6.4":
+    files: [third_party/licenses/vue-devtools-v6-LICENSE]
+    why: >-
+      @tanstack/vue-query pins this older copy, which ships no license file. It
+      is MIT, from vuejs/devtools-v6, whose LICENSE this is. The hoisted 8.x copy
+      ships its own.
+
+bundled:
+  # task gen-types copies the generator's fetch client runtime into
+  # frontend/src/client, so it ships in the bundle even though the package is
+  # a devDependency.
+  - name: "@hey-api/openapi-ts (generated client runtime)"
+    npm_package: "@hey-api/openapi-ts"
