@@ -21,9 +21,9 @@ pkg/app/autoprobe_test.go:25:		t.Skipf("no probe candidates on %s", runtime.GOOS
 pkg/probe/probe_test.go:33:		t.Skipf("no probe candidates on %s; nothing to assert", runtime.GOOS)
 pkg/probe/probe_test.go:77:		t.Skip("Windows has its own assertion below")
 pkg/probe/probe_test.go:87:		t.Skip("Windows-only behavior")
-pkg/probe/probe_test.go:129:		t.Skip("Windows has its own assertion below")
-pkg/probe/probe_test.go:139:		t.Skip("Windows-only behavior")
-pkg/probe/probe_test.go:191:		t.Skip("Windows-only behavior")
+pkg/probe/probe_test.go:128:		t.Skip("Windows has its own assertion below")
+pkg/probe/probe_test.go:138:		t.Skip("Windows-only behavior")
+pkg/probe/probe_test.go:190:		t.Skip("Windows-only behavior")
 
 # pkg/screenshot/fuzz_test.go — the URL fuzz harness skips inputs
 # httptest.NewRequest can't construct (control bytes that break URL

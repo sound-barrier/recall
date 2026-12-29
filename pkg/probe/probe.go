@@ -298,7 +298,6 @@ func firstExisting(paths []string) (string, bool) {
 //	          screenshots — see resolveSteamScreenshots in
 //	          probe_windows.go for the registry-walk shape.
 //	ReLive:  %USERPROFILE%\Videos\Radeon ReLive\Overwatch 2
-//	          + the unknown variant
 func CandidateSources() []sourceSpec {
 	if runtime.GOOS != "windows" {
 		return nil
@@ -349,10 +348,10 @@ func CandidateSources() []sourceSpec {
 		name:  "relive",
 		label: "Radeon ReLive",
 		paths: []string{
-			// AMD's ReLive saves to Videos\Radeon ReLive\<GameName>: "Overwatch 2"
-			// once it recognizes the game, "unknown" when it does not.
+			// AMD's ReLive saves to Videos\Radeon ReLive\<GameName>, which
+			// for Overwatch is "Overwatch 2". Its "unknown" folder only holds
+			// captures taken with no game running.
 			filepath.Join(home, "Videos", "Radeon ReLive", "Overwatch 2"),
-			filepath.Join(home, "Videos", "Radeon ReLive", "unknown"),
 		},
 	})
 	return specs

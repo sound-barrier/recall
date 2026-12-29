@@ -91,8 +91,7 @@ func TestProbeScreenshotsCandidates_WindowsReportsEverySource(t *testing.T) {
 
 	// Materialize some candidate paths so the test exercises both
 	// "exists" and "not found" cards in one pass. Steam stays absent
-	// (no registry shim in unit tests). ReLive has only its "unknown"
-	// folder, which the card falls back to.
+	// (no registry shim in unit tests).
 	must := func(p string) {
 		t.Helper()
 		if err := os.MkdirAll(p, 0o755); err != nil {
@@ -102,8 +101,8 @@ func TestProbeScreenshotsCandidates_WindowsReportsEverySource(t *testing.T) {
 	must(filepath.Join(home, "Videos", "NVIDIA", "Overwatch 2"))
 	must(filepath.Join(home, "Documents", "Overwatch", "ScreenShots", "Overwatch"))
 	must(filepath.Join(home, "Pictures", "Screenshots"))
-	reliveUnknown := filepath.Join(home, "Videos", "Radeon ReLive", "unknown")
-	must(reliveUnknown)
+	relive := filepath.Join(home, "Videos", "Radeon ReLive", "Overwatch 2")
+	must(relive)
 
 	got := probe.ScreenshotsCandidates()
 	// Steam stays absent: there is no registry shim in unit tests.
@@ -119,8 +118,8 @@ func TestProbeScreenshotsCandidates_WindowsReportsEverySource(t *testing.T) {
 			t.Errorf("card[%d] = %q exists=%v; want %q exists=%v", i, got[i].Name, got[i].Exists, w.name, w.exists)
 		}
 	}
-	if got[4].Path != reliveUnknown {
-		t.Errorf("relive path = %q; want the existing unknown folder %q", got[4].Path, reliveUnknown)
+	if got[4].Path != relive {
+		t.Errorf("relive path = %q; want %q", got[4].Path, relive)
 	}
 }
 
@@ -239,14 +238,14 @@ func TestCountRecognized_MatchesParserGrammar(t *testing.T) {
 		"Overwatch 2 Screenshot 2026.05.10 - 19.57.14.89.png", // nvidia ✓
 		"ScreenShot_26-06-07_22-59-52-000.jpg",                // prntscn ✓
 		"Screenshot 2026-06-07 224855.png",                    // snip ✓
-		"Overwatch 2_2026.12.28-22.57_1.png",                  // relive-ow ✓
-		"unknown_2026.12.28-22.45_1.png",                      // relive ✓
+		"Overwatch 2_2026.12.28-22.57_1.png",                  // relive ✓
+		"unknown_2026.12.28-22.45_1.png",                      // none: ReLive outside any game
 		"IMG_1234.png",                                        // none
 		"random.pdf",                                          // none
 	}
 	n := probe.CountRecognized(names)
-	if n != 5 {
-		t.Errorf("countRecognized = %d; want 5", n)
+	if n != 4 {
+		t.Errorf("countRecognized = %d; want 4", n)
 	}
 }
 
