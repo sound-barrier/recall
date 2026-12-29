@@ -50,7 +50,7 @@ under the grid opens the native folder picker for everything else.
 | **OW PrntScn default** | `%USERPROFILE%\Documents\Overwatch\ScreenShots\Overwatch` (and the OneDrive variant) | `ScreenShot_YY-MM-DD_HH-MM-SS-fff.jpg` |
 | **Win Snip tool** | `%USERPROFILE%\Pictures\Screenshots` (and the OneDrive variant) | `Screenshot YYYY-MM-DD HHMMSS.png` |
 | **Steam install** | `<SteamInstall>\userdata\<id>\760\remote\<OW-app-id>\screenshots` (resolved via the `HKCU\Software\Valve\Steam` registry) | (Steam's own F12 captures) |
-| **Radeon ReLive** | `%USERPROFILE%\Videos\Radeon ReLive\Overwatch 2` (or `…\unknown`, where ReLive saves when it doesn't recognize the game) | `Overwatch 2_YYYY.MM.DD-HH.MM_N.png` |
+| **Radeon ReLive** | `%USERPROFILE%\Videos\Radeon ReLive\Overwatch 2` | `Overwatch 2_YYYY.MM.DD-HH.MM_N.png` |
 
 Once a folder is set, the steady-state Settings row exposes
 **Reveal** (opens the folder in your OS file manager), **Detect**

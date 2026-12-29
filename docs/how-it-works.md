@@ -230,7 +230,7 @@ to the minute), each with auto-detected default folders on Windows:
 | **OW default PrntScn** | `ScreenShot_26-06-07_22-59-52-000.jpg` | `Documents\Overwatch\ScreenShots\Overwatch` |
 | **Windows Snip tool** | `Screenshot 2026-06-07 224855.png` | `Pictures\Screenshots` |
 | **Steam in-game F12** | `20260609000031_1.jpg` | `<SteamInstall>\userdata\<id>\760\remote\<OW-app-id>\screenshots` |
-| **AMD Radeon ReLive** | `Overwatch 2_2026.12.28-22.57_1.png` | `Videos\Radeon ReLive\Overwatch 2` (`…\unknown` when ReLive doesn't recognize the game) |
+| **AMD Radeon ReLive** | `Overwatch 2_2026.12.28-22.57_1.png` | `Videos\Radeon ReLive\Overwatch 2` |
 
 If you use a different capture tool or a synced folder, point Recall
 at wherever it writes to — the filename shape, not the folder, is what
