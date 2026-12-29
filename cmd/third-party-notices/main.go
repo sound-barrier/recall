@@ -105,7 +105,10 @@ func goCommand(args ...string) (string, error) {
 
 func shippedGoModules() ([]notices.GoModule, error) {
 	const format = `{{with .Module}}{{if not .Main}}{{.Path}}	{{.Version}}	{{with .Replace}}{{.Dir}}{{else}}{{.Dir}}{{end}}{{end}}{{end}}`
-	out, err := goCommand("list", "-deps", "-f", format, ".")
+	// -e: the dependency graph does not depend on embedded files, and the
+	// notices are generated before the frontend build fills frontend/dist,
+	// whose //go:embed would otherwise fail the listing.
+	out, err := goCommand("list", "-e", "-deps", "-f", format, ".")
 	if err != nil {
 		return nil, err
 	}
