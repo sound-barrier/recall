@@ -95,7 +95,7 @@ const probeDismissed = ref(false)
         Point Recall at your Overwatch screenshots.
       </h3>
       <p class="empty-hero-desc">
-        Recall can auto-detect the default capture folders on Windows — Nvidia Overlay, OW's PrntScn default, the Win Snip tool, and Steam — or you can point it at a custom directory. The folder gets watched for new <code>.png</code> files and parsed on save.
+        Recall can auto-detect the default capture folders on Windows — Nvidia Overlay, OW's PrntScn default, the Win Snip tool, Steam, and AMD Radeon ReLive — or you can point it at a custom directory. The folder gets watched for new <code>.png</code> files and parsed on save.
       </p>
       <ScreenshotSourcePicker
         :platform="platform ?? ''"

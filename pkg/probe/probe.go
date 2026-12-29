@@ -29,6 +29,7 @@ type Result struct {
 //	"prntscn" — OW's PrntScn default Documents folder
 //	"snip"    — Win+Shift+S Snip tool screenshots
 //	"steam"   — Steam in-game F12 captures
+//	"relive"  — AMD Radeon ReLive captures
 //
 // Path is the resolved first existing variant per source (each source
 // has 1–2 OneDrive-redirected fallbacks; the resolver returns the
@@ -51,7 +52,7 @@ type NamedCandidate struct {
 // exists on this machine. Used by autoProbeOnFirstRun so a fresh
 // install adopts the OW folder without forcing the user through the
 // picker. The public surface for the same walk is
-// ProbeScreenshotsCandidates (Windows-only, 4-card grid); this
+// ProbeScreenshotsCandidates (Windows-only, one card per source); this
 // helper is the all-platform single-best variant for the
 // startup-quiet code path.
 func FirstExistingCandidate() (string, bool) {
@@ -124,7 +125,7 @@ func DirExists(path string) bool {
 
 // ProbeScreenshotsCandidates returns the per-source list the Windows
 // first-run picker renders. Each entry corresponds to one card in
-// the 2 × 2 grid (Nvidia Overlay / PrntScn / Snip tool / Steam).
+// its grid (Nvidia Overlay / PrntScn / Snip tool / Steam / Radeon ReLive).
 // macOS / Linux get an empty slice — auto-detect is Windows-only by
 // design; the frontend hides the grid on those platforms.
 //
@@ -134,8 +135,9 @@ func DirExists(path string) bool {
 // canonical first path lifts to Path with Exists=false so the user
 // still sees the card with a "not found" status dot.
 func ScreenshotsCandidates() []NamedCandidate {
-	out := make([]NamedCandidate, 0, 4)
-	for _, s := range CandidateSources() {
+	sources := CandidateSources()
+	out := make([]NamedCandidate, 0, len(sources))
+	for _, s := range sources {
 		first, exists := firstExisting(s.paths)
 		out = append(out, NamedCandidate{
 			Name:   s.name,
@@ -295,6 +297,8 @@ func firstExisting(paths []string) (string, bool) {
 //	Steam:   <SteamInstall>\userdata\<id>\760\remote\<OW-appid>\
 //	          screenshots — see resolveSteamScreenshots in
 //	          probe_windows.go for the registry-walk shape.
+//	ReLive:  %USERPROFILE%\Videos\Radeon ReLive\Overwatch 2
+//	          + the unknown variant
 func CandidateSources() []sourceSpec {
 	if runtime.GOOS != "windows" {
 		return nil
@@ -341,6 +345,15 @@ func CandidateSources() []sourceSpec {
 		name:  "steam",
 		label: "Steam install",
 		paths: steamPaths,
+	}, sourceSpec{
+		name:  "relive",
+		label: "Radeon ReLive",
+		paths: []string{
+			// AMD's ReLive saves to Videos\Radeon ReLive\<GameName>: "Overwatch 2"
+			// once it recognizes the game, "unknown" when it does not.
+			filepath.Join(home, "Videos", "Radeon ReLive", "Overwatch 2"),
+			filepath.Join(home, "Videos", "Radeon ReLive", "unknown"),
+		},
 	})
 	return specs
 }

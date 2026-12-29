@@ -759,10 +759,11 @@ export type NamedCandidate = {
     /**
      * Stable identifier — `nvidia` (Nvidia Overlay), `prntscn`
      * (OW PrntScn default), `snip` (Win Snip tool), `steam`
-     * (Steam-installed OW). Frontend keys cards off this.
+     * (Steam-installed OW), `relive` (AMD Radeon ReLive).
+     * Frontend keys cards off this.
      *
      */
-    name: 'nvidia' | 'prntscn' | 'snip' | 'steam';
+    name: 'nvidia' | 'prntscn' | 'snip' | 'steam' | 'relive';
     /**
      * Human-readable display label rendered as the card title
      * ("Nvidia Overlay", "OW default", etc.).
@@ -5698,7 +5699,7 @@ export type GetReferenceDataResponses = {
              */
             prefix: string;
             /**
-             * Anchored Go regex; six capture groups (y, m, d, H, M, S).
+             * Anchored Go regex; six capture groups (y, m, d, H, M, S). S matches empty for a tool that names files to the minute.
              */
             regex: string;
             /**

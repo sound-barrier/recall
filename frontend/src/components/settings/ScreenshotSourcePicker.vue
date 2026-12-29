@@ -6,8 +6,9 @@ import { useContextualCallout } from '@/composables/onboarding/useContextualCall
 import ContextualCallout from '@/components/onboarding/ContextualCallout.vue'
 
 // First-run picker for the OW screenshots directory. On Windows,
-// renders a 2 × 2 grid of canonical capture sources (Nvidia Overlay
-// / OW PrntScn default / Snip tool / Steam install) each with a
+// renders a two-column grid of canonical capture sources (Nvidia
+// Overlay / OW PrntScn default / Snip tool / Steam install / Radeon
+// ReLive) each with a
 // status dot showing whether the path exists. Clicking a found card
 // emits `pick` with the path; the parent commits via
 // SetScreenshotsDir + reloads. Missing cards are aria-disabled with
@@ -29,7 +30,7 @@ const props = defineProps<{
   // branch.
   platform?: string
   // Per-source list from /api/v1/system/screenshots-folder-candidates.
-  // Empty on non-Windows; on Windows it's exactly four entries.
+  // Empty on non-Windows; on Windows one entry per capture source.
   candidates: NamedCandidate[]
   // True while the native folder dialog is open. Disables every
   // card + the Pick custom button so a double-click can't fire two
@@ -54,8 +55,8 @@ const isWindows = computed(() => props.platform === 'windows')
 // the response lands.
 const { statsFor } = useScreenshotFolderStats()
 
-// Contextual callout — fires the first time the 4-card grid
-// surfaces in the wild. The four card labels alone don't make it
+// Contextual callout — fires the first time the source grid
+// surfaces in the wild. The card labels alone don't make it
 // obvious that each card maps to a SPECIFIC Overwatch capture
 // pipeline; the callout nudges the user with one sentence so they
 // don't have to guess which one their setup writes to. Auto-dismisses
@@ -191,7 +192,7 @@ void ({} as NamedCandidateStats)
       v-if="pickerCallout.active()"
       target=".src-card[data-src-name]:first-child"
       heading="Each card is one capture tool"
-      body="Recall recognizes the four standard Overwatch screenshot pipelines — Nvidia overlay, in-game PrtSc, Snip & Sketch, and Steam. Pick the one your setup writes to; click Pick a different folder below if you use a third-party tool."
+      body="Recall recognizes the five standard Overwatch screenshot pipelines — Nvidia overlay, in-game PrtSc, Snip & Sketch, Steam, and AMD Radeon ReLive. Pick the one your setup writes to; click Pick a different folder below if you use a third-party tool."
       action-label="Got it"
       @dismiss="pickerCallout.dismiss()"
       @action="pickerCallout.dismiss()"
@@ -217,6 +218,12 @@ void ({} as NamedCandidateStats)
      shrink so the paths ellipsis-truncate instead. */
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--space-3);
+}
+
+/* An odd card out (five sources in two columns) takes the whole last
+   row rather than sitting alone at half width. */
+.src-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
 
 .src-card {

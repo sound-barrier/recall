@@ -17,29 +17,30 @@ function mk(over: Partial<NamedCandidate>): NamedCandidate {
   }
 }
 
-const fourCards: NamedCandidate[] = [
+const sourceCards: NamedCandidate[] = [
   mk({ name: 'nvidia',  label: 'Nvidia Overlay', path: 'C:\\Users\\J\\Videos\\Overwatch',          exists: true  }),
   mk({ name: 'prntscn', label: 'OW default',     path: 'C:\\Users\\J\\Documents\\Overwatch\\SS\\Overwatch', exists: false }),
   mk({ name: 'snip',    label: 'Snip tool',      path: 'C:\\Users\\J\\Pictures\\Screenshots',      exists: true  }),
   mk({ name: 'steam',   label: 'Steam install',  path: '', exists: false }),
+  mk({ name: 'relive',  label: 'Radeon ReLive',  path: 'C:\\Users\\J\\Videos\\Radeon ReLive\\Overwatch 2', exists: true }),
 ]
 
 const grid = () => screen.queryByLabelText('Auto-detected screenshot sources')
 const customTile = () => screen.getByRole('button', { name: /Pick a different folder/ })
 
 describe('ScreenshotSourcePicker', () => {
-  it('renders the 2 × 2 grid + four cards on Windows', () => {
+  it('renders the grid with one card per source on Windows', () => {
     render(ScreenshotSourcePicker, {
-      props: { platform: 'windows', candidates: fourCards },
+      props: { platform: 'windows', candidates: sourceCards },
     })
     expect(grid()).toBeInTheDocument()
-    expect(within(grid()!).getAllByRole('button')).toHaveLength(4)
+    expect(within(grid()!).getAllByRole('button')).toHaveLength(5)
   })
 
   it('emits pick(name, path) when a found card is clicked', async () => {
     const user = userEvent.setup()
     const { emitted } = render(ScreenshotSourcePicker, {
-      props: { platform: 'windows', candidates: fourCards },
+      props: { platform: 'windows', candidates: sourceCards },
     })
     await user.click(screen.getByRole('button', { name: /Nvidia Overlay/ }))
     expect(emitted('pick')[0]).toEqual(['nvidia', 'C:\\Users\\J\\Videos\\Overwatch'])
@@ -48,7 +49,7 @@ describe('ScreenshotSourcePicker', () => {
   it('does not emit pick when a missing card is clicked', async () => {
     const user = userEvent.setup()
     const { emitted } = render(ScreenshotSourcePicker, {
-      props: { platform: 'windows', candidates: fourCards },
+      props: { platform: 'windows', candidates: sourceCards },
     })
     await user.click(screen.getByRole('button', { name: /OW default/ }))
     expect(emitted('pick')).toBeUndefined()
@@ -56,7 +57,7 @@ describe('ScreenshotSourcePicker', () => {
 
   it('marks missing cards as aria-disabled', () => {
     render(ScreenshotSourcePicker, {
-      props: { platform: 'windows', candidates: fourCards },
+      props: { platform: 'windows', candidates: sourceCards },
     })
     const missing = screen.getByRole('button', { name: /OW default/ })
     expect(missing).toHaveAttribute('aria-disabled', 'true')
@@ -66,7 +67,7 @@ describe('ScreenshotSourcePicker', () => {
   it('emits pick-custom when the custom-pick tile is clicked', async () => {
     const user = userEvent.setup()
     const { emitted } = render(ScreenshotSourcePicker, {
-      props: { platform: 'windows', candidates: fourCards },
+      props: { platform: 'windows', candidates: sourceCards },
     })
     await user.click(customTile())
     expect(emitted('pick-custom')).toBeTruthy()
@@ -93,7 +94,7 @@ describe('ScreenshotSourcePicker', () => {
 
   it('disables every interactive element while picking', () => {
     render(ScreenshotSourcePicker, {
-      props: { platform: 'windows', candidates: fourCards, picking: true },
+      props: { platform: 'windows', candidates: sourceCards, picking: true },
     })
     expect(screen.getByRole('button', { name: /Nvidia Overlay/ })).toBeDisabled()
     expect(screen.getByRole('button', { name: /Opening picker/ })).toBeDisabled()
@@ -202,7 +203,7 @@ describe('ScreenshotSourcePicker — per-source diagnostics', () => {
   })
 })
 
-// The four card labels don't say that each maps to a specific capture
+// The card labels don't say that each maps to a specific capture
 // pipeline, so a one-shot callout explains it. It must fire exactly
 // where the grid does — and never twice on the same device.
 describe('ScreenshotSourcePicker — first-run hint', () => {
@@ -234,7 +235,7 @@ describe('ScreenshotSourcePicker — first-run hint', () => {
   it('explains the grid on first sight and retires itself once a card is picked', async () => {
     const user = userEvent.setup()
     render(ScreenshotSourcePicker, {
-      props: { platform: 'windows', candidates: fourCards },
+      props: { platform: 'windows', candidates: sourceCards },
     })
 
     expect(await screen.findByRole('dialog', { name: HINT })).toBeInTheDocument()
@@ -250,7 +251,7 @@ describe('ScreenshotSourcePicker — first-run hint', () => {
   it.each(['Got it', 'Dismiss this hint'])('retires on "%s" without picking a source', async (label) => {
     const user = userEvent.setup()
     const { emitted } = render(ScreenshotSourcePicker, {
-      props: { platform: 'windows', candidates: fourCards },
+      props: { platform: 'windows', candidates: sourceCards },
     })
     await screen.findByRole('dialog', { name: HINT })
 
@@ -271,7 +272,7 @@ describe('ScreenshotSourcePicker — first-run hint', () => {
   it('never re-fires on a device that already dismissed it', () => {
     memStore.set(SEEN_KEY, 'true')
     render(ScreenshotSourcePicker, {
-      props: { platform: 'windows', candidates: fourCards },
+      props: { platform: 'windows', candidates: sourceCards },
     })
     expect(screen.queryByRole('dialog', { name: HINT })).not.toBeInTheDocument()
   })

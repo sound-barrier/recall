@@ -82,16 +82,17 @@ func TestProbeScreenshotsCandidates_NonWindowsReturnsEmpty(t *testing.T) {
 	}
 }
 
-func TestProbeScreenshotsCandidates_WindowsReportsAllFour(t *testing.T) {
+func TestProbeScreenshotsCandidates_WindowsReportsEverySource(t *testing.T) {
 	if runtime.GOOS != "windows" {
 		t.Skip("Windows-only behavior")
 	}
 	home := t.TempDir()
 	setHome(t, home)
 
-	// Materialize three of the four candidate paths so the test
-	// exercises both "exists" and "not found" cards in one pass.
-	// Steam stays absent (no registry shim in unit tests).
+	// Materialize some candidate paths so the test exercises both
+	// "exists" and "not found" cards in one pass. Steam stays absent
+	// (no registry shim in unit tests). ReLive has only its "unknown"
+	// folder, which the card falls back to.
 	must := func(p string) {
 		t.Helper()
 		if err := os.MkdirAll(p, 0o755); err != nil {
@@ -101,23 +102,25 @@ func TestProbeScreenshotsCandidates_WindowsReportsAllFour(t *testing.T) {
 	must(filepath.Join(home, "Videos", "NVIDIA", "Overwatch 2"))
 	must(filepath.Join(home, "Documents", "Overwatch", "ScreenShots", "Overwatch"))
 	must(filepath.Join(home, "Pictures", "Screenshots"))
+	reliveUnknown := filepath.Join(home, "Videos", "Radeon ReLive", "unknown")
+	must(reliveUnknown)
 
 	got := probe.ScreenshotsCandidates()
-	if len(got) != 4 {
-		t.Fatalf("want 4 cards on Windows; got %d (%+v)", len(got), got)
+	// Steam stays absent: there is no registry shim in unit tests.
+	want := []struct {
+		name   string
+		exists bool
+	}{{"nvidia", true}, {"prntscn", true}, {"snip", true}, {"steam", false}, {"relive", true}}
+	if len(got) != len(want) {
+		t.Fatalf("want %d cards on Windows; got %d (%+v)", len(want), len(got), got)
 	}
-	wantNames := []string{"nvidia", "prntscn", "snip", "steam"}
-	for i, n := range wantNames {
-		if got[i].Name != n {
-			t.Errorf("card[%d].Name = %q; want %q", i, got[i].Name, n)
+	for i, w := range want {
+		if got[i].Name != w.name || got[i].Exists != w.exists {
+			t.Errorf("card[%d] = %q exists=%v; want %q exists=%v", i, got[i].Name, got[i].Exists, w.name, w.exists)
 		}
 	}
-	if !got[0].Exists || !got[1].Exists || !got[2].Exists {
-		t.Errorf("expected nvidia/prntscn/snip to be found; got exists=%v/%v/%v",
-			got[0].Exists, got[1].Exists, got[2].Exists)
-	}
-	if got[3].Exists {
-		t.Errorf("Steam should be absent in unit tests; got exists=true path=%q", got[3].Path)
+	if got[4].Path != reliveUnknown {
+		t.Errorf("relive path = %q; want the existing unknown folder %q", got[4].Path, reliveUnknown)
 	}
 }
 
@@ -140,8 +143,8 @@ func TestProbeScreenshotsCandidateStats_WindowsCountsFilesAndRecognized(t *testi
 	materializeNvidiaCaptures(t, home)
 
 	got := probe.ScreenshotsCandidateStats()
-	if len(got) != 4 {
-		t.Fatalf("want 4 cards on Windows; got %d (%+v)", len(got), got)
+	if len(got) != 5 {
+		t.Fatalf("want 5 cards on Windows; got %d (%+v)", len(got), got)
 	}
 	// Find the Nvidia entry — order matches probe.CandidateSources().
 	var nvidia probe.NamedCandidateStats
@@ -191,8 +194,8 @@ func TestProbeScreenshotsCandidateStats_NonExistentSourcesReturnEmpty(t *testing
 	setHome(t, home)
 
 	got := probe.ScreenshotsCandidateStats()
-	if len(got) != 4 {
-		t.Fatalf("want 4 cards on Windows; got %d", len(got))
+	if len(got) != 5 {
+		t.Fatalf("want 5 cards on Windows; got %d", len(got))
 	}
 	for _, s := range got {
 		if s.FileCount != 0 || s.RecognizedCount != 0 || s.LastModified != "" {
@@ -236,12 +239,14 @@ func TestCountRecognized_MatchesParserGrammar(t *testing.T) {
 		"Overwatch 2 Screenshot 2026.05.10 - 19.57.14.89.png", // nvidia ✓
 		"ScreenShot_26-06-07_22-59-52-000.jpg",                // prntscn ✓
 		"Screenshot 2026-06-07 224855.png",                    // snip ✓
+		"Overwatch 2_2026.12.28-22.57_1.png",                  // relive-ow ✓
+		"unknown_2026.12.28-22.45_1.png",                      // relive ✓
 		"IMG_1234.png",                                        // none
 		"random.pdf",                                          // none
 	}
 	n := probe.CountRecognized(names)
-	if n != 3 {
-		t.Errorf("countRecognized = %d; want 3", n)
+	if n != 5 {
+		t.Errorf("countRecognized = %d; want 5", n)
 	}
 }
 
