@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.37.1](https://github.com/sound-barrier/recall/compare/v0.37.0...v0.37.1) (2026-12-29)
+
+
+### Features
+
+* **parser:** read Radeon ReLive captures named to the minute ([03f72e4](https://github.com/sound-barrier/recall/commit/03f72e44664d6a45e296e5a2beb9b3668a767cd8))
+* **parser:** read ReLive captures of a recognized Overwatch 2 ([7095b49](https://github.com/sound-barrier/recall/commit/7095b4955b40509c362e1675add1b5c12c7fefcf))
+* **settings:** detect the Radeon ReLive folder ([37d3eda](https://github.com/sound-barrier/recall/commit/37d3edaf3466c8e86896cfab1448d37ee41e9b69))
+
+
+### Documentation
+
+* list Radeon ReLive among the capture sources ([54bacfc](https://github.com/sound-barrier/recall/commit/54bacfcad81a6add37bc219f4daf0f61c8f36718))
+
 ## [0.37.0](https://github.com/sound-barrier/recall/compare/v0.36.3...v0.37.0) (2026-12-29)
 
 
