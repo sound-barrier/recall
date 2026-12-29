@@ -70,21 +70,14 @@ sources:
     example: "20260609000031_1.jpg"
 
   # AMD Radeon ReLive: `Overwatch 2_2026.12.28-22.57_1.png`, saved under
-  # Videos\Radeon ReLive\<game>\. Prefix and folder are the game name
-  # ReLive detected: `Overwatch 2` here, `unknown` (next entry) when it
-  # did not recognize the game. Named to the minute, so the seconds
-  # group is empty; `_N` numbers the captures within that minute. The
-  # underscore keeps Nvidia's "Overwatch 2 Screenshot " prefix apart.
-  - name: relive-ow
+  # Videos\Radeon ReLive\Overwatch 2\. Prefix and folder are the game
+  # name ReLive detected (a capture taken with no game running goes to
+  # `unknown`, never an Overwatch screenshot). Named to the minute, so
+  # the seconds group is empty; `_N` numbers the captures within that
+  # minute. The underscore keeps Nvidia's "Overwatch 2 Screenshot "
+  # prefix apart.
+  - name: relive
     prefix: "Overwatch 2_"
     regex: '^Overwatch 2_(\d{4})\.(\d{2})\.(\d{2})-(\d{2})\.(\d{2})()_\d+\.(?:png|jpg)$'
     year_offset: 0
     example: "Overwatch 2_2026.12.28-22.57_1.png"
-
-  # AMD Radeon ReLive when it did not recognize the game:
-  # `unknown_2026.12.28-22.45_1.png` under Videos\Radeon ReLive\unknown\.
-  - name: relive
-    prefix: "unknown_"
-    regex: '^unknown_(\d{4})\.(\d{2})\.(\d{2})-(\d{2})\.(\d{2})()_\d+\.(?:png|jpg)$'
-    year_offset: 0
-    example: "unknown_2026.12.28-22.45_1.png"
