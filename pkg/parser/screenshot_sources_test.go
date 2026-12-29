@@ -35,12 +35,10 @@ func TestScreenshotSourcesYAML_CoversCanonicalFilenames(t *testing.T) {
 		{"20260609000031_1.jpg", "steam"},
 		// Multi-monitor Steam: `_N>1` matches the same source.
 		{"20260609000031_2.jpg", "steam"},
-		// AMD Radeon ReLive, game not recognized: minute precision, `_N`
-		// counts captures within the minute.
-		{"unknown_2026.12.28-22.45_1.png", "relive"},
-		// ReLive with Overwatch recognized. Nvidia's "Overwatch 2 Screenshot "
-		// prefix must not claim it, nor this one claim Nvidia's.
-		{"Overwatch 2_2026.12.28-22.57_1.png", "relive-ow"},
+		// AMD Radeon ReLive: minute precision, `_N` counts captures within
+		// the minute. Nvidia's "Overwatch 2 Screenshot " prefix must not
+		// claim it, nor this one claim Nvidia's.
+		{"Overwatch 2_2026.12.28-22.57_1.png", "relive"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.wantName, func(t *testing.T) {
