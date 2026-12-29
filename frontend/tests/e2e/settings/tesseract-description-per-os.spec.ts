@@ -11,6 +11,9 @@
  *
  * Spec mocks the tesseract status endpoint per case so the e2e
  * doesn't depend on the platform the CI runner is actually on.
+ *
+ * Windows is the exception: Recall always runs the Tesseract its installer
+ * bundles there, so the row names that engine and offers no way to change it.
  */
 import type { Route } from '@playwright/test'
 
@@ -34,6 +37,7 @@ async function mockTesseract(page: import('@playwright/test').Page, platform: Pl
         error: '',
         default: '/configured/tesseract',
         platform,
+        bundled: platform === 'windows',
       }),
     })
   })
@@ -63,16 +67,19 @@ test.describe('settings — Engine description per OS', () => {
     await expect(desc).not.toContainText('Homebrew')
   })
 
-  test('windows renders only the Program Files path', async ({ page }) => {
+  test('windows names the bundled engine and offers no way to change it', async ({ page }) => {
     await mockTesseract(page, 'windows')
     await page.goto('/')
     await page.getByRole('tab', { name: 'Settings' }).click()
 
-    const desc = page.locator('.engine-row .setting-desc')
-    await expect(desc).toContainText('Program Files')
-    await expect(desc).toContainText('Tesseract-OCR')
-    await expect(desc).not.toContainText('Homebrew')
-    await expect(desc).not.toContainText('apt')
+    const row = page.locator('.engine-row')
+    await expect(row.locator('.setting-desc')).toContainText('Recall installs its own copy of Tesseract')
+    await expect(row.locator('.setting-desc')).not.toContainText('Program Files')
+    await expect(row).toContainText('Bundled')
+    await expect(row).toContainText('v5.5.0')
+    for (const name of [/^Detect/, /^Change Binary/, /^Reset/]) {
+      await expect(row.getByRole('button', { name })).toHaveCount(0)
+    }
   })
 
   test('unknown platform falls back to just the lead sentence', async ({ page }) => {

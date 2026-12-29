@@ -123,14 +123,13 @@ any image for the full-resolution source.
 ### First-time setup (about 2 minutes)
 
 1. **Install Recall** — see the [Windows install guide](install-windows.md).
-2. **Install Tesseract 5.x** — the OCR engine Recall shells out to.
-   The install guide has the UB-Mannheim installer steps.
-3. **Point Recall at your screenshots folder.** Open Recall and go
+   The installer includes Tesseract, the OCR engine Recall shells out to.
+2. **Point Recall at your screenshots folder.** Open Recall and go
    to **Settings → Directories → Change Folder…**. The default
    Overwatch path is in the install guide.
 
 That's it for setup. **Settings → Engine** should now show
-**Detected** with a green dot and Tesseract's version.
+**Bundled** with a green dot and Tesseract's version.
 
 ### Day-to-day
 

@@ -51,6 +51,8 @@ var (
 	// A release is already downloaded and staged: another pass would discard
 	// it. The client offers Restart instead of Update.
 	probSelfUpdateStaged = problemType{"self-update-staged", "Conflict", http.StatusConflict}
+	// A new Tesseract path on Windows, which always runs the bundled one.
+	probTesseractBundled = problemType{"tesseract-bundled", "Conflict", http.StatusConflict}
 	// Restart asked for with nothing staged yet.
 	probSelfUpdateNotReady = problemType{"self-update-not-ready", "Conflict", http.StatusConflict}
 	probDataVerify         = problemType{"data-verification-failed", "Unprocessable Entity", http.StatusUnprocessableEntity}

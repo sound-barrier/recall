@@ -6,7 +6,8 @@ import ProbeChip from '@/components/settings/ProbeChip.vue'
 import { useSettingsStore } from '@/stores/settings'
 
 // Engine panel — Tesseract status display + Detect / Change / Reset
-// button cluster mirroring the screenshots-dir affordances. Extracted
+// button cluster mirroring the screenshots-dir affordances. On Windows the
+// engine is the bundled one and the cluster is not rendered. Extracted
 // from SettingsView so the status-chip + path-display state + probe-
 // chip + unsupported-version warning all live with the component that
 // renders them.
@@ -26,13 +27,23 @@ const {
   tesseractProbeTried,
 } = storeToRefs(settingsStore)
 
+// Windows always runs the Tesseract the installer bundles: nothing to pick,
+// detect or reset there.
+const bundled = computed(() => tesseractStatus.value?.bundled === true)
+
 // Reset is meaningful only when the current path differs from the
 // platform default — there's no override to clear otherwise.
 const hasOverride = computed(() =>
-  !!tesseractStatus.value
+  !bundled.value
+    && !!tesseractStatus.value
     && !!tesseractStatus.value.default
     && tesseractStatus.value.path !== tesseractStatus.value.default,
 )
+
+const engineState = computed(() => {
+  if (!tesseractReady.value) return 'Not Found'
+  return bundled.value ? 'Bundled' : 'Detected'
+})
 
 // Probe-chip dismissal — same shape as SettingsFolders. Reset every
 // time a fresh probeMessage lands so a second Detect click re-opens
@@ -64,19 +75,19 @@ const probeDismissed = ref(false)
           </h4>
           <p class="setting-desc">
             Recall shells out to Tesseract to read text from your Overwatch screenshots.
-            <template v-if="tesseractStatus?.platform === 'darwin'">
+            <template v-if="bundled">
+              Recall installs its own copy of Tesseract beside the app and always uses it, so every install reads screenshots the same way.
+            </template>
+            <template v-else-if="tesseractStatus?.platform === 'darwin'">
               The Homebrew install lives under <code>/opt/homebrew/bin</code> (Apple Silicon) or <code>/usr/local/bin</code> (Intel).
             </template>
             <template v-else-if="tesseractStatus?.platform === 'linux'">
               The apt install lives at <code>/usr/bin</code>.
             </template>
-            <template v-else-if="tesseractStatus?.platform === 'windows'">
-              The installer puts it in <code>Program Files\Tesseract-OCR</code>.
-            </template>
           </p>
           <div v-if="tesseractStatus" class="engine-status" :class="{ ok: tesseractReady, fail: !tesseractReady }">
             <span class="engine-dot" aria-hidden="true" />
-            <span class="engine-state">{{ tesseractReady ? 'Detected' : 'Not Found' }}</span>
+            <span class="engine-state">{{ engineState }}</span>
             <span v-if="tesseractReady && tesseractStatus.version" class="engine-version">v{{ tesseractStatus.version }}</span>
             <span class="engine-path mono" :title="tesseractStatus.path || ''">{{ tesseractStatus.path || '—' }}</span>
           </div>
@@ -118,7 +129,7 @@ const probeDismissed = ref(false)
             </ol>
           </details>
         </div>
-        <div class="setting-control engine-control">
+        <div v-if="!bundled" class="setting-control engine-control">
           <div class="engine-btn-group">
             <!-- Detect: enabled + primary when not ready (the
                  recommended action — auto-find the binary); disabled

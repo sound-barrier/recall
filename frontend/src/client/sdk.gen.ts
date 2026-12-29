@@ -818,8 +818,9 @@ export const setScreenshotsFolder = <ThrowOnError extends boolean = false>(optio
  * Reset the Tesseract path to the platform default
  *
  * Replaces the configured path with the platform default (Homebrew
- * on macOS, `/usr/bin/tesseract` on Linux, the Windows installer
- * path on Windows) and re-runs detection. Modeled as a DELETE
+ * on macOS, `/usr/bin/tesseract` on Linux) and re-runs detection. On
+ * Windows, where the engine is always the bundled one, it only re-runs
+ * detection. Modeled as a DELETE
  * because it removes the user-set override, returning the field
  * to its implicit default.
  *
@@ -847,6 +848,10 @@ export const getTesseractSettings = <ThrowOnError extends boolean = false>(optio
  *
  * Re-runs detection on the new path. The status returned reflects
  * whether the binary at that path responds to `--version`.
+ *
+ * On Windows Recall always runs the Tesseract its installer bundles
+ * (`bundled` is true on the status), so this answers 409 with problem
+ * type `.../problems/tesseract-bundled` and changes nothing.
  *
  * Validation (400 on failure — the path is rejected before
  * `exec.Command` is invoked, so a malformed path never reaches a

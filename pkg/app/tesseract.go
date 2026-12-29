@@ -54,6 +54,10 @@ type TesseractStatus struct {
 	// paragraph (the earlier shape was confusing to non-technical
 	// users). Pure passthrough — no normalization, no validation.
 	Platform string `json:"platform"`
+	// Bundled is true where Recall always runs the Tesseract its installer
+	// ships (Windows): the path cannot be changed, so the Engine setting
+	// offers no picker.
+	Bundled bool `json:"bundled"`
 }
 
 // ErrInvalidTesseractPath is returned when a user-supplied path to the
@@ -62,13 +66,46 @@ type TesseractStatus struct {
 // HTTP layer for the same reason as ErrInvalidScreenshotsDir.
 var ErrInvalidTesseractPath = errors.New("tesseract path is invalid")
 
+// ErrTesseractBundled is returned when something tries to point Recall at
+// another Tesseract on a platform that always runs the bundled one. 409 over
+// HTTP: the request is well-formed, the platform just does not take it.
+var ErrTesseractBundled = errors.New("this platform always uses the Tesseract bundled with Recall")
+
+// hostGOOS is runtime.GOOS, a var so tests can take the Windows branch on any
+// host.
+var hostGOOS = runtime.GOOS
+
+// tesseractBundled reports whether this platform always runs the Tesseract
+// the installer puts beside Recall.exe. Windows is the only platform Recall
+// ships for, and that build is the one the parser is tested against; macOS
+// and Linux are development hosts and keep a configurable engine.
+func tesseractBundled() bool { return hostGOOS == "windows" }
+
+func bundledTesseractPath() string {
+	return hostSearchRoots().exeDir + `\tesseract\tesseract.exe`
+}
+
+// resolveTesseractPath is the engine Recall runs, given the saved setting:
+// always the bundled one where tesseractBundled, otherwise the saved path or,
+// when none is saved, the platform default.
+func resolveTesseractPath(saved string) string {
+	switch {
+	case tesseractBundled():
+		return bundledTesseractPath()
+	case saved == "":
+		return defaultTesseractPath()
+	default:
+		return saved
+	}
+}
+
 // defaultTesseractPath returns the first well-known install location that
 // exists on this machine, from the same list the Detect button walks: on
 // Windows the copy the installer bundles beside Recall.exe comes first. It
 // falls through to whatever is on PATH, then to the list's first entry as a
 // hint of where Tesseract was expected.
 func defaultTesseractPath() string {
-	candidates := tesseractProbeCandidates(runtime.GOOS, hostSearchRoots())
+	candidates := tesseractProbeCandidates(hostGOOS, hostSearchRoots())
 	for _, c := range candidates {
 		if _, err := os.Stat(c); err == nil {
 			return c
@@ -92,7 +129,8 @@ func checkTesseract(path string) TesseractStatus {
 		State:    TesseractUnavailable,
 		Path:     path,
 		Default:  defaultTesseractPath(),
-		Platform: runtime.GOOS,
+		Platform: hostGOOS,
+		Bundled:  tesseractBundled(),
 	}
 	if path == "" {
 		s.Error = "Tesseract path is empty — pick the binary in Settings → Engine."
@@ -115,7 +153,7 @@ func checkTesseract(path string) TesseractStatus {
 		}
 		// Distinguish "file doesn't exist" from "ran but failed".
 		if _, statErr := os.Stat(path); statErr != nil {
-			s.Error = fmt.Sprintf("Nothing exists at %s. Install Tesseract or change the path in Settings → Engine.", path)
+			s.Error = missingEngineMessage(path)
 		} else {
 			s.Error = fmt.Sprintf("Could not run %s: %v", path, err)
 		}
@@ -131,6 +169,16 @@ func checkTesseract(path string) TesseractStatus {
 	s.Version = version
 	s.Supported = supported
 	return s
+}
+
+// missingEngineMessage says what to do when nothing exists at path: the
+// bundled engine comes back with the installer, any other is the user's to
+// install or point at.
+func missingEngineMessage(path string) string {
+	if tesseractBundled() {
+		return fmt.Sprintf("Recall's bundled Tesseract is missing from %s. Reinstall Recall to restore it.", path)
+	}
+	return fmt.Sprintf("Nothing exists at %s. Install Tesseract or change the path in Settings → Engine.", path)
 }
 
 // parseTesseractVersion extracts the version string from `tesseract --version`
@@ -259,8 +307,9 @@ func (a *App) probeTesseractInBackground(path string) {
 func (a *App) GetTesseractStatus() TesseractStatus {
 	s := a.tessStatusSnapshot()
 	if s.Platform == "" {
-		s.Platform = runtime.GOOS
+		s.Platform = hostGOOS
 	}
+	s.Bundled = tesseractBundled()
 	if s.State == "" {
 		s.State = TesseractProbing
 	}
@@ -275,6 +324,9 @@ func (a *App) GetTesseractStatus() TesseractStatus {
 // status reflects the new state so the frontend can refresh the Engine
 // row + System Alert without a follow-up call.
 func (a *App) SetTesseractPath(path string) (TesseractStatus, error) {
+	if tesseractBundled() {
+		return a.GetTesseractStatus(), ErrTesseractBundled
+	}
 	cleaned, err := validateTesseractPath(path)
 	if err != nil {
 		// Reflect the validation error in the status so the frontend's
@@ -299,14 +351,15 @@ func (a *App) SetTesseractPath(path string) (TesseractStatus, error) {
 	return s, nil
 }
 
-// ResetTesseractPath restores the platform default and re-validates.
+// ResetTesseractPath restores the platform default and re-validates. Where
+// the engine is bundled, that is the bundled engine, so it re-checks it.
 // The default path is produced internally by defaultTesseractPath() and
 // is therefore trusted — we bypass validateTesseractPath here so that
 // unusual platforms where the fallback is the bare command "tesseract"
 // (non-absolute) still flow through to checkTesseract, which will
 // surface a clean "not found" error to the UI.
 func (a *App) ResetTesseractPath() (TesseractStatus, error) {
-	path := defaultTesseractPath()
+	path := resolveTesseractPath("")
 	snap := a.mutateSettings(func(s *Settings) { s.TesseractPath = path })
 	if err := a.saveSettings(snap); err != nil {
 		return a.tessStatusSnapshot(), err

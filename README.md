@@ -72,13 +72,12 @@ Curious how it works under the hood? See
 
 ## Quick start
 
-The desktop app is the simplest way to use Recall. Five steps from zero to your first match record:
+The desktop app is the simplest way to use Recall. Four steps from zero to your first match record:
 
-1. **Install Recall** — grab `recall-{version}-windows-amd64-installer.exe` from [GitHub Releases](https://github.com/sound-barrier/recall/releases) and run it. Full step-by-step in the [Windows install guide](docs/install-windows.md).
-2. **Install Tesseract OCR 5.x** — Recall uses it to read your screenshots. Download the **5.x** installer from [UB-Mannheim](https://github.com/UB-Mannheim/tesseract/wiki) and run it with the default options. Older 3.x / 4.x builds are detected and flagged with a warning — parsing may misread.
-3. **Launch Recall and pick a screenshots folder.** The first-run Settings screen surfaces a four-card picker for the canonical Windows capture sources — **Nvidia Overlay**, **OW PrntScn default**, **Win Snip tool**, and **Steam install** — each with a status dot showing whether the path exists on your machine. One click on a found card sets it as the watched folder. A "Pick a different folder…" tile under the grid covers everything else.
-4. **Capture screenshots in Overwatch** with your screenshot key after each match — see [Capturing matches](#capturing-matches) for which post-match tabs to screenshot. Recall recognizes Nvidia Overlay, OW's default PrntScn, Windows Snip, and Steam in-game F12 filename shapes automatically (full list of supported formats below step 5).
-5. **Click *Parse → Run Parse*** to scan the folder, or flip on *Parse → Watch Folder* to auto-parse as new screenshots land. Parsed matches appear under the **Matches** tab.
+1. **Install Recall** — grab `recall-{version}-windows-amd64-installer.exe` from [GitHub Releases](https://github.com/sound-barrier/recall/releases) and run it. It includes Tesseract, the OCR engine Recall reads your screenshots with, so there is nothing else to install. Full step-by-step in the [Windows install guide](docs/install-windows.md).
+2. **Launch Recall and pick a screenshots folder.** The first-run Settings screen surfaces a four-card picker for the canonical Windows capture sources — **Nvidia Overlay**, **OW PrntScn default**, **Win Snip tool**, and **Steam install** — each with a status dot showing whether the path exists on your machine. One click on a found card sets it as the watched folder. A "Pick a different folder…" tile under the grid covers everything else.
+3. **Capture screenshots in Overwatch** with your screenshot key after each match — see [Capturing matches](#capturing-matches) for which post-match tabs to screenshot. Recall recognizes Nvidia Overlay, OW's default PrntScn, Windows Snip, and Steam in-game F12 filename shapes automatically (full list of supported formats below step 4).
+4. **Click *Parse → Run Parse*** to scan the folder, or flip on *Parse → Watch Folder* to auto-parse as new screenshots land. Parsed matches appear under the **Matches** tab.
 
 Recall recognizes four capture-tool filename shapes automatically: **Nvidia Overlay** (`Overwatch 2 Screenshot YYYY.MM.DD - HH.MM.SS.ff.png`), **OW's default PrntScn** (`ScreenShot_YY-MM-DD_HH-MM-SS-fff.jpg`), **Windows Snip** (`Screenshot YYYY-MM-DD HHMMSS.png`), and **Steam's in-game F12** (`YYYYMMDDHHMMSS_N.jpg`).
 
@@ -94,7 +93,7 @@ Pre-built binaries for every tagged release are on the [GitHub Releases](https:/
 |---|---|
 | **Windows** | `recall-{version}-windows-amd64-installer.exe` |
 
-For setup details (SmartScreen bypass, Tesseract install, data paths), see the [Windows install guide](docs/install-windows.md).
+For setup details (SmartScreen bypass, the bundled Tesseract, data paths), see the [Windows install guide](docs/install-windows.md).
 
 ### Verifying downloads
 
@@ -222,12 +221,12 @@ First-run friction tends to land in one of a handful of spots. The deep-links go
 <details>
 <summary><strong>Tesseract isn't found / parse fails immediately</strong></summary>
 
-Recall shells out to Tesseract 5.x to read screenshot text. If the Engine row in **Settings → Engine** shows a red "Not found" chip, or the Parse button stays disabled with "Tesseract required":
+Recall shells out to Tesseract to read screenshot text, and the installer bundles its own copy beside the app. If the Engine row in **Settings → Engine** shows a red "Not found" chip, or the Parse button stays disabled with "Tesseract required":
 
-1. Install Tesseract 5.x — see the [Windows install guide](docs/install-windows.md#4-install-tesseract-5x) (UB-Mannheim installer).
-2. Click **Settings → Engine → Detect** — Recall walks the default install locations + `PATH` looking for a working 5.x binary.
-3. If Detect comes up empty, click **Locate Tesseract…** and point Recall at the binary directly (`C:\Program Files\Tesseract-OCR\tesseract.exe`).
-4. Tesseract **3.x / 4.x predate the OW post-match font** and misread reliably — the Engine row flags older versions but the parse-accuracy hit is the real reason to upgrade.
+1. Run the installer again. It restores the bundled copy in `%LOCALAPPDATA%\Programs\Recall\tesseract\`.
+2. If it disappears again, check whether your antivirus quarantined a file from that folder, and restore it there.
+
+Recall on Windows always uses the bundled engine, so a Tesseract you installed yourself is never used. See the [Windows install guide](docs/install-windows.md#4-tesseract-comes-with-recall).
 
 </details>
 

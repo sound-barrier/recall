@@ -106,6 +106,7 @@ var sentinels = []sentinel{
 	{"ErrStoreSwapInProgress", app.ErrStoreSwapInProgress, "the database is being swapped — retry in a moment"},
 	{"ErrStoreUnavailable", app.ErrStoreUnavailable, "no database is open"},
 	{"ErrSelfUpdateStaged", app.ErrSelfUpdateStaged, "an update is already staged — restart to apply it"},
+	{"ErrTesseractBundled", app.ErrTesseractBundled, "this platform always uses the Tesseract bundled with Recall"},
 	{"ErrSelfUpdateNotReady", app.ErrSelfUpdateNotReady, "no update is staged to apply"},
 	{"ErrRestoreInvalid", app.ErrRestoreInvalid, "restore: not a valid Recall database"},
 	{"ErrShareNeedsReplayCode", app.ErrShareNeedsReplayCode, "share needs a replay code on every match"},

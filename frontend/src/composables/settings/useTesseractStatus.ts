@@ -24,6 +24,7 @@ export const EMPTY_TESSERACT_STATUS: TesseractStatus = {
   // trip lands, so we never render stale OS-specific guidance
   // during the boot window.
   platform: '',
+  bundled: false,
 }
 
 export interface TesseractStatusApi {
