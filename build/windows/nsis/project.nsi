@@ -214,6 +214,14 @@ Section
     File "/oname=NOTICE.txt" "..\..\..\NOTICE"
     File "..\..\..\pkg\notices\generated\THIRD_PARTY_NOTICES.txt"
 
+    ; The Tesseract Recall runs on Windows, always this one: the pinned MSYS2
+    ; packages task build-windows-installer stages (cmd/fetch-tesseract).
+    ; Cleared first, so an upgrade that drops a DLL does not leave it behind.
+    RMDir /r "$INSTDIR\tesseract"
+    SetOutPath "$INSTDIR\tesseract"
+    File /r "..\..\..\build\windows\tesseract\*.*"
+    SetOutPath $INSTDIR
+
     CreateShortcut "$SMPROGRAMS\${INFO_PRODUCTNAME}.lnk" "$INSTDIR\${PRODUCT_EXECUTABLE}"
     CreateShortCut "$DESKTOP\${INFO_PRODUCTNAME}.lnk" "$INSTDIR\${PRODUCT_EXECUTABLE}"
 

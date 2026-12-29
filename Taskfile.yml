@@ -136,8 +136,14 @@ tasks:
     # UAC prompt at install time) so the in-app self-updater can swap the
     # running exe in place (Program Files needs elevation the updater helper
     # doesn't do). The NSIS side also removes any prior machine-wide copy.
+    #
+    # fetch-tesseract stages the bundled Tesseract (third_party/tesseract/
+    # packages.yaml, every package checked against its SHA-256) into
+    # build/windows/tesseract/, which project.nsi installs beside the exe.
+    # It needs tar with zstd support.
     cmds:
       - echo "[ recall ] Packaging NSIS installer…"
+      - go run ./cmd/fetch-tesseract
       - wails3 generate webview2bootstrapper -dir build/windows/nsis
       - >-
         cd build/windows/nsis &&
