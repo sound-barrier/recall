@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.37.2](https://github.com/sound-barrier/recall/compare/v0.37.1...v0.37.2) (2026-12-29)
+
+
+### Bug Fixes
+
+* **parser:** stop reading ReLive's non-game unknown_ captures ([7bb2e8e](https://github.com/sound-barrier/recall/commit/7bb2e8ef71cbf52df0b51c579e97a177700c4372))
+* **settings:** point the ReLive card only at the Overwatch 2 folder ([1aa434e](https://github.com/sound-barrier/recall/commit/1aa434e5fa020be8ca78082394289efd08819694))
+
+
+### Documentation
+
+* drop ReLive's unknown folder ([312c0dc](https://github.com/sound-barrier/recall/commit/312c0dc48ba4e93ad877de56cfb329c358d56e35))
+
 ## [0.37.1](https://github.com/sound-barrier/recall/compare/v0.37.0...v0.37.1) (2026-12-29)
 
 
