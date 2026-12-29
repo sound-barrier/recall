@@ -19,19 +19,17 @@ import (
 
 // ── Settings IO ───────────────────────────────────────────────────────────
 var (
-	DefaultSettings      = defaultSettings
-	LoadSettingsFrom     = loadSettingsFrom
-	MarshalSettings      = marshalSettings
-	DefaultTesseractPath = defaultTesseractPath
-	ValidateScreenshots  = validateScreenshotsDir
-	ValidateTesseract    = validateTesseractPath
+	DefaultSettings     = defaultSettings
+	LoadSettingsFrom    = loadSettingsFrom
+	MarshalSettings     = marshalSettings
+	ValidateScreenshots = validateScreenshotsDir
+	ValidateTesseract   = validateTesseractPath
 )
 
 // ── Probe / watcher / misc ────────────────────────────────────────────────
 var (
-	TesseractProbeCandidates = tesseractProbeCandidates
-	ParseTesseractVersion    = parseTesseractVersion
-	CheckTesseract           = checkTesseract
+	ParseTesseractVersion = parseTesseractVersion
+	CheckTesseract        = checkTesseract
 )
 
 // RunWatchEvents runs the event loop with only a new-image callback.
@@ -159,4 +157,10 @@ func (a *App) UseHotkeysForTest(binder interface {
 	a.hotkey.binder = binder
 	a.hotkey.mu.Unlock()
 	a.applyCaptureHotkey()
+}
+
+// TesseractProbeCandidates is tesseractProbeCandidates with its search roots
+// spelled out, since the struct's fields are unexported.
+func TesseractProbeCandidates(goos, home, exeDir string) []string {
+	return tesseractProbeCandidates(goos, tesseractSearchRoots{home: home, exeDir: exeDir})
 }

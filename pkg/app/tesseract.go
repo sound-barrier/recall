@@ -62,30 +62,13 @@ type TesseractStatus struct {
 // HTTP layer for the same reason as ErrInvalidScreenshotsDir.
 var ErrInvalidTesseractPath = errors.New("tesseract path is invalid")
 
-// defaultTesseractPath returns the most likely on-disk install location
-// for the current platform, falling through to whatever's on PATH and
-// finally a bare "tesseract" hint. macOS prefers the Homebrew prefix
-// (Apple Silicon first, then Intel). Linux prefers /usr/bin (the apt
-// install location); Windows checks both Program Files variants.
+// defaultTesseractPath returns the first well-known install location that
+// exists on this machine, from the same list the Detect button walks: on
+// Windows the copy the installer bundles beside Recall.exe comes first. It
+// falls through to whatever is on PATH, then to the list's first entry as a
+// hint of where Tesseract was expected.
 func defaultTesseractPath() string {
-	var candidates []string
-	switch runtime.GOOS {
-	case "darwin":
-		candidates = []string{
-			"/opt/homebrew/bin/tesseract",
-			"/usr/local/bin/tesseract",
-		}
-	case "linux":
-		candidates = []string{
-			"/usr/bin/tesseract",
-			"/usr/local/bin/tesseract",
-		}
-	case "windows":
-		candidates = []string{
-			`C:\Program Files\Tesseract-OCR\tesseract.exe`,
-			`C:\Program Files (x86)\Tesseract-OCR\tesseract.exe`,
-		}
-	}
+	candidates := tesseractProbeCandidates(runtime.GOOS, hostSearchRoots())
 	for _, c := range candidates {
 		if _, err := os.Stat(c); err == nil {
 			return c
