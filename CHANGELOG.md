@@ -1,5 +1,63 @@
 # Changelog
 
+## [0.37.0](https://github.com/sound-barrier/recall/compare/v0.36.3...v0.37.0) (2026-12-29)
+
+
+### ⚠ BREAKING CHANGES
+
+* **app:** on Windows Recall no longer uses a Tesseract the user installed or configured; it always runs the copy its installer bundles, and PUT /api/v1/settings/tesseract there answers 409 tesseract-bundled.
+
+### Features
+
+* **app:** always use the bundled Tesseract on Windows ([b74dffc](https://github.com/sound-barrier/recall/commit/b74dffc2a4fd46aa258d54464482aa685f581cea))
+* **app:** list open-source licenses in the About dialog ([b0352fa](https://github.com/sound-barrier/recall/commit/b0352fa73b92bc6dd7dc77de2432b15f3f12ad74))
+* **app:** prefer a Tesseract bundled beside the exe on Windows ([d6dd151](https://github.com/sound-barrier/recall/commit/d6dd151966e2818f1af9781af75fa4e650efcc3b))
+* **build:** install the pinned Tesseract beside Recall.exe ([bb4aa1a](https://github.com/sound-barrier/recall/commit/bb4aa1aa6772f040293b1610215313cb693fa156))
+* **build:** ship the license notices of every third-party component ([7f7c6fd](https://github.com/sound-barrier/recall/commit/7f7c6fd077c613521ebd009811d6be507b5e4978))
+* **notices:** link the exact source of each copyleft component ([753ed23](https://github.com/sound-barrier/recall/commit/753ed23c9d08b3be7f7075079fa7d0b5a5ca48cf))
+
+
+### Bug Fixes
+
+* **api:** say focus item text must hold a non-space character ([dfe458b](https://github.com/sound-barrier/recall/commit/dfe458bfd2b58d46863a6258fff6f818c766ac05))
+* **app:** scrub snapshot paths before logging them ([2485987](https://github.com/sound-barrier/recall/commit/2485987058a904853478e536623f8471b34c0d2f))
+* **build:** list the shipped Go modules before the frontend is built ([af91efd](https://github.com/sound-barrier/recall/commit/af91efd2f1f9deb9753868a4de28c560ea20fd61))
+* **deps:** override domutils and css-what to their patched majors ([2d929cb](https://github.com/sound-barrier/recall/commit/2d929cb44e7253325f2c953b23d2448fe03adb84))
+* **frontend:** style the About dialog's links in its license list too ([81358dc](https://github.com/sound-barrier/recall/commit/81358dcda7d5c0fcbbaf9e0dbc9d7d2dcdbe7a45))
+* **matches:** refuse a manual rank with an empty progress or RR change ([480c4a5](https://github.com/sound-barrier/recall/commit/480c4a5149da817b6078a9df232b6d65d163652f))
+* **tesseract:** read the model shipped beside a bundled binary ([c5c98a5](https://github.com/sound-barrier/recall/commit/c5c98a508f4e298539d1d5e361e58bae15596ece))
+
+
+### Documentation
+
+* **security:** say where the updater fetches the exe from ([1c84e2c](https://github.com/sound-barrier/recall/commit/1c84e2c9bc0995a5519819dfed9ccdb715ba0348))
+
+
+### Build & Packaging
+
+* **deps:** bump jdx/mise-action ([90b9084](https://github.com/sound-barrier/recall/commit/90b90849c28d7856fcc72dba1cdcacb724ebbec8))
+* **deps:** bump the weekly-deps group in /frontend with 23 updates ([b926a27](https://github.com/sound-barrier/recall/commit/b926a2702e8e0060a280b3d48c5243c2728904c6))
+* **deps:** move the wails trio to v3.2.0 ([e21d756](https://github.com/sound-barrier/recall/commit/e21d7563573eb7c7050f7070d9de808eca86fbf4))
+* **frontend:** bump axe 4.14.1 and monocart 3; patch semver ([0a9d1a3](https://github.com/sound-barrier/recall/commit/0a9d1a3173b772c86700f504bc0ef8f94c5bd74b))
+* **frontend:** move the Vue content mapper to 4.0.0-alpha.20 ([c897fb9](https://github.com/sound-barrier/recall/commit/c897fb993b333c7a7a6ad022183b1e513d348be5))
+* **frontend:** move to @testing-library/jest-dom 8 ([ffa2c03](https://github.com/sound-barrier/recall/commit/ffa2c03cbe9abb610bd693092c269ccb2a15e497))
+* **frontend:** move to stylelint 18 and config-standard 41 ([738cf71](https://github.com/sound-barrier/recall/commit/738cf71ddf9b1daa21f46be17c36f4268db01cd8))
+* **frontend:** take the pending minor and patch bumps ([b5cc085](https://github.com/sound-barrier/recall/commit/b5cc0854d88a5ba53697062ef73a93975c1c3e2c))
+* pin the MSYS2 packages of the Tesseract Windows ships ([c238494](https://github.com/sound-barrier/recall/commit/c2384940cbfac247884638212c37d7622bdac28a))
+* **tools:** bump mise and the pinned toolchain to latest ([bfad9f3](https://github.com/sound-barrier/recall/commit/bfad9f3bce74b5b6832ebbe5ac7d4b220904c713))
+* **tools:** move to Honkit 8 and patch parse5 and semver ([52aa323](https://github.com/sound-barrier/recall/commit/52aa32311a3ca86a3f7ead5a9e2ce60ae0996482))
+* **tools:** pin jsonschema-rs inside schemathesis 4.36.5's range ([713e75a](https://github.com/sound-barrier/recall/commit/713e75a5de217d8bcaf29df10061c12d86d090b7))
+
+
+### CI
+
+* **frontend:** re-baseline jscpd for 5.4.4's SFC template/style scan ([92ff0fc](https://github.com/sound-barrier/recall/commit/92ff0fcdc7f370c9703fa9eeb212dc0e4bb09c74))
+
+
+### Tests
+
+* **notices:** commit the nested npm fixture the ignore rule hid ([0efe25a](https://github.com/sound-barrier/recall/commit/0efe25a6c182b418ea9837222197fc1ba0a150a3))
+
 ## [0.36.3](https://github.com/sound-barrier/recall/compare/v0.36.2...v0.36.3) (2026-12-22)
 
 
