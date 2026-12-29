@@ -71,4 +71,7 @@ extend-exclude = [
   # the deflate stream looks enough like UTF-8 to trip the
   # dictionary on every "Iy", "ot", "PN" byte run.
   "testdata/*.png",
+  # Third-party license texts, reproduced verbatim as their licenses
+  # require: upstream's French names and misspellings stay as written.
+  "third_party/licenses/",
 ]

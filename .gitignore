@@ -304,6 +304,7 @@ test-results
 build/windows/nsis/MicrosoftEdgeWebview2Setup.exe
 # Transient version-stamped info.json written during generate:syso
 build/windows/info.generated.json
+/build/windows/tesseract/
 # wails3 build output (bin/Recall, .app, .exe, installer)
 bin/
 
