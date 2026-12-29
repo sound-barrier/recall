@@ -1,5 +1,5 @@
 # Per-tool screenshot filename patterns walked by
-# parseFilenameTimestamp in pkg/app/correlation.go. Order matters —
+# ParseFilenameTimestamp in pkg/correlate/correlation.go. Order matters —
 # the loop hits the first prefix match, then runs the regex. Add a
 # new capture tool by appending another record; the regex must be
 # anchored with `^` (the loader rejects un-anchored patterns).
@@ -69,11 +69,20 @@ sources:
     year_offset: 0
     example: "20260609000031_1.jpg"
 
-  # AMD Radeon ReLive: `unknown_2026.12.28-22.45_1.png`, saved under
+  # AMD Radeon ReLive: `Overwatch 2_2026.12.28-22.57_1.png`, saved under
   # Videos\Radeon ReLive\<game>\. Prefix and folder are the game name
-  # ReLive detected (`unknown` when it did not recognize Overwatch).
-  # Named to the minute, so the seconds group is empty; `_N` numbers
-  # the captures within that minute.
+  # ReLive detected: `Overwatch 2` here, `unknown` (next entry) when it
+  # did not recognize the game. Named to the minute, so the seconds
+  # group is empty; `_N` numbers the captures within that minute. The
+  # underscore keeps Nvidia's "Overwatch 2 Screenshot " prefix apart.
+  - name: relive-ow
+    prefix: "Overwatch 2_"
+    regex: '^Overwatch 2_(\d{4})\.(\d{2})\.(\d{2})-(\d{2})\.(\d{2})()_\d+\.(?:png|jpg)$'
+    year_offset: 0
+    example: "Overwatch 2_2026.12.28-22.57_1.png"
+
+  # AMD Radeon ReLive when it did not recognize the game:
+  # `unknown_2026.12.28-22.45_1.png` under Videos\Radeon ReLive\unknown\.
   - name: relive
     prefix: "unknown_"
     regex: '^unknown_(\d{4})\.(\d{2})\.(\d{2})-(\d{2})\.(\d{2})()_\d+\.(?:png|jpg)$'
