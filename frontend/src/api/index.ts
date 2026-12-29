@@ -15,6 +15,9 @@
 // the generated module directly.
 export type {
   ActiveRun,
+  LicenseText,
+  ThirdPartyComponent,
+  ThirdPartyNotices,
   RunFinishedEvent,
   RunId,
   RunKind,

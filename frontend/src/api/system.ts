@@ -2,6 +2,7 @@ import { unwrap, unwrapVoid } from '@/api-unwrap'
 import * as sdk from '@/client/sdk.gen'
 import type { OWData, ParseStaleness } from '@/api/types'
 import type {
+  ThirdPartyNotices,
   UpdateInfo,
   DataUpdateResult,
   DataLocation,
@@ -47,6 +48,12 @@ export function RestartToApply(): Promise<void> {
 
 export function GetOWData(): Promise<OWData> {
   return unwrap(sdk.getReferenceData())
+}
+
+// The license notices of every third-party component this build ships, for
+// About → Open-source licenses.
+export function GetThirdPartyNotices(): Promise<ThirdPartyNotices> {
+  return unwrap(sdk.getThirdPartyNotices())
 }
 
 export function GetDataLocation(): Promise<DataLocation> {

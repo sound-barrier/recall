@@ -57,6 +57,7 @@ export const qk = {
     startupError:  ['system', 'startup-error'] as const,
     update:        ['system', 'update'] as const,
     parseStaleness: ['system', 'parse-staleness'] as const,
+    licenses:       ['system', 'licenses'] as const,
   },
   activeParse:    ['parses', 'active'] as const,
 }

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 
+	"recall/pkg/notices"
 	"recall/pkg/release"
 )
 
@@ -70,4 +71,25 @@ func (a *App) CheckForUpdate() UpdateInfo {
 		u.CanSelfUpdate = a.SelfUpdate != nil
 	}
 	return u
+}
+
+// ThirdPartyNotices is the license notices this build carries. Included is
+// false for a development build made without generating them.
+type ThirdPartyNotices struct {
+	Included   bool                `json:"included"`
+	Components []notices.Component `json:"components"`
+}
+
+// GetThirdPartyNotices returns the license notices of every third-party
+// component this build ships, for About → Open-source licenses.
+func (a *App) GetThirdPartyNotices() (ThirdPartyNotices, error) {
+	list, err := notices.Load()
+	if err != nil {
+		return ThirdPartyNotices{}, err
+	}
+	comps := list.Components
+	if comps == nil {
+		comps = make([]notices.Component, 0)
+	}
+	return ThirdPartyNotices{Included: list.Included, Components: comps}, nil
 }

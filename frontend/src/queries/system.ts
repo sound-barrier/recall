@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/vue-query'
+import type { MaybeRefOrGetter } from 'vue'
 
 import {
-  CheckForUpdate, GetDataLocation, GetOWData, GetParseStaleness, GetStartupError, GetVersion,
+  CheckForUpdate, GetDataLocation, GetOWData, GetParseStaleness, GetStartupError, GetThirdPartyNotices,
+  GetVersion,
   type UpdateInfo,
 } from '@/api-client'
 import { getQueryClient } from '@/queries/client'
@@ -66,4 +68,10 @@ export function runUpdateCheck(): Promise<void> {
 // the app store keeps the message.
 export function fetchStartupError(): Promise<string> {
   return getQueryClient().fetchQuery({ queryKey: qk.system.startupError, queryFn: GetStartupError })
+}
+
+// The build's third-party license notices — a few hundred KB, so fetched only
+// once the About dialog's list is opened, then kept for the session.
+export function useThirdPartyNoticesQuery(enabled: MaybeRefOrGetter<boolean>) {
+  return useQuery({ queryKey: qk.system.licenses, queryFn: GetThirdPartyNotices, enabled }, getQueryClient())
 }

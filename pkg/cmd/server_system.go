@@ -9,7 +9,7 @@ import (
 
 // registerSystemRoutes attaches the /api/v1/system/... handlers.
 // Read-only meta endpoints (version, update-check, data-location,
-// reference-data — delegated to registerSystemMetaRoutes) + two probe
+// reference-data, licenses — delegated to registerSystemMetaRoutes) + two probe
 // endpoints (screenshots-folder and tesseract, which return current
 // resolved state without writing) + the screenshots-folder reveal and
 // data-update actions.
@@ -55,6 +55,10 @@ func registerSystemMetaRoutes(apiMux *http.ServeMux, a *app.App) {
 	})
 	apiMux.HandleFunc("GET /api/v1/system/reference-data", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, r, a.GetOWData(), nil)
+	})
+	apiMux.HandleFunc("GET /api/v1/system/licenses", func(w http.ResponseWriter, r *http.Request) {
+		list, err := a.GetThirdPartyNotices()
+		writeJSON(w, r, list, err)
 	})
 }
 
