@@ -102,12 +102,7 @@ watched directory.
 | **OW PrntScn default** | `%USERPROFILE%\Documents\Overwatch\ScreenShots\Overwatch` (+ OneDrive variant) | `ScreenShot_YY-MM-DD_HH-MM-SS-fff.jpg` |
 | **Win Snip tool** | `%USERPROFILE%\Pictures\Screenshots` (+ OneDrive variant) | `Screenshot YYYY-MM-DD HHMMSS.png` |
 | **Steam install** | `<SteamInstall>\userdata\<id>\760\remote\<OW-app-id>\screenshots` | `YYYYMMDDHHMMSS_N.jpg` (Steam's in-game F12) |
-| **Radeon ReLive** | `%USERPROFILE%\Videos\Radeon ReLive\Overwatch 2` (or `…\unknown`) | `Overwatch 2_YYYY.MM.DD-HH.MM_N.png` |
-
-> **Using Radeon ReLive?** ReLive files each capture under the game it
-> detects: `Videos\Radeon ReLive\Overwatch 2` once it recognizes
-> Overwatch, `Videos\Radeon ReLive\unknown` when it doesn't. Recall
-> watches one folder, so pick the one your captures land in.
+| **Radeon ReLive** | `%USERPROFILE%\Videos\Radeon ReLive\Overwatch 2` | `Overwatch 2_YYYY.MM.DD-HH.MM_N.png` |
 
 If you use something else (a third-party tool, a synced cloud
 folder, a USB stick), use the **Pick a different folder…** tile
