@@ -41,6 +41,7 @@ pkg/tesseract/tesseract_timeout_test.go:22:		t.Skip("fake tesseract is a shell s
 pkg/tesseract/tesseract_worktext_test.go:21:		t.Skip("fake tesseract is a shell script")
 pkg/tesseract/tesseract_worktext_test.go:50:		t.Skip("fake tesseract is a shell script")
 pkg/tesseract/tesseract_worktext_test.go:74:		t.Skip("fake tesseract is a shell script")
+pkg/tesseract/tesseract_worktext_test.go:99:		t.Skip("fake tesseract is a shell script")
 
 # pkg/parser/diagnose_test.go — the diagnosis's kept-work-files test runs
 # the real tesseract.Run against a shell-script fake binary (a stub of the
