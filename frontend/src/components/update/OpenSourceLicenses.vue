@@ -29,7 +29,7 @@ function onToggle(key: string, event: Event) {
   <div class="oss-licenses stack gap-2">
     <button
       type="button"
-      class="about-link"
+      class="about-link oss-toggle"
       :aria-expanded="listOpen ? 'true' : 'false'"
       aria-controls="oss-licenses-panel"
       @click="listOpen = !listOpen"
@@ -76,6 +76,10 @@ function onToggle(key: string, event: Event) {
 </template>
 
 <style scoped>
+.oss-toggle {
+  align-self: flex-start;
+}
+
 .oss-panel {
   max-height: 22rem;
   overflow-y: auto;
