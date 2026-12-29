@@ -220,9 +220,9 @@ one.
 
 ### Supported capture sources
 
-Four capture-tool filename shapes are recognized end-to-end (timestamp
-extraction + correlation by per-second matching), each with auto-
-detected default folders on Windows:
+Five capture-tool filename shapes are recognized end-to-end (timestamp
+extraction + correlation by per-second matching; ReLive names its files
+to the minute), each with auto-detected default folders on Windows:
 
 | Source | Example filename | Auto-detect path (Windows) |
 |---|---|---|
@@ -230,14 +230,15 @@ detected default folders on Windows:
 | **OW default PrntScn** | `ScreenShot_26-06-07_22-59-52-000.jpg` | `Documents\Overwatch\ScreenShots\Overwatch` |
 | **Windows Snip tool** | `Screenshot 2026-06-07 224855.png` | `Pictures\Screenshots` |
 | **Steam in-game F12** | `20260609000031_1.jpg` | `<SteamInstall>\userdata\<id>\760\remote\<OW-app-id>\screenshots` |
+| **AMD Radeon ReLive** | `Overwatch 2_2026.12.28-22.57_1.png` | `Videos\Radeon ReLive\Overwatch 2` (`…\unknown` when ReLive doesn't recognize the game) |
 
 If you use a different capture tool or a synced folder, point Recall
 at wherever it writes to — the filename shape, not the folder, is what
 the parser uses to correlate the timestamp.
 
 **For the cleanest parse, capture high-quality PNG screenshots with
-Overwatch's default colors.** Of the sources above, the **Nvidia overlay** and the
-**Windows Snipping Tool** save PNG (lossless); the **Overwatch PrntScn
+Overwatch's default colors.** Of the sources above, the **Nvidia overlay**, the
+**Windows Snipping Tool** and **AMD Radeon ReLive** save PNG (lossless); the **Overwatch PrntScn
 default** and **Steam's F12** save JPG, and heavy JPG compression blurs the
 small text — a badly-compressed capture can miss classification and land in
 the **Unknown** tab. The OCR is also tuned to Overwatch's **stock UI colors** (it locates
@@ -246,7 +247,7 @@ by the blue and red scoreboard rows), so non-default **colorblind palettes**
 can break detection — only the
 default colors are known to work.
 
-A fifth source can be added by editing
+Another source can be added by editing
 `pkg/parser/screenshot_sources.yaml` (see the file's header
 comments for the regex + capture-group rules); no Go edits required.
 The same YAML rides the live-data channel that pushes new heroes/maps

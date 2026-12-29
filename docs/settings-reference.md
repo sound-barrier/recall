@@ -36,7 +36,7 @@ position.
 
 The folder Recall watches for new Overwatch screenshots.
 
-On Windows, the first-run Settings hero presents a **2 × 2 card
+On Windows, the first-run Settings hero presents a **card
 grid** naming each canonical capture source. Click a card with a
 green "found" dot and that folder becomes the watch directory in one
 step; cards with a gray "not found" dot are read-only and tell you
@@ -50,6 +50,7 @@ under the grid opens the native folder picker for everything else.
 | **OW PrntScn default** | `%USERPROFILE%\Documents\Overwatch\ScreenShots\Overwatch` (and the OneDrive variant) | `ScreenShot_YY-MM-DD_HH-MM-SS-fff.jpg` |
 | **Win Snip tool** | `%USERPROFILE%\Pictures\Screenshots` (and the OneDrive variant) | `Screenshot YYYY-MM-DD HHMMSS.png` |
 | **Steam install** | `<SteamInstall>\userdata\<id>\760\remote\<OW-app-id>\screenshots` (resolved via the `HKCU\Software\Valve\Steam` registry) | (Steam's own F12 captures) |
+| **Radeon ReLive** | `%USERPROFILE%\Videos\Radeon ReLive\Overwatch 2` (or `…\unknown`, where ReLive saves when it doesn't recognize the game) | `Overwatch 2_YYYY.MM.DD-HH.MM_N.png` |
 
 Once a folder is set, the steady-state Settings row exposes
 **Reveal** (opens the folder in your OS file manager), **Detect**
@@ -452,9 +453,9 @@ launch; no restart of the parser pipeline needed.
 
 ### Steam install path (auto-correlation works on all supported sources)
 
-The four canonical capture sources Recall auto-detects on Windows —
-Nvidia Overlay, OW PrntScn default, Win Snip tool, and Steam install
-— all parse end-to-end. Steam's in-game F12 captures
+The five canonical capture sources Recall auto-detects on Windows —
+Nvidia Overlay, OW PrntScn default, Win Snip tool, Steam install and
+Radeon ReLive — all parse end-to-end. Steam's in-game F12 captures
 (`YYYYMMDDHHMMSS_N.jpg`) folded in alongside the other three in
 mid-2026; nothing extra to configure.
 

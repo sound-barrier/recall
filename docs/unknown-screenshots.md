@@ -135,8 +135,8 @@ optionally RANK at the end if it's a comp game.
 Two capture settings make the biggest difference to how reliably the
 parser reads your screenshots:
 
-- **Use a high-quality PNG source.** The Nvidia overlay and the Windows
-  Snipping Tool save PNG (lossless, the most reliable to OCR); the
+- **Use a high-quality PNG source.** The Nvidia overlay, the Windows
+  Snipping Tool and AMD Radeon ReLive save PNG (lossless, the most reliable to OCR); the
   Overwatch PrntScn default and Steam's F12 save JPG, and heavy JPG
   compression blurs the small stat numbers — that's a common cause of a
   misread or an Unknown record.
