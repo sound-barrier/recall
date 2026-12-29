@@ -440,10 +440,10 @@ jobs:
       # Windows target is CGO_ENABLED=0.
       - uses: ./.github/actions/linux-webview-deps
       - uses: ./.github/actions/wails-build-env
-      - name: Install makensis
+      - name: Install makensis and zstd
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends nsis
+          sudo apt-get install -y --no-install-recommends nsis zstd
       - name: Build Windows/amd64 Wails app + NSIS installer
         run: task build-windows
 

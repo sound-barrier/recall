@@ -161,7 +161,8 @@ An evaluation lane, not a gate: it measures whether Windows.Media.Ocr could
 read the crops the parser already cuts, and how fast, beside the pinned
 Tesseract on the same Windows runner. It runs on PRs that touch its own
 files (the workflow, `scripts/ci/winocr-eval.ps1`, the
-`pkg/parser/ocr_eval*_test.go` files) and on demand:
+`pkg/parser/ocr_eval*_test.go` files, the bundled Tesseract's
+`third_party/tesseract/packages.yaml`) and on demand:
 
 `gh workflow run winocr-eval.yml --ref <branch>`, then
 `gh run watch` / `gh run download <run-id> --name ocr-eval-report`.
@@ -177,8 +178,9 @@ Jobs: `crops` (ubuntu: `TestOCREval_Dump` against the pinned Tesseract) and
 `lint-ps` (PSScriptAnalyzer, version and package SHA-256 pinned in the
 workflow's `env`, over
 `scripts/**/*.ps1`) → `winocr` (`windows-2025`, Windows PowerShell 5.1:
-Windows OCR on the preprocessed and the raw crop, plus the pinned
-UB-Mannheim Tesseract 5.5.3 build on the preprocessed crop, all timed per
+Windows OCR on the preprocessed and the raw crop, plus the Tesseract the
+installer bundles, staged by `crops` from
+`third_party/tesseract/packages.yaml`, on the preprocessed crop, all timed per
 crop) → `compare` (ubuntu: `TestOCREval_Replay` per engine label
 `tesseract`, `tesseract-win`, `wmo-pre`, `wmo-raw`; it fails unless
 `tesseract`'s replay reproduces the dump's own parse of every screenshot).

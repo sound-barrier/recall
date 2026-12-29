@@ -237,7 +237,7 @@ The default distro matches the apt branch in [`initialize.sh`](initialize.sh), s
 sudo apt install tesseract-ocr
 ```
 
-That puts the binary at `/usr/bin/tesseract`, which Recall auto-detects on first launch. The Windows-side UB-Mannheim MSI from [`docs/install-windows.md`](docs/install-windows.md) is for end-users running the shipped `.exe`; the WSL2 dev binary is a Linux binary and won't see it.
+That puts the binary at `/usr/bin/tesseract`, which Recall auto-detects on first launch. The shipped Windows `.exe` uses the Tesseract its installer bundles (pinned in [`third_party/tesseract/packages.yaml`](third_party/tesseract/packages.yaml)); the WSL2 dev binary is a Linux build and needs its own.
 
 **5. Point Recall at your Overwatch screenshots — they live on the Windows side.** Overwatch on Windows writes to `C:\Users\<you>\Documents\Overwatch\ScreenShots\Overwatch\`. From WSL2 that path is mounted at `/mnt/c/Users/<you>/Documents/Overwatch/ScreenShots/Overwatch/` — use the `/mnt/c/...` form in Recall's *Settings → Screenshots*. The `/mnt/c` reads are slower than the WSL2 native filesystem but fine for the watcher's per-image cadence.
 
