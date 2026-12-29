@@ -151,6 +151,29 @@ func TestServerMux_GetVersion(t *testing.T) {
 	}
 }
 
+// The build's third-party notices: a list (never null) and whether this build
+// generated one. Release, e2e and server builds do; a bare test binary may not.
+func TestServerMux_GetLicenses(t *testing.T) {
+	_, mux := newTestApp(t, nil)
+	rec := get(t, mux, "/api/v1/system/licenses")
+	if rec.Code != 200 {
+		t.Fatalf("status %d body=%s", rec.Code, rec.Body.String())
+	}
+	var got struct {
+		Included   *bool             `json:"included"`
+		Components []json.RawMessage `json:"components"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if got.Included == nil || got.Components == nil {
+		t.Fatalf("body = %s, want included and a components array", rec.Body.String())
+	}
+	if *got.Included && len(got.Components) == 0 {
+		t.Error("included notices with no components")
+	}
+}
+
 func TestServerMux_GetStartupError_CleanBootReturnsEmpty(t *testing.T) {
 	_, mux := newTestApp(t, nil)
 	rec := get(t, mux, "/api/v1/system/startup-error")

@@ -18,6 +18,7 @@ import { useModalFocusTrap } from '@/composables/shared/keyboard/useModalFocusTr
 import { useGameDataUpdate } from '@/composables/update/useGameDataUpdate'
 import UpdateDiffManifest from '@/components/update/UpdateDiffManifest.vue'
 import SelfUpdateCta from '@/components/update/SelfUpdateCta.vue'
+import OpenSourceLicenses from '@/components/update/OpenSourceLicenses.vue'
 import type { UpdateInfo, DataUpdateResult } from '@/api-client'
 import { useExternalLinks } from '@/composables/app/useExternalLinks'
 import type { SelfUpdateState } from '@/self-update-events'
@@ -271,6 +272,7 @@ function openReleasePage() {
                 Report an issue ↗
               </button>
             </div>
+            <OpenSourceLicenses />
             <p class="about-disclaimer" data-about-disclaimer>
               Unofficial fan-made tool — not affiliated with, endorsed, or sponsored by
               Blizzard Entertainment. Overwatch and all related marks are trademarks of

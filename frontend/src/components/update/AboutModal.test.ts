@@ -72,7 +72,8 @@ describe('AboutModal', () => {
     expect(region(baseElement, '[data-about-version]')).toHaveTextContent('v1.0.0')
     expect(region(baseElement, '[data-about-disclaimer]')).toHaveTextContent(/not affiliated/i)
     expect(screen.getByRole('button', { name: /Source on GitHub/ })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /License/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Apache-2.0 license/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Open-source licenses' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /issue/i })).toBeInTheDocument()
   })
 

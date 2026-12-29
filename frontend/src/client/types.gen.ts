@@ -4,6 +4,30 @@ export type ClientOptions = {
     baseUrl: 'http://127.0.0.1:7000' | 'http://{host}:{port}' | (string & {});
 };
 
+export type ThirdPartyNotices = {
+    /**
+     * False for a development build made without generating the notices.
+     */
+    included: boolean;
+    components: Array<ThirdPartyComponent>;
+};
+
+export type ThirdPartyComponent = {
+    name: string;
+    version: string;
+    ecosystem: 'go' | 'npm' | 'bundled';
+    /**
+     * An SPDX license expression.
+     */
+    license: string;
+    texts: Array<LicenseText>;
+};
+
+export type LicenseText = {
+    file: string;
+    body: string;
+};
+
 /**
  * Point-in-time database health report. `integrity` is `ok` or
  * the first problem line `PRAGMA integrity_check` reported.
@@ -5725,6 +5749,22 @@ export type GetReferenceDataResponses = {
 };
 
 export type GetReferenceDataResponse = GetReferenceDataResponses[keyof GetReferenceDataResponses];
+
+export type GetThirdPartyNoticesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/system/licenses';
+};
+
+export type GetThirdPartyNoticesResponses = {
+    /**
+     * The build's third-party notices.
+     */
+    200: ThirdPartyNotices;
+};
+
+export type GetThirdPartyNoticesResponse = GetThirdPartyNoticesResponses[keyof GetThirdPartyNoticesResponses];
 
 export type GetScreenshotsFolderCandidatesData = {
     body?: never;
