@@ -317,6 +317,7 @@ mise.local.lock
 
 # pkg/notices reads license fixtures from npm-shaped trees.
 !pkg/notices/testdata/npm/node_modules
+!pkg/notices/testdata/npm/node_modules/*/node_modules
 # Third-party license notices are generated at build time (task
 # third-party-notices); only the folder's placeholder is tracked.
 /pkg/notices/generated/*
