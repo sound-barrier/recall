@@ -22,6 +22,7 @@ const CANDIDATES = [
   { name: 'prntscn', label: 'OW default',     path: 'C:\\Users\\J\\Documents\\Overwatch\\SS\\Overwatch', exists: true  },
   { name: 'snip',    label: 'Snip tool',      path: 'C:\\Users\\J\\Pictures\\Screenshots',              exists: true  },
   { name: 'steam',   label: 'Steam install',  path: '',                                                  exists: false },
+  { name: 'relive',  label: 'Radeon ReLive',  path: 'C:\\Users\\J\\Videos\\Radeon ReLive\\Overwatch 2',  exists: true  },
 ]
 
 // Mock stats: nvidia is the active source (lots of files, all
@@ -110,7 +111,7 @@ test.describe('picker per-source diagnostics', () => {
     await page.getByRole('tab', { name: 'Settings' }).click()
     await expect(page.locator('[data-src-grid]')).toBeVisible()
     // Cards still render with name/path/status; stats line stays absent.
-    await expect(page.locator('.src-card')).toHaveCount(4)
+    await expect(page.locator('.src-card')).toHaveCount(5)
     await expect(page.locator('[data-src-stats]')).toHaveCount(0)
   })
 })

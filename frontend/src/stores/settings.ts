@@ -200,8 +200,8 @@ export const useSettingsStore = defineStore('settings', () => {
   })
 
   // ── Screenshots source picker (Windows auto-detect) ───────────────
-  // The four canonical capture sources (Nvidia Overlay / OW PrntScn / Snip /
-  // Steam), fetched once per session by the candidates query.
+  // The canonical capture sources (Nvidia Overlay / OW PrntScn / Snip /
+  // Steam / Radeon ReLive), fetched once per session by the candidates query.
   // pickDetectedSource commits an auto-detected card's path; separate from
   // pickDir (native dialog) so the error path is tighter — the path came
   // from our own probe.

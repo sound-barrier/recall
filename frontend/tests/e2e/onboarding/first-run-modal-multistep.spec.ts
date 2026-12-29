@@ -18,6 +18,7 @@ const CANDIDATES_WINDOWS = [
   { name: 'prntscn', label: 'OW default',     path: 'C:\\Users\\J\\Documents\\Overwatch\\SS\\Overwatch', exists: false },
   { name: 'snip',    label: 'Snip tool',      path: 'C:\\Users\\J\\Pictures\\Screenshots',             exists: true  },
   { name: 'steam',   label: 'Steam install',  path: '',                                                  exists: false },
+  { name: 'relive',  label: 'Radeon ReLive',  path: 'C:\\Users\\J\\Videos\\Radeon ReLive\\Overwatch 2',  exists: true  },
 ]
 
 function tessStatus() {
@@ -74,7 +75,7 @@ test.describe('first-run modal — multi-step (Save / Keep → picker)', () => {
 
     await expect(modal.getByRole('heading', { level: 2 })).toContainText('Where do your screenshots live?')
     await expect(modal.getByTestId('first-run-step-label')).toHaveText('Step 2 of 2')
-    await expect(modal.locator('.src-card')).toHaveCount(4)
+    await expect(modal.locator('.src-card')).toHaveCount(5)
     await expect(modal.locator('[data-step-back]')).toBeVisible()
   })
 

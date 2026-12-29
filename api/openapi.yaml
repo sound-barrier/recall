@@ -2488,7 +2488,7 @@ paths:
                       properties:
                         name:        { type: string, description: "Stable id (nvidia / prntscn / snip / …)." }
                         prefix:      { type: string, description: "Fast strings.HasPrefix gate." }
-                        regex:       { type: string, description: "Anchored Go regex; six capture groups (y, m, d, H, M, S)." }
+                        regex:       { type: string, description: "Anchored Go regex; six capture groups (y, m, d, H, M, S). S matches empty for a tool that names files to the minute." }
                         year_offset: { type: integer, description: "Added to the captured year (2-digit YAML → 2000)." }
                         example:     { type: string, description: "Canonical example filename." }
                   seasons:
@@ -5898,11 +5898,12 @@ components:
       properties:
         name:
           type: string
-          enum: [nvidia, prntscn, snip, steam]
+          enum: [nvidia, prntscn, snip, steam, relive]
           description: |
             Stable identifier — `nvidia` (Nvidia Overlay), `prntscn`
             (OW PrntScn default), `snip` (Win Snip tool), `steam`
-            (Steam-installed OW). Frontend keys cards off this.
+            (Steam-installed OW), `relive` (AMD Radeon ReLive).
+            Frontend keys cards off this.
         label:
           type: string
           description: |
