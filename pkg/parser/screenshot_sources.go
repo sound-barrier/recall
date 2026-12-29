@@ -24,10 +24,14 @@ import (
 type ScreenshotSource struct {
 	Name       string         // stable id (nvidia / prntscn / snip / …)
 	Prefix     string         // fast strings.HasPrefix gate
-	Regex      *regexp.Regexp // anchored — six capture groups: y, m, d, H, M, S
+	Regex      *regexp.Regexp // anchored — six capture groups: y, m, d, H, M, S (S may match empty)
 	YearOffset int            // added to the captured year (2-digit YAML → 2000)
 	Example    string         // canonical example filename — surfaced in Settings → Advanced
 }
+
+// sourceCaptures is the capture count every source regex has: year,
+// month, day, hour, minute, second.
+const sourceCaptures = 6
 
 type screenshotSourceYAML struct {
 	Name       string `yaml:"name"`
@@ -69,6 +73,11 @@ func unmarshalScreenshotSources(ds *owDataset, bytes []byte) error {
 		re, err := regexp.Compile(s.Regex)
 		if err != nil {
 			return fmt.Errorf("source[%d] %q: compile regex: %w", i, s.Name, err)
+		}
+		// Installed copies fetch this file through the in-app data update
+		// and read all six captures; fewer would crash them.
+		if re.NumSubexp() != sourceCaptures {
+			return fmt.Errorf("source[%d] %q: regex has %d capture groups, want %d", i, s.Name, re.NumSubexp(), sourceCaptures)
 		}
 		out = append(out, ScreenshotSource{
 			Name:       s.Name,

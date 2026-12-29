@@ -72,6 +72,23 @@ func TestParseFilenameTimestamp(t *testing.T) {
 	}
 }
 
+// Radeon ReLive names files to the minute. The seconds read as :00, and
+// a second capture in the same minute (`_2`) lands on the same instant.
+func TestParseFilenameTimestamp_MinutePrecisionReLive(t *testing.T) {
+	want := time.Date(2026, time.December, 28, 22, 45, 0, 0, time.UTC)
+	for _, name := range []string{"unknown_2026.12.28-22.45_1.png", "unknown_2026.12.28-22.45_2.png"} {
+		ts, ok := correlate.ParseFilenameTimestamp(name)
+		if !ok || !ts.Equal(want) {
+			t.Errorf("ParseFilenameTimestamp(%q) = %v, %v; want %v", name, ts, ok, want)
+		}
+	}
+	for _, name := range []string{"unknown_2026.13.28-22.45_1.png", "unknown_2026.12.28-22.45.png"} {
+		if ts, ok := correlate.ParseFilenameTimestamp(name); ok {
+			t.Errorf("ParseFilenameTimestamp(%q) = %v, want no timestamp", name, ts)
+		}
+	}
+}
+
 // ──────────────────────────────────────────────────────────────────
 // mergeMatchResult — precedence rules now invoked from the aggregator.
 // ──────────────────────────────────────────────────────────────────
