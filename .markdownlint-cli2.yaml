@@ -22,6 +22,7 @@ ignores:
   - "book/_book/**"
   - "tmp/**"        # gitignored scratch dir (PR-body drafts, scratch fixtures, etc.)
   - "CHANGELOG.md"  # release-please-generated
+  - "third_party/licenses/**"  # verbatim upstream license texts, never reformatted
 
 config:
   # ── Disabled stylistic rules ────────────────────────────────────────

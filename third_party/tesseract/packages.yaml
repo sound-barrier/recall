@@ -1,0 +1,409 @@
+# The Tesseract that Recall's Windows installer bundles, as exact MSYS2
+# (ucrt64) packages. Read by cmd/fetch-tesseract (task build-windows-installer),
+# which downloads each file, checks its SHA-256 and extracts only `ship`, and
+# by cmd/third-party-notices, which lists each package under About →
+# Open-source licenses with its license texts and a link to its exact source.
+#
+# The set is tesseract.exe's DLL import closure plus the English model: the
+# packages that provide a file tesseract.exe loads, nothing more. `license` is
+# the SPDX expression for what ships here, which can be narrower than the
+# package's own label; `why` says so when it is.
+#
+# Bumping: pin new files and hashes together, re-run the import-closure check
+# (every DLL tesseract.exe needs is listed, every imported symbol resolves),
+# refresh license_files from each package's share/licenses, and re-baseline the
+# goldens on Windows (winocr-eval.yml) if tesseract-ocr or leptonica moves.
+
+repository: https://repo.msys2.org/mingw/ucrt64/
+sources: https://repo.msys2.org/mingw/sources/
+
+packages:
+  - name: brotli
+    version: "1.2.1-2"
+    file: mingw-w64-ucrt-x86_64-brotli-1.2.1-2-any.pkg.tar.zst
+    sha256: bbb3902c8d814bb32e8dee71859ec8742f74ed94ef3e8d2da23518caf329e168
+    source: mingw-w64-brotli-1.2.1-2.src.tar.zst
+    license: "MIT"
+    ship:
+      - ucrt64/bin/libbrotlicommon.dll
+      - ucrt64/bin/libbrotlidec.dll
+    license_files:
+      - third_party/licenses/tesseract/brotli/LICENSE
+  - name: bzip2
+    version: "1.0.8-4"
+    file: mingw-w64-ucrt-x86_64-bzip2-1.0.8-4-any.pkg.tar.zst
+    sha256: f03a2174034ddd2d96cecd34f617c5f8e2ef86c812b8d2bb3b8875257f2c8bfa
+    source: mingw-w64-bzip2-1.0.8-4.src.tar.zst
+    license: "bzip2-1.0.6"
+    why: "MSYS2 labels it \"custom\"; its LICENSE is the bzip2 1.0.6 license."
+    ship:
+      - ucrt64/bin/libbz2-1.dll
+    license_files:
+      - third_party/licenses/tesseract/bzip2/LICENSE
+  - name: curl
+    version: "8.24.0-1"
+    file: mingw-w64-ucrt-x86_64-curl-8.24.0-1-any.pkg.tar.zst
+    sha256: e0d2d2a3b89cc3b61e7fd19199ba22fd0754279058fc35fb20ac5a73c515f653
+    source: mingw-w64-curl-8.24.0-1.src.tar.zst
+    license: "curl"
+    why: "MSYS2 labels it MIT; its COPYING is the curl license, an MIT variant with its own SPDX id."
+    ship:
+      - ucrt64/bin/libcurl-4.dll
+    license_files:
+      - third_party/licenses/tesseract/curl/COPYING
+  - name: gettext-runtime
+    version: "1.0-2"
+    file: mingw-w64-ucrt-x86_64-gettext-runtime-1.0-2-any.pkg.tar.zst
+    sha256: 9d52ec4e0105073e8926d23a4343a049749c7a266981ca103194951d2c49040b
+    source: mingw-w64-gettext-1.0-2.src.tar.zst
+    license: "LGPL-2.1-or-later"
+    why: "Only libintl ships, which is LGPL-2.1-or-later; the GPL covers gettext tools not shipped."
+    ship:
+      - ucrt64/bin/libintl-8.dll
+    license_files:
+      - third_party/licenses/tesseract/gettext-runtime/COPYING
+      - third_party/licenses/tesseract/gettext-runtime/intl/COPYING.LIB
+      - third_party/licenses/tesseract/gettext-runtime/libasprintf/COPYING
+      - third_party/licenses/tesseract/gettext-runtime/libasprintf/COPYING.LIB
+  - name: giflib
+    version: "6.1.3-2"
+    file: mingw-w64-ucrt-x86_64-giflib-6.1.3-2-any.pkg.tar.zst
+    sha256: 13454826342505ddff8f38e2646bb1ce70ad3356778a8a0142815e6e4ac2ec4e
+    source: mingw-w64-giflib-6.1.3-2.src.tar.zst
+    license: "MIT"
+    ship:
+      - ucrt64/bin/libgif-7.dll
+    license_files:
+      - third_party/licenses/tesseract/giflib/COPYING
+  - name: jbigkit
+    version: "2.2-1"
+    file: mingw-w64-ucrt-x86_64-jbigkit-2.2-1-any.pkg.tar.zst
+    sha256: 19cca297cc393036972d6cef1c42e63271241a3334df4e573c980f05b2a825ad
+    source: mingw-w64-jbigkit-2.2-1.src.tar.zst
+    license: "GPL-2.0-or-later"
+    why: "MSYS2 labels it GPL-2.0, but libjbig/jbig.c grants \"version 2 of the License, or (at your option) any later version\", so it is taken under GPL-3.0."
+    ship:
+      - ucrt64/bin/libjbig-0.dll
+    license_files:
+      - third_party/licenses/tesseract/jbigkit/COPYING
+  - name: leptonica
+    version: "1.87.0-2"
+    file: mingw-w64-ucrt-x86_64-leptonica-1.87.0-2-any.pkg.tar.zst
+    sha256: 2bdd380afc8d0eadb510224b470f1d7655990d34de67dffd3f1d85298008c16d
+    source: mingw-w64-leptonica-1.87.0-2.src.tar.zst
+    license: "BSD-2-Clause"
+    ship:
+      - ucrt64/bin/libleptonica-6.dll
+    license_files:
+      - third_party/licenses/tesseract/leptonica/LICENSE
+  - name: lerc
+    version: "4.3.1-1"
+    file: mingw-w64-ucrt-x86_64-lerc-4.3.1-1-any.pkg.tar.zst
+    sha256: 80336f65b73bf6eaa3e84581dc1ddfce8b6bdba2f53031c128bb764501bf9ed0
+    source: mingw-w64-lerc-4.3.1-1.src.tar.zst
+    license: "Apache-2.0"
+    ship:
+      - ucrt64/bin/libLerc.dll
+    license_files:
+      - third_party/licenses/tesseract/lerc/LICENSE
+  - name: libarchive
+    version: "3.8.12-1"
+    file: mingw-w64-ucrt-x86_64-libarchive-3.8.12-1-any.pkg.tar.zst
+    sha256: 5392691337c2073d5d06f6180b492b5f184c93e07ea201ecdda0ef87911e68db
+    source: mingw-w64-libarchive-3.8.12-1.src.tar.zst
+    license: "BSD-2-Clause"
+    ship:
+      - ucrt64/bin/libarchive-13.dll
+    license_files:
+      - third_party/licenses/tesseract/libarchive/LICENSE
+  - name: libb2
+    version: "0.98.1-3"
+    file: mingw-w64-ucrt-x86_64-libb2-0.98.1-3-any.pkg.tar.zst
+    sha256: dfb554635119d3c46adb00c9d0c589bb38d1cb0781b10ecf31de07ce388bd0c0
+    source: mingw-w64-libb2-0.98.1-3.src.tar.zst
+    license: "CC0-1.0"
+    why: "MSYS2 labels it custom:CC0."
+    ship:
+      - ucrt64/bin/libb2-1.dll
+    license_files:
+      - third_party/licenses/tesseract/libb2/LICENSE
+  - name: libdeflate
+    version: "1.27-1"
+    file: mingw-w64-ucrt-x86_64-libdeflate-1.27-1-any.pkg.tar.zst
+    sha256: eb22af2c0fa5c4873073fbc5f3741cc153a494d9e39fbadf33f0d8983f69bbe4
+    source: mingw-w64-libdeflate-1.27-1.src.tar.zst
+    license: "MIT"
+    ship:
+      - ucrt64/bin/libdeflate.dll
+    license_files:
+      - third_party/licenses/tesseract/libdeflate/COPYING
+  - name: libgcc
+    version: "16.2.0-9"
+    file: mingw-w64-ucrt-x86_64-libgcc-16.2.0-9-any.pkg.tar.zst
+    sha256: 26166b44c58f27b1425f58ef7d774dde170716cf1b2e4efd37e827a96e6fe8c7
+    source: mingw-w64-gcc-16.2.0-9.src.tar.zst
+    license: "GPL-3.0-or-later WITH GCC-exception-3.1"
+    why: "Only the runtime library ships; the GFDL covers its manuals, which do not."
+    ship:
+      - ucrt64/bin/libgcc_s_seh-1.dll
+    license_files:
+      - third_party/licenses/tesseract/libgcc/COPYING.RUNTIME
+      - third_party/licenses/tesseract/libgcc/COPYING3
+  - name: libgomp
+    version: "16.2.0-9"
+    file: mingw-w64-ucrt-x86_64-libgomp-16.2.0-9-any.pkg.tar.zst
+    sha256: 39bbd5f3894f7556cd6aefe9a4e7cd1f7c41b8f754a3bf7b5e6106cc29df4603
+    source: mingw-w64-gcc-16.2.0-9.src.tar.zst
+    license: "GPL-3.0-or-later WITH GCC-exception-3.1"
+    why: "Only the runtime library ships; the GFDL covers its manuals, which do not."
+    ship:
+      - ucrt64/bin/libgomp-1.dll
+    license_files:
+      - third_party/licenses/tesseract/libgomp/COPYING.RUNTIME
+      - third_party/licenses/tesseract/libgomp/COPYING3
+  - name: libiconv
+    version: "1.19.1-1"
+    file: mingw-w64-ucrt-x86_64-libiconv-1.19.1-1-any.pkg.tar.zst
+    sha256: 8a45dc317a285a036bddd79e01505d67b79e44ff49fc3f6e7177a5ea98d098cf
+    source: mingw-w64-libiconv-1.19.1-1.src.tar.zst
+    license: "LGPL-2.1-or-later"
+    why: "Only the library ships; the GPL covers its documentation, which does not."
+    ship:
+      - ucrt64/bin/libiconv-2.dll
+    license_files:
+      - third_party/licenses/tesseract/libiconv/COPYING
+      - third_party/licenses/tesseract/libiconv/COPYING.LIB
+      - third_party/licenses/tesseract/libiconv/README
+      - third_party/licenses/tesseract/libiconv/libcharset/COPYING.LIB
+  - name: libidn2
+    version: "2.3.8-5"
+    file: mingw-w64-ucrt-x86_64-libidn2-2.3.8-5-any.pkg.tar.zst
+    sha256: 64d0be239a20c841919f5f3d085c77cb9c631e4ecbfcfb14ba7ca668b5026ebc
+    source: mingw-w64-libidn2-2.3.8-5.src.tar.zst
+    license: "GPL-2.0-or-later OR LGPL-3.0-or-later"
+    ship:
+      - ucrt64/bin/libidn2-0.dll
+    license_files:
+      - third_party/licenses/tesseract/libidn2/COPYING
+      - third_party/licenses/tesseract/libidn2/COPYING.LESSERv3
+      - third_party/licenses/tesseract/libidn2/COPYINGv2
+      - third_party/licenses/tesseract/libidn2/COPYING.unicode
+  - name: libjpeg-turbo
+    version: "3.2.2-1"
+    file: mingw-w64-ucrt-x86_64-libjpeg-turbo-3.2.2-1-any.pkg.tar.zst
+    sha256: 9506260ab33fe5dcee87ae6832d8308f5978863ca968a2fdc6f8c5ceec434953
+    source: mingw-w64-libjpeg-turbo-3.2.2-1.src.tar.zst
+    license: "IJG AND BSD-3-Clause AND Zlib"
+    why: "MSYS2 labels it custom:BSD-like; its LICENSE.md names these three."
+    ship:
+      - ucrt64/bin/libjpeg-8.dll
+    license_files:
+      - third_party/licenses/tesseract/libjpeg-turbo/LICENSE.md
+      - third_party/licenses/tesseract/libjpeg-turbo/README.ijg
+  - name: libpng
+    version: "1.6.59-2"
+    file: mingw-w64-ucrt-x86_64-libpng-1.6.59-2-any.pkg.tar.zst
+    sha256: 6cc296f5029220e1a226c4bc50294212b20ab8fcabeb00b5a002667f4a882edc
+    source: mingw-w64-libpng-1.6.59-2.src.tar.zst
+    license: "libpng-2.0"
+    why: "MSYS2 labels it \"custom\"; libpng 1.6 is under the PNG Reference Library License version 2."
+    ship:
+      - ucrt64/bin/libpng16-16.dll
+    license_files:
+      - third_party/licenses/tesseract/libpng/LICENSE
+  - name: libpsl
+    version: "0.23.3-1"
+    file: mingw-w64-ucrt-x86_64-libpsl-0.23.3-1-any.pkg.tar.zst
+    sha256: 3e7ff095afb0443626e3b8496d78431429675c6af683c3610268a92600ad5b22
+    source: mingw-w64-libpsl-0.23.3-1.src.tar.zst
+    license: "MIT"
+    ship:
+      - ucrt64/bin/libpsl-5.dll
+    license_files:
+      - third_party/licenses/tesseract/libpsl/COPYING
+  - name: libssh2
+    version: "1.11.1-4"
+    file: mingw-w64-ucrt-x86_64-libssh2-1.11.1-4-any.pkg.tar.zst
+    sha256: ee2cff90a12579e42cc3fd1362097f46b32b1f61b19a9137c70d4afe0251f3a9
+    source: mingw-w64-libssh2-1.11.1-4.src.tar.zst
+    license: "BSD-3-Clause"
+    ship:
+      - ucrt64/bin/libssh2-1.dll
+    license_files:
+      - third_party/licenses/tesseract/libssh2/COPYING
+  - name: libstdc++
+    version: "16.2.0-9"
+    file: mingw-w64-ucrt-x86_64-libstdc++-16.2.0-9-any.pkg.tar.zst
+    sha256: a5f84e7ef4c3509d92ece3600c8bea4330a4d49ca85050391e51d24205c21005
+    source: mingw-w64-gcc-16.2.0-9.src.tar.zst
+    license: "GPL-3.0-or-later WITH GCC-exception-3.1"
+    why: "Only the runtime library ships; the GFDL covers its manuals, which do not."
+    ship:
+      - ucrt64/bin/libstdc++-6.dll
+    license_files:
+      - third_party/licenses/tesseract/libstdc++/COPYING.RUNTIME
+      - third_party/licenses/tesseract/libstdc++/COPYING3
+  - name: libtiff
+    version: "4.7.2-3"
+    file: mingw-w64-ucrt-x86_64-libtiff-4.7.2-3-any.pkg.tar.zst
+    sha256: cf201e11d006dac52dd20dd57fdef7fd5d03b3e4183735abc157537bf85492be
+    source: mingw-w64-libtiff-4.7.2-3.src.tar.zst
+    license: "libtiff"
+    why: "MSYS2 labels it MIT; its LICENSE.md is the libtiff license."
+    ship:
+      - ucrt64/bin/libtiff-6.dll
+    license_files:
+      - third_party/licenses/tesseract/libtiff/LICENSE.md
+  - name: libunistring
+    version: "1.5-1"
+    file: mingw-w64-ucrt-x86_64-libunistring-1.5-1-any.pkg.tar.zst
+    sha256: 4e95c884bba699a77973645ea39a106708c68011e40d793088a72e58ebbc25f5
+    source: mingw-w64-libunistring-1.5-1.src.tar.zst
+    license: "LGPL-3.0-or-later OR GPL-3.0-or-later"
+    ship:
+      - ucrt64/bin/libunistring-5.dll
+    license_files:
+      - third_party/licenses/tesseract/libunistring/LICENSE
+      - third_party/licenses/tesseract/libunistring/LICENSE.LIB
+  - name: libwebp
+    version: "1.6.0-1"
+    file: mingw-w64-ucrt-x86_64-libwebp-1.6.0-1-any.pkg.tar.zst
+    sha256: 34ff8396c403d484c8777ad49ad0fc06dfb94fadf6f14bcf84d50c45bc6fd17e
+    source: mingw-w64-libwebp-1.6.0-1.src.tar.zst
+    license: "BSD-3-Clause"
+    ship:
+      - ucrt64/bin/libsharpyuv-0.dll
+      - ucrt64/bin/libwebp-7.dll
+      - ucrt64/bin/libwebpmux-3.dll
+    license_files:
+      - third_party/licenses/tesseract/libwebp/COPYING
+  - name: libwinpthread
+    version: "14.0.0.r777.g38da246f8-2"
+    file: mingw-w64-ucrt-x86_64-libwinpthread-14.0.0.r777.g38da246f8-2-any.pkg.tar.zst
+    sha256: 521ff237e112e56378d0a29457e88dabdccc1d8d1718d26cd813ab22e25ea875
+    source: mingw-w64-winpthreads-14.0.0.r777.g38da246f8-2.src.tar.zst
+    license: "MIT AND BSD-3-Clause"
+    ship:
+      - ucrt64/bin/libwinpthread-1.dll
+    license_files:
+      - third_party/licenses/tesseract/libwinpthread/COPYING
+  - name: lz4
+    version: "1.12.0-1"
+    file: mingw-w64-ucrt-x86_64-lz4-1.12.0-1-any.pkg.tar.zst
+    sha256: 96fa54fe142d096a571408d50bc55028f8c61f5aa27f614ea550236db329b585
+    source: mingw-w64-lz4-1.12.0-1.src.tar.zst
+    license: "BSD-2-Clause"
+    why: "Only liblz4 ships, which is BSD-2-Clause; the GPL covers the lz4 command-line tool, which does not."
+    ship:
+      - ucrt64/bin/liblz4.dll
+    license_files:
+      - third_party/licenses/tesseract/lz4/LICENSE
+  - name: nghttp2
+    version: "1.72.0-1"
+    file: mingw-w64-ucrt-x86_64-nghttp2-1.72.0-1-any.pkg.tar.zst
+    sha256: 040113a6fde57ce4f5891f5c7c1d96cca3df4576e6d6d3f285949e328c460ebc
+    source: mingw-w64-nghttp2-1.72.0-1.src.tar.zst
+    license: "MIT"
+    ship:
+      - ucrt64/bin/libnghttp2-14.dll
+    license_files:
+      - third_party/licenses/tesseract/nghttp2/COPYING
+  - name: nghttp3
+    version: "1.20.0-1"
+    file: mingw-w64-ucrt-x86_64-nghttp3-1.20.0-1-any.pkg.tar.zst
+    sha256: b90c9c0b7c61499dd45170d77d78be32919754b44dc7cd21c4e3ac310cab0e41
+    source: mingw-w64-nghttp3-1.20.0-1.src.tar.zst
+    license: "MIT"
+    ship:
+      - ucrt64/bin/libnghttp3-9.dll
+    license_files:
+      - third_party/licenses/tesseract/nghttp3/COPYING
+  - name: ngtcp2
+    version: "1.27.0-1"
+    file: mingw-w64-ucrt-x86_64-ngtcp2-1.27.0-1-any.pkg.tar.zst
+    sha256: 8352209adf87aa4f4c27166c1c9061798274d2ed6347a2b8463e2ddecfda5f80
+    source: mingw-w64-ngtcp2-1.27.0-1.src.tar.zst
+    license: "MIT"
+    ship:
+      - ucrt64/bin/libngtcp2-16.dll
+      - ucrt64/bin/libngtcp2_crypto_ossl-0.dll
+    license_files:
+      - third_party/licenses/tesseract/ngtcp2/COPYING
+  - name: openjpeg2
+    version: "2.5.4-2"
+    file: mingw-w64-ucrt-x86_64-openjpeg2-2.5.4-2-any.pkg.tar.zst
+    sha256: 2a4c148052b6f8e47abe5e98b29fd8942e2e3c17722ff00f172b1630897a10b9
+    source: mingw-w64-openjpeg2-2.5.4-2.src.tar.zst
+    license: "BSD-2-Clause"
+    ship:
+      - ucrt64/bin/libopenjp2-7.dll
+    license_files:
+      - third_party/licenses/tesseract/openjpeg2/LICENSE
+  - name: openssl
+    version: "4.1.1-3"
+    file: mingw-w64-ucrt-x86_64-openssl-4.1.1-3-any.pkg.tar.zst
+    sha256: 1359ca71bb15cabd8104a0421eaf88af72e3fbaec56c8789fcb28678908e9a12
+    source: mingw-w64-openssl-4.1.1-3.src.tar.zst
+    license: "Apache-2.0"
+    ship:
+      - ucrt64/bin/libcrypto-4-x64.dll
+      - ucrt64/bin/libssl-4-x64.dll
+    license_files:
+      - third_party/licenses/tesseract/openssl/LICENSE
+  - name: tesseract-data-eng
+    version: "4.1.0-3"
+    file: mingw-w64-ucrt-x86_64-tesseract-data-eng-4.1.0-3-any.pkg.tar.zst
+    sha256: 543111e842aeebe248839902945b3883f9bf79b58787a1696d6ac211c13f7029
+    source: mingw-w64-tesseract-data-4.1.0-3.src.tar.zst
+    license: "Apache-2.0"
+    ship:
+      - ucrt64/share/tessdata/eng.traineddata
+    license_files:
+      - third_party/licenses/tesseract/tesseract-data-eng/LICENSE
+  - name: tesseract-ocr
+    version: "5.5.3-1"
+    file: mingw-w64-ucrt-x86_64-tesseract-ocr-5.5.3-1-any.pkg.tar.zst
+    sha256: 7e797396b34e2f0c78c9b9ff4b90d66c068c053d60bded81fc5232892b2b1caf
+    source: mingw-w64-tesseract-ocr-5.5.3-1.src.tar.zst
+    license: "Apache-2.0"
+    ship:
+      - ucrt64/bin/libtesseract-5.5.dll
+      - ucrt64/bin/tesseract.exe
+    license_files:
+      - third_party/licenses/tesseract/tesseract-ocr/LICENSE
+  - name: xz
+    version: "5.8.5-1"
+    file: mingw-w64-ucrt-x86_64-xz-5.8.5-1-any.pkg.tar.zst
+    sha256: 7e4c5483916e2e8419c0804a570ddc1cf1e437f4ec88e245d8c4ebad8e30102d
+    source: mingw-w64-xz-5.8.5-1.src.tar.zst
+    license: "0BSD"
+    why: "Only liblzma ships, which is 0BSD; the GPL and LGPL cover xz tools and parts not shipped."
+    ship:
+      - ucrt64/bin/liblzma-5.dll
+    license_files:
+      - third_party/licenses/tesseract/xz/COPYING
+      - third_party/licenses/tesseract/xz/COPYING.0BSD
+      - third_party/licenses/tesseract/xz/COPYING.GPLv2
+      - third_party/licenses/tesseract/xz/COPYING.GPLv3
+      - third_party/licenses/tesseract/xz/COPYING.LGPLv2.1
+  - name: zlib
+    version: "1.4-3"
+    file: mingw-w64-ucrt-x86_64-zlib-1.4-3-any.pkg.tar.zst
+    sha256: 6fdf77245cf360cb487e5494178092fc6108fdc6271f8c058af84cf679be9356
+    source: mingw-w64-zlib-1.4-3.src.tar.zst
+    license: "Zlib"
+    ship:
+      - ucrt64/bin/libz-1.dll
+      - ucrt64/bin/zlib1.dll
+    license_files:
+      - third_party/licenses/tesseract/zlib/LICENSE
+  - name: zstd
+    version: "1.6.0-1"
+    file: mingw-w64-ucrt-x86_64-zstd-1.6.0-1-any.pkg.tar.zst
+    sha256: d3595d9ea9f2f8dc40c497c7386a4a666479833d9b46cc3a4ea8b70cf524e0e5
+    source: mingw-w64-zstd-1.6.0-1.src.tar.zst
+    license: "BSD-3-Clause OR GPL-2.0-or-later"
+    ship:
+      - ucrt64/bin/libzstd.dll
+    license_files:
+      - third_party/licenses/tesseract/zstd/LICENSE
