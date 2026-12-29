@@ -71,6 +71,7 @@ function defaultTesseract(overrides: Partial<TesseractStatus> = {}): TesseractSt
     error:     '',
     default:   '/usr/local/bin/tesseract',
     platform:  'darwin',
+    bundled:   false,
     ...overrides,
   }
 }

@@ -408,13 +408,14 @@ func (a *App) resolveSettings() {
 			changed = true
 		}
 
-		// Resolve tesseract — if the user hasn't configured a path,
-		// pick the platform default and persist it so the value is visible
-		// in the Settings → Engine row on first launch. The status check
+		// Resolve tesseract — the bundled engine on Windows, whatever was
+		// saved; elsewhere the platform default when the user hasn't
+		// configured a path, persisted so the value is visible in the
+		// Settings → Engine row on first launch. The status check
 		// runs regardless; the frontend will render a System Alert banner
 		// if the path doesn't resolve to a working binary.
-		if s.TesseractPath == "" {
-			s.TesseractPath = defaultTesseractPath()
+		if path := resolveTesseractPath(s.TesseractPath); path != s.TesseractPath {
+			s.TesseractPath = path
 			changed = true
 		}
 	})

@@ -2,6 +2,10 @@ package app_test
 
 import (
 	"errors"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
 	"testing"
 
 	"recall/pkg/app"
@@ -55,4 +59,65 @@ func tesseractApp(t *testing.T, configured string) *app.App {
 	a := app.NewWithStore(dbtest.New())
 	app.SettingsOf(a).TesseractPath = configured
 	return a
+}
+
+// On Windows Recall runs the Tesseract its installer ships beside the exe,
+// the build its parser is tested against, and nothing else.
+func bundledEnginePath(t *testing.T) string {
+	t.Helper()
+	exe, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return filepath.Dir(exe) + `\tesseract\tesseract.exe`
+}
+
+func TestTesseract_WindowsIgnoresASavedPathForTheBundledEngine(t *testing.T) {
+	a := tesseractApp(t, "")
+	app.SetHostGOOS(t, "linux")
+	if _, err := a.SetTesseractPath("/usr/bin/tesseract"); err != nil {
+		t.Fatalf("saving a path off Windows: %v", err)
+	}
+
+	app.SetHostGOOS(t, "windows")
+	app.ResolveSettings(a)
+
+	status := a.GetTesseractStatus()
+	if want := bundledEnginePath(t); status.Path != want || !status.Bundled {
+		t.Errorf("status = path %q bundled %v, want the bundled engine %q", status.Path, status.Bundled, want)
+	}
+}
+
+func TestTesseract_WindowsRefusesToChangeTheEngine(t *testing.T) {
+	a := tesseractApp(t, "")
+	app.SetHostGOOS(t, "windows")
+	app.ResolveSettings(a)
+	want := bundledEnginePath(t)
+
+	if _, err := a.SetTesseractPath(`C:\Program Files\Tesseract-OCR\tesseract.exe`); !errors.Is(err, app.ErrTesseractBundled) {
+		t.Errorf("SetTesseractPath err = %v, want ErrTesseractBundled", err)
+	}
+	if got := a.GetTesseractStatus().Path; got != want {
+		t.Errorf("after a refused set the engine is %q, want %q", got, want)
+	}
+	status, err := a.ResetTesseractPath()
+	if err != nil || status.Path != want {
+		t.Errorf("ResetTesseractPath = %q, %v; want the bundled engine", status.Path, err)
+	}
+	// There is nothing to install or point at: the fix is the installer.
+	if !strings.Contains(status.Error, "Reinstall Recall") || strings.Contains(status.Error, "Settings → Engine") {
+		t.Errorf("missing bundled engine reads %q, want it to say reinstall Recall", status.Error)
+	}
+	if found := a.ProbeTesseractBinary(); found.Path != want || !slices.Equal(found.Tried, []string{want}) {
+		t.Errorf("Detect = %+v, want only the bundled engine", found)
+	}
+}
+
+func TestTesseract_OffWindowsTheEngineIsTheUsersChoice(t *testing.T) {
+	a := tesseractApp(t, "")
+	app.SetHostGOOS(t, "linux")
+	status, err := a.SetTesseractPath("/usr/bin/tesseract")
+	if err != nil || status.Path != "/usr/bin/tesseract" || status.Bundled {
+		t.Errorf("SetTesseractPath = path %q bundled %v err %v, want the user's path", status.Path, status.Bundled, err)
+	}
 }

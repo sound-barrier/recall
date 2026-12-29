@@ -4,7 +4,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"runtime"
 
 	"recall/pkg/probe"
 )
@@ -21,11 +20,18 @@ import (
 // (Chocolatey, scoop, snap, MacPorts), and PATH so the same Detect
 // gesture lands a working binary on more machines.
 //
+// Where the engine is bundled there is nothing to look for: Detect reports
+// the bundled engine and whether it runs.
+//
 // Each candidate is filtered through checkTesseract — file-exists
 // alone isn't enough since a forgotten 3.x install would otherwise
 // "succeed" while producing wrong OCR output.
 func (a *App) ProbeTesseractBinary() probe.Result {
-	tried := tesseractProbeCandidates(runtime.GOOS, hostSearchRoots())
+	if tesseractBundled() {
+		path := bundledTesseractPath()
+		return probe.Result{Found: checkTesseract(path).Found, Path: path, Tried: []string{path}}
+	}
+	tried := tesseractProbeCandidates(hostGOOS, hostSearchRoots())
 
 	for _, c := range tried {
 		if _, err := os.Stat(c); err != nil {
@@ -48,7 +54,7 @@ func (a *App) ProbeTesseractBinary() probe.Result {
 }
 
 func tesseractExecName() string {
-	if runtime.GOOS == "windows" {
+	if hostGOOS == "windows" {
 		return "tesseract.exe"
 	}
 	return "tesseract"

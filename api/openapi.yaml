@@ -1642,6 +1642,10 @@ paths:
         Re-runs detection on the new path. The status returned reflects
         whether the binary at that path responds to `--version`.
 
+        On Windows Recall always runs the Tesseract its installer bundles
+        (`bundled` is true on the status), so this answers 409 with problem
+        type `.../problems/tesseract-bundled` and changes nothing.
+
         Validation (400 on failure — the path is rejected before
         `exec.Command` is invoked, so a malformed path never reaches a
         syscall):
@@ -1679,7 +1683,21 @@ paths:
         "400":
           $ref: "#/components/responses/BadRequest"
         "409":
-          $ref: "#/components/responses/Conflict"
+          description: |
+            The path cannot be used. Problem `type` tells the cases apart:
+            `.../problems/conflict` (well-formed, but no Tesseract there) or
+            `.../problems/tesseract-bundled` (Windows, which always runs the
+            bundled engine).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+              example:
+                type: https://github.com/sound-barrier/recall/problems/tesseract-bundled
+                title: Conflict
+                status: 409
+                detail: this platform always uses the Tesseract bundled with Recall
+                instance: /api/v1/settings/tesseract
         "500":
           $ref: "#/components/responses/InternalError"
         "503":
@@ -1690,8 +1708,9 @@ paths:
       summary: Reset the Tesseract path to the platform default
       description: |
         Replaces the configured path with the platform default (Homebrew
-        on macOS, `/usr/bin/tesseract` on Linux, the Windows installer
-        path on Windows) and re-runs detection. Modeled as a DELETE
+        on macOS, `/usr/bin/tesseract` on Linux) and re-runs detection. On
+        Windows, where the engine is always the bundled one, it only re-runs
+        detection. Modeled as a DELETE
         because it removes the user-set override, returning the field
         to its implicit default.
       responses:
@@ -7829,7 +7848,7 @@ components:
 
     TesseractStatus:
       type: object
-      required: [state, path, found, version, supported, error, default, platform]
+      required: [state, path, found, version, supported, error, default, platform, bundled]
       properties:
         state:
           type: string
@@ -7865,6 +7884,12 @@ components:
             install-path guidance that matches the host, instead of
             listing every OS in one confusing paragraph.
           example: darwin
+        bundled:
+          type: boolean
+          description: |
+            True where Recall always runs the Tesseract its installer
+            bundles (Windows). The path cannot be changed there:
+            `PUT` answers 409 `tesseract-bundled`.
 
     EnabledFlag:
       type: object

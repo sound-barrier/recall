@@ -72,17 +72,21 @@ manager.
 
 #### Tesseract Binary
 
-Path to the [Tesseract OCR](https://github.com/tesseract-ocr/tesseract)
-binary Recall shells out to. The status row underneath shows:
+The [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) engine
+Recall shells out to. On Windows it is the copy the installer bundles
+beside the app, and it cannot be changed: the row shows **Bundled** with
+its version, and offers no Detect, Change or Reset. If it shows **Not
+Found**, run the installer again to restore it.
+
+On macOS and Linux, where Recall runs for development, the engine is
+yours to choose. The status row underneath shows:
 
 - **Detected** (green) + version + path: Recall found a working
   Tesseract. You're good.
 - **Not Found** (red) + the OS error: Recall looked at the default
   install path for your OS and didn't find anything. Click
-  **Locate Tesseract…** to point it at the real binary.
-
-Recall auto-detects the UB-Mannheim default on first launch:
-`C:\Program Files\Tesseract-OCR\tesseract.exe`.
+  **Detect** to search the usual install locations, or
+  **Change Binary…** to point it at the real binary.
 
 **Version compatibility:** Tesseract 5.x is the supported series.
 Versions 3.x and 4.x predate the Overwatch post-match font and
@@ -91,8 +95,8 @@ an amber "not officially supported" warning under the status row
 when it detects 3.x or 4.x — parsing still runs but you'll see lower
 accuracy.
 
-If your install path has drifted, the **Use default** link under the
-path row resets to the default in one click.
+If your install path has drifted (macOS and Linux), **Reset** restores
+the platform default in one click.
 
 ### 03 / Appearance
 

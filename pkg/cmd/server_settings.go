@@ -89,8 +89,11 @@ func handleSetTesseract(a *app.App) http.HandlerFunc {
 		}
 		st, err := a.SetTesseractPath(path)
 		// 409: path was syntactically well-formed but doesn't resolve to a
-		// tesseract binary. Same shape as PUT /settings/screenshots-folder.
-		if writeError(w, r, err, errStatus{app.ErrInvalidTesseractPath, probConflict}) {
+		// tesseract binary (same shape as PUT /settings/screenshots-folder),
+		// or this is Windows, which always runs the bundled engine.
+		if writeError(w, r, err,
+			errStatus{app.ErrTesseractBundled, probTesseractBundled},
+			errStatus{app.ErrInvalidTesseractPath, probConflict}) {
 			return
 		}
 		writeJSON(w, r, st, nil)

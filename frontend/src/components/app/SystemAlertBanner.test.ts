@@ -9,7 +9,7 @@ import { useSettingsStore } from '@/stores/settings'
 function status(over: Partial<TesseractStatus>): TesseractStatus {
   return {
     state: 'unavailable', path: '/usr/bin/tesseract', found: false, version: '', supported: false,
-    error: 'Nothing exists at /usr/bin/tesseract.', default: '/usr/bin/tesseract', platform: 'linux', ...over,
+    error: 'Nothing exists at /usr/bin/tesseract.', default: '/usr/bin/tesseract', platform: 'linux', bundled: false, ...over,
   }
 }
 

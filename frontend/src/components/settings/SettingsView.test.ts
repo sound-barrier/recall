@@ -34,7 +34,7 @@ afterEach(() => {
 })
 
 function defaultTess(o: Partial<TesseractStatus> = {}): TesseractStatus {
-  return { state: 'ready', path: '/t', found: true, version: '5.5.0', supported: true, error: '', default: '/t', platform: 'darwin', ...o }
+  return { state: 'ready', path: '/t', found: true, version: '5.5.0', supported: true, error: '', default: '/t', platform: 'darwin', bundled: false, ...o }
 }
 
 function makeRecords(matched: number, unknown: number): MatchRecord[] {
@@ -380,6 +380,7 @@ function readyTesseract(over: Partial<TesseractStatus> = {}): TesseractStatus {
     error: '',
     default: '/usr/local/bin/tesseract',
     platform: 'darwin',
+    bundled: false,
     ...over,
   }
 }
@@ -428,6 +429,17 @@ describe('SettingsView — Engine section', () => {
       },
     })
     expect(within(engineSection()).getByRole('status')).toBeInTheDocument()
+  })
+
+  // Windows always runs the Tesseract the installer bundles: the row names it
+  // and offers nothing that would point Recall elsewhere.
+  it('names the bundled engine and offers no way to change it', () => {
+    renderSettings({
+      props: { ...baseEngineProps, tesseractStatus: readyTesseract({ platform: 'windows', bundled: true }) },
+    })
+    expect(engineStatus()).toHaveTextContent('Bundled')
+    expect(within(engineSection()).getByText(/Recall installs its own copy of Tesseract/)).toBeInTheDocument()
+    expect(within(engineSection()).queryAllByRole('button')).toHaveLength(0)
   })
 
   it('opens the binary picker from Change Binary', async () => {
@@ -542,17 +554,6 @@ describe('SettingsView — Engine description per platform', () => {
     expect(desc).toHaveTextContent('/usr/bin')
     expect(desc).not.toHaveTextContent('Program Files')
     expect(desc).not.toHaveTextContent('/opt/homebrew/bin')
-  })
-
-  it('shows only the Windows Program Files path when platform=windows', () => {
-    renderSettings({
-      props: { ...baseEngineProps, tesseractStatus: readyTesseract({ platform: 'windows' }) },
-    })
-    const desc = engineDesc()
-    expect(desc).toHaveTextContent('Program Files')
-    expect(desc).toHaveTextContent('Tesseract-OCR')
-    expect(desc).not.toHaveTextContent('/opt/homebrew/bin')
-    expect(desc).not.toHaveTextContent(/\/usr\/bin/)
   })
 
   // Fallback: unknown platform (BSD variants, an old client running

@@ -2494,6 +2494,13 @@ export type TesseractStatus = {
      *
      */
     platform: string;
+    /**
+     * True where Recall always runs the Tesseract its installer
+     * bundles (Windows). The path cannot be changed there:
+     * `PUT` answers 409 `tesseract-bundled`.
+     *
+     */
+    bundled: boolean;
 };
 
 export type EnabledFlag = {
@@ -4810,10 +4817,10 @@ export type SetTesseractPathErrors = {
      */
     400: ProblemDetails;
     /**
-     * The request was syntactically valid, but the resource state or
-     * a payload value prevents the action (e.g. duplicate profile
-     * name, screenshots directory not configured, invalid Tesseract
-     * binary path, non-candidate resolution target).
+     * The path cannot be used. Problem `type` tells the cases apart:
+     * `.../problems/conflict` (well-formed, but no Tesseract there) or
+     * `.../problems/tesseract-bundled` (Windows, which always runs the
+     * bundled engine).
      *
      */
     409: ProblemDetails;

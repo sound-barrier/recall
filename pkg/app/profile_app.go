@@ -338,8 +338,8 @@ func (a *App) reloadProfileSettings() Settings {
 			s.ScreenshotsDir = ""
 			changed = true
 		}
-		if s.TesseractPath == "" {
-			s.TesseractPath = defaultTesseractPath()
+		if path := resolveTesseractPath(s.TesseractPath); path != s.TesseractPath {
+			s.TesseractPath = path
 			changed = true
 		}
 	})

@@ -95,7 +95,7 @@ async function fetchTesseractStatus(): Promise<TesseractStatus> {
   try {
     return await GetTesseractStatus()
   } catch (e) {
-    return { state: 'unavailable', path: '', found: false, version: '', supported: false, error: String(e), default: '', platform: '' }
+    return { state: 'unavailable', path: '', found: false, version: '', supported: false, error: String(e), default: '', platform: '', bundled: false }
   }
 }
 

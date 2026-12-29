@@ -67,29 +67,27 @@ You only need to do this once per installed version. After Windows has
 > close the "is this really Recall's release?" gap that SmartScreen's
 > prompt opens.
 
-## 4. Install Tesseract 5.x
+## 4. Tesseract comes with Recall
 
-Recall needs Tesseract to read text from your screenshots. Download
-the 5.x installer from UB-Mannheim:
+Recall reads text from your screenshots with the open-source
+[Tesseract OCR](https://github.com/tesseract-ocr/tesseract) engine, and
+the installer puts its own copy beside the app, in
+`%LOCALAPPDATA%\Programs\Recall\tesseract\`. There is nothing to install,
+and Recall always uses that copy: it is the exact build Recall's parser is
+tested against, so every install reads screenshots the same way.
 
-- [tesseract-ocr-w64-setup-5.5.0.20241111.exe](https://github.com/UB-Mannheim/tesseract/wiki)
-  (or whichever is the latest 5.x in the list)
+**Settings → Engine** shows it as **Bundled** with its version. If it ever
+shows **Not Found**, the copy was removed or quarantined: run the installer
+again to restore it.
 
-Run it with the default options. The default install path is:
+> **Upgrading from a release before the bundled engine?** Recall no longer
+> uses the Tesseract you installed yourself, and the path you set in
+> Settings → Engine is ignored. If nothing else on your PC uses it, you can
+> uninstall it from **Settings → Apps**.
 
-```text
-C:\Program Files\Tesseract-OCR\tesseract.exe
-```
-
-Recall auto-detects this path on first launch. If you installed
-Tesseract somewhere else (or earlier installations dropped it under
-`C:\Program Files (x86)\Tesseract-OCR\…`), use
-**Settings → Engine → Locate Tesseract…** to point it at the binary.
-
-> **Don't use Tesseract 3.x or 4.x.** Those releases predate the
-> Overwatch post-match font and misread "ELIMINATIONS" / "ASSISTS" /
-> "DEATHS" reliably. Recall flags older versions in the Engine row,
-> but the parse-accuracy hit is the real reason to upgrade.
+The bundled engine is built from pinned [MSYS2](https://www.msys2.org/)
+packages. **About Recall → Open-source licenses** lists each one with its
+version, its license and a link to its exact source.
 
 ## 5. Point Recall at your screenshots folder
 

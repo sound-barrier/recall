@@ -11,6 +11,7 @@ const SAMPLE: TesseractStatus = {
   error: '',
   default: '/usr/bin/tesseract',
   platform: 'linux',
+  bundled: false,
 }
 
 function makeApi(overrides: Partial<TesseractStatusApi> = {}): TesseractStatusApi {

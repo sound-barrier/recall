@@ -30,7 +30,16 @@ var (
 var (
 	ParseTesseractVersion = parseTesseractVersion
 	CheckTesseract        = checkTesseract
+	ResolveSettings       = (*App).resolveSettings
 )
+
+// SetHostGOOS makes the app behave as if it ran on goos for the rest of the
+// test, so the Windows-only rules run on any host.
+func SetHostGOOS(t interface{ Cleanup(func()) }, goos string) {
+	prev := hostGOOS
+	hostGOOS = goos
+	t.Cleanup(func() { hostGOOS = prev })
+}
 
 // RunWatchEvents runs the event loop with only a new-image callback.
 func RunWatchEvents(events <-chan fsnotify.Event, errs <-chan error, onNewImage func()) {
