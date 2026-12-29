@@ -56,9 +56,8 @@ frontend/wailsjs/**          linguist-generated=true
 # `task gen-types` from api/openapi.yaml; committed as the shared transport
 # contract, not hand-authored.
 frontend/src/client/**       linguist-generated=true
-# npm lock file and font assets are not authored code.
+# The npm lock file is not authored code.
 package-lock.json            linguist-generated=true
-frontend/src/assets/fonts/*  linguist-vendored=true
 
 # ── git archive (source tarballs via `git archive`) ──────────────────────────
 .github/        export-ignore
