@@ -90,3 +90,35 @@ func TestListLanguages_SkipsTheHeaderWhereverItIs(t *testing.T) {
 		t.Errorf("languages = %q, want [eng]", langs)
 	}
 }
+
+// A Tesseract that ships its model beside it (the copy Recall's Windows
+// installer bundles) is told to read that model, so a TESSDATA_PREFIX left
+// behind by another install cannot swap in a different one.
+func TestRun_ReadsTheModelBesideABundledBinary(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("fake tesseract is a shell script")
+	}
+	for _, bundled := range []bool{true, false} {
+		bin := t.TempDir()
+		fake := filepath.Join(bin, "tesseract")
+		if err := os.WriteFile(fake, []byte("#!/bin/sh\necho \"$@\"\n"), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		model := filepath.Join(bin, "tessdata")
+		if bundled {
+			if err := os.Mkdir(model, 0o700); err != nil {
+				t.Fatal(err)
+			}
+		}
+		tesseract.SetPath(fake)
+		t.Cleanup(func() { tesseract.SetPath("tesseract") })
+
+		got, err := tesseract.Run(image.NewGray(image.Rect(0, 0, 8, 8)), tesseract.Spec{WorkDir: t.TempDir(), Name: "map", PSM: "7"})
+		if err != nil {
+			t.Fatalf("Run: %v", err)
+		}
+		if asked := strings.Contains(got, "--tessdata-dir "+model); asked != bundled {
+			t.Errorf("model beside the binary = %v, but the invocation was %q", bundled, got)
+		}
+	}
+}

@@ -59,6 +59,19 @@ func Path() string {
 	return tessPath
 }
 
+// modelArgs points a Tesseract that ships its model beside it (a tessdata
+// directory next to the binary, the layout Recall's Windows installer
+// bundles) at that model. The flag outranks TESSDATA_PREFIX, which another
+// Tesseract install may have left set, so the bundled engine always reads
+// the model it was tested with. Any other install finds its own.
+func modelArgs(bin string) []string {
+	model := filepath.Join(filepath.Dir(bin), "tessdata")
+	if info, err := os.Stat(model); err == nil && info.IsDir() {
+		return []string{"--tessdata-dir", model}
+	}
+	return nil
+}
+
 // defaultTimeout bounds a single Tesseract invocation. OCR on one
 // screenshot region takes 1-3s on ordinary hardware; without a bound, a
 // hung binary wedges the single-flight parse slot until app restart.
@@ -128,7 +141,7 @@ func Run(pre image.Image, spec Spec) (string, error) {
 	}
 	_ = f.Close()
 
-	args := []string{inPath, "-", "--psm", spec.PSM}
+	args := append([]string{inPath, "-", "--psm", spec.PSM}, modelArgs(Path())...)
 	if spec.Whitelist != "" {
 		args = append(args, "-c", "tessedit_char_whitelist="+spec.Whitelist)
 	}
@@ -177,8 +190,9 @@ func ListLanguages() ([]string, error) {
 	bound := timeout()
 	ctx, cancel := context.WithTimeout(context.Background(), bound)
 	defer cancel()
+	bin := Path()
 	// #nosec G204,G702 -- same validated-at-the-boundary binary path as Run.
-	cmd := exec.CommandContext(ctx, Path(), "--list-langs")
+	cmd := exec.CommandContext(ctx, bin, append([]string{"--list-langs"}, modelArgs(bin)...)...)
 	cmd.WaitDelay = bound
 	HideWindow(cmd)
 	var stdout, stderr bytes.Buffer
